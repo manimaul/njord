@@ -16,7 +16,12 @@
   "shape_depth": 2,
   "data_dependent": false,
   "volatile": false,
-  "port": null,
+  "port": {
+    "decision": "D16",
+    "status": 401,
+    "content_type": "",
+    "body": null
+  },
   "expected": {
     "status": 200,
     "content_type": "application/json",

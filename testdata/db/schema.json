@@ -1,10 +1,11 @@
 {
   "pins": "the PostGIS schema DbMigrator.initializeSchema provisions: columns (udt, nullability, default), pg_indexes definitions and constraints per table, each sorted; the migration runner of the port must produce exactly this and stamp meta_data.version",
   "decisions": [
-    "DB-1"
+    "DB-1",
+    "D16"
   ],
   "generator": "DbMigrationsTest; njord-db tests/migrations.rs with NJORD_SCHEMA_DUMP=1",
-  "source": "DbMigrations.kt initializeSchema, schema version 3; change_events added by njord-db migration 4 (docs/change_reports.md)",
+  "source": "DbMigrations.kt initializeSchema, schema version 3; change_events added by njord-db migration 4 (docs/change_reports.md); charts.restricted and chart_layer_counts added by njord-db migrations 5 and 6 (docs/CHART_ACCESS_CONTROL.md)",
   "cases": [
     {
       "input": "meta_data",
@@ -68,6 +69,12 @@
             "name": "name",
             "type": "varchar",
             "nullable": false
+          },
+          {
+            "name": "restricted",
+            "type": "bool",
+            "nullable": false,
+            "default": "true"
           },
           {
             "name": "scale",
@@ -297,6 +304,46 @@
           "change_events_kind_check: CHECK (((kind)::text = ANY ((ARRAY['chart'::character varying, 'base_map'::character varying, 'all'::character varying])::text[])))",
           "change_events_outcome_check: CHECK (((outcome)::text = ANY ((ARRAY['new'::character varying, 'update'::character varying, 'delete'::character varying, 'nuke'::character varying, 'error'::character varying])::text[])))",
           "change_events_pkey: PRIMARY KEY (id)"
+        ]
+      }
+    },
+    {
+      "input": "chart_layer_counts",
+      "expected": {
+        "columns": [
+          {
+            "name": "chart_name",
+            "type": "varchar",
+            "nullable": false
+          },
+          {
+            "name": "features",
+            "type": "int8",
+            "nullable": false
+          },
+          {
+            "name": "layer",
+            "type": "varchar",
+            "nullable": false
+          },
+          {
+            "name": "max_id",
+            "type": "int8",
+            "nullable": false
+          },
+          {
+            "name": "min_id",
+            "type": "int8",
+            "nullable": false
+          }
+        ],
+        "indexes": [
+          "CREATE INDEX chart_layer_counts_chart_idx ON public.chart_layer_counts USING btree (chart_name)",
+          "CREATE UNIQUE INDEX chart_layer_counts_pkey ON public.chart_layer_counts USING btree (layer, chart_name)"
+        ],
+        "constraints": [
+          "chart_layer_counts_chart_name_fkey: FOREIGN KEY (chart_name) REFERENCES charts(name) ON DELETE CASCADE",
+          "chart_layer_counts_pkey: PRIMARY KEY (layer, chart_name)"
         ]
       }
     }

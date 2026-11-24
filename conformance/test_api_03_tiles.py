@@ -28,6 +28,17 @@ TILES = (
     + [(3, *lon_lat_to_tile(*OCEAN, 3)), (6, 32, 31)]
 )
 
+# D16 (docs/CHART_ACCESS_CONTROL.md): on the port every PLY (chart coverage outline) feature
+# carries the prop `restricted`, false for the NOAA fixture cells; the recorded Kotlin tiles have
+# no props there. One `body_patch` per golden that holds an outline, keyed by its case name.
+PLY_OUTLINE = json.loads((Path(__file__).parent / "port_bodies" / "tile_ply_outline.json").read_text())["patches"]
+
+
+def ply_outline_port(case):
+    patch = PLY_OUTLINE.get(case)
+    return {"decision": "D16", "body_patch": patch} if patch else None
+
+
 # P-TE-5 golden tiles: testdata/geo/tiles/<z>_<x>_<y>.json (the `_info.json` sidecars are TE-7).
 P_TE_5_DIR = Path(__file__).resolve().parents[1] / "testdata" / "geo" / "tiles"
 for f in sorted(P_TE_5_DIR.glob("*.json")) if P_TE_5_DIR.is_dir() else []:
@@ -47,7 +58,9 @@ def test_tile_json(checker):
 
 @pytest.mark.parametrize("z,x,y", TILES, ids=lambda v: str(v))
 def test_tile(checker, seeded, z, x, y):
-    checker.check(f"{G}/tile_{z}_{x}_{y}", Spec(f"/v1/tile/{z}/{x}/{y}", kind="tile", data=True))
+    checker.check(f"{G}/tile_{z}_{x}_{y}", Spec(
+        f"/v1/tile/{z}/{x}/{y}", kind="tile", data=True, port=ply_outline_port(f"tile_{z}_{x}_{y}"),
+    ))
 
 
 def test_tile_info(checker, seeded):

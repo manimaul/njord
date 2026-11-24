@@ -37,6 +37,8 @@ pub mod migrations;
 pub mod regions;
 pub mod retry;
 
+use std::sync::Arc;
+
 use sqlx::PgPool;
 use sqlx::pool::PoolConnection;
 use sqlx::postgres::{PgPoolOptions, Postgres};
@@ -57,12 +59,14 @@ pub use sqlx;
 /// A result with this crate's [`Error`].
 pub type Result<T, E = Error> = std::result::Result<T, E>;
 
-/// A handle on the chart database: a connection pool plus the [`RetryPolicy`] applied when a
-/// connection is acquired. Cheap to clone.
+/// A handle on the chart database: a connection pool, the [`RetryPolicy`] applied when a
+/// connection is acquired, and the unrestricted producers every chart row is classified by.
+/// Cheap to clone.
 #[derive(Clone, Debug)]
 pub struct Db {
     pool: PgPool,
     retry: RetryPolicy,
+    unrestricted_producers: Arc<[i32]>,
 }
 
 impl Db {
@@ -82,12 +86,34 @@ impl Db {
         Ok(Db::new(pool))
     }
 
-    /// A handle on `pool` with the default [`RetryPolicy`].
+    /// A handle on `pool` with the default [`RetryPolicy`] and no unrestricted producer, so
+    /// every chart it writes is restricted until
+    /// [`with_unrestricted_producers`](Db::with_unrestricted_producers) says otherwise.
     pub fn new(pool: PgPool) -> Db {
         Db {
             pool,
             retry: RetryPolicy::default(),
+            unrestricted_producers: Arc::from([]),
         }
+    }
+
+    /// The same handle classifying charts by `producers`: the IHO producer codes (`DSID_AGEN`)
+    /// whose charts are unrestricted, the server's `unRestrictedProducers`.
+    ///
+    /// A chart is restricted unless its producer is in the list, so a chart with no producer
+    /// is restricted, and with an empty list every chart is. The list is applied wherever a
+    /// chart row is written ([`insert_chart`](Db::insert_chart)), by migration 5 to the rows
+    /// already there, and by [`reconcile_restricted`](Db::reconcile_restricted).
+    pub fn with_unrestricted_producers(self, producers: &[i32]) -> Db {
+        Db {
+            unrestricted_producers: Arc::from(producers),
+            ..self
+        }
+    }
+
+    /// The IHO producer codes whose charts are unrestricted.
+    pub fn unrestricted_producers(&self) -> &[i32] {
+        &self.unrestricted_producers
     }
 
     /// The same handle with another [`RetryPolicy`].

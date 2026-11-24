@@ -48,6 +48,9 @@ pub const ADMIN_SIGNATURE: &str = "admin_signature";
 /// The security scheme of `GET /v1/admin`: HTTP basic auth with the configured admin credentials.
 pub const ADMIN_BASIC: &str = "admin_basic";
 
+/// The security scheme of a region token on the tile route: `Authorization: Bearer <jwt>`.
+pub const REGION_TOKEN: &str = "region_token";
+
 /// The document's static parts: title, description, tags, security schemes and the two
 /// wildcard routes. The other paths and their schemas are collected by the router.
 #[derive(OpenApi)]
@@ -136,6 +139,20 @@ impl Modify for Customize {
                 Http::builder()
                     .scheme(HttpAuthScheme::Basic)
                     .description(Some("The configured `adminUser` and `adminPass`."))
+                    .build(),
+            ),
+        );
+        components.add_security_scheme(
+            REGION_TOKEN,
+            SecurityScheme::Http(
+                Http::builder()
+                    .scheme(HttpAuthScheme::Bearer)
+                    .bearer_format("JWT")
+                    .description(Some(
+                        "A region token: an HS256 JWT minted by the key issuer, naming the licensed \
+                         regions its holder may see and when each expires. It opens the restricted \
+                         charts in the tiles those regions lie in. The server never mints one.",
+                    ))
                     .build(),
             ),
         );

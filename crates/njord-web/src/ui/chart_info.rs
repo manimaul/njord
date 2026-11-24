@@ -66,6 +66,7 @@ pub fn ChartInfoPage(name: String) -> impl IntoView {
                             <tr><td>"Issued"</td><td>{chart.issued.clone()}</td></tr>
                             <tr><td>"Zoom"</td><td>{chart.zoom.to_string()}</td></tr>
                             <tr><td>"Scale"</td><td>{chart.scale.to_string()}</td></tr>
+                            <tr><td>"Restricted"</td><td>{if chart.restricted { "Yes" } else { "No" }}</td></tr>
                             <tr><td>"Layers"</td><td><p>{layers}</p></td></tr>
                             {txt}
                             {dsid}

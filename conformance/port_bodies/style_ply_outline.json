@@ -1,0 +1,513 @@
+{
+  "pins": "the body_patch of every api_02_style golden under decision D16: the PLY (chart coverage outline) layer's line-color, a plain CURSR in the recorded Kotlin style, is a case expression that draws a restricted chart's outline in CHRED",
+  "decisions": [
+    "D16"
+  ],
+  "source": "each golden's recorded PLY layer (its index among the layers and its CURSR value) and CHRED from crates/njord-server/resources/colors.json for the same theme and custom theme, 2026-11-24",
+  "patches": {
+    "fathoms_day": [
+      {
+        "path": "/layers/326/paint/line-color",
+        "value": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "restricted"
+            ],
+            true
+          ],
+          "#EA5471",
+          "#E38039"
+        ]
+      }
+    ],
+    "fathoms_day_shom": [
+      {
+        "path": "/layers/326/paint/line-color",
+        "value": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "restricted"
+            ],
+            true
+          ],
+          "#EA5471",
+          "#E38039"
+        ]
+      }
+    ],
+    "fathoms_day_sweden": [
+      {
+        "path": "/layers/326/paint/line-color",
+        "value": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "restricted"
+            ],
+            true
+          ],
+          "#EA5471",
+          "#E38039"
+        ]
+      }
+    ],
+    "fathoms_dusk": [
+      {
+        "path": "/layers/326/paint/line-color",
+        "value": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "restricted"
+            ],
+            true
+          ],
+          "#9B3549",
+          "#86491E"
+        ]
+      }
+    ],
+    "fathoms_dusk_shom": [
+      {
+        "path": "/layers/326/paint/line-color",
+        "value": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "restricted"
+            ],
+            true
+          ],
+          "#9B3549",
+          "#86491E"
+        ]
+      }
+    ],
+    "fathoms_dusk_sweden": [
+      {
+        "path": "/layers/326/paint/line-color",
+        "value": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "restricted"
+            ],
+            true
+          ],
+          "#9B3549",
+          "#86491E"
+        ]
+      }
+    ],
+    "fathoms_night": [
+      {
+        "path": "/layers/326/paint/line-color",
+        "value": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "restricted"
+            ],
+            true
+          ],
+          "#390E16",
+          "#301705"
+        ]
+      }
+    ],
+    "fathoms_night_shom": [
+      {
+        "path": "/layers/326/paint/line-color",
+        "value": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "restricted"
+            ],
+            true
+          ],
+          "#390E16",
+          "#301705"
+        ]
+      }
+    ],
+    "fathoms_night_sweden": [
+      {
+        "path": "/layers/326/paint/line-color",
+        "value": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "restricted"
+            ],
+            true
+          ],
+          "#390E16",
+          "#301705"
+        ]
+      }
+    ],
+    "feet_day": [
+      {
+        "path": "/layers/322/paint/line-color",
+        "value": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "restricted"
+            ],
+            true
+          ],
+          "#EA5471",
+          "#E38039"
+        ]
+      }
+    ],
+    "feet_day_shom": [
+      {
+        "path": "/layers/322/paint/line-color",
+        "value": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "restricted"
+            ],
+            true
+          ],
+          "#EA5471",
+          "#E38039"
+        ]
+      }
+    ],
+    "feet_day_sweden": [
+      {
+        "path": "/layers/322/paint/line-color",
+        "value": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "restricted"
+            ],
+            true
+          ],
+          "#EA5471",
+          "#E38039"
+        ]
+      }
+    ],
+    "feet_dusk": [
+      {
+        "path": "/layers/322/paint/line-color",
+        "value": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "restricted"
+            ],
+            true
+          ],
+          "#9B3549",
+          "#86491E"
+        ]
+      }
+    ],
+    "feet_dusk_shom": [
+      {
+        "path": "/layers/322/paint/line-color",
+        "value": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "restricted"
+            ],
+            true
+          ],
+          "#9B3549",
+          "#86491E"
+        ]
+      }
+    ],
+    "feet_dusk_sweden": [
+      {
+        "path": "/layers/322/paint/line-color",
+        "value": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "restricted"
+            ],
+            true
+          ],
+          "#9B3549",
+          "#86491E"
+        ]
+      }
+    ],
+    "feet_night": [
+      {
+        "path": "/layers/322/paint/line-color",
+        "value": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "restricted"
+            ],
+            true
+          ],
+          "#390E16",
+          "#301705"
+        ]
+      }
+    ],
+    "feet_night_shom": [
+      {
+        "path": "/layers/322/paint/line-color",
+        "value": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "restricted"
+            ],
+            true
+          ],
+          "#390E16",
+          "#301705"
+        ]
+      }
+    ],
+    "feet_night_sweden": [
+      {
+        "path": "/layers/322/paint/line-color",
+        "value": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "restricted"
+            ],
+            true
+          ],
+          "#390E16",
+          "#301705"
+        ]
+      }
+    ],
+    "meters_day": [
+      {
+        "path": "/layers/326/paint/line-color",
+        "value": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "restricted"
+            ],
+            true
+          ],
+          "#EA5471",
+          "#E38039"
+        ]
+      }
+    ],
+    "meters_day_shom": [
+      {
+        "path": "/layers/326/paint/line-color",
+        "value": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "restricted"
+            ],
+            true
+          ],
+          "#EA5471",
+          "#E38039"
+        ]
+      }
+    ],
+    "meters_day_sweden": [
+      {
+        "path": "/layers/326/paint/line-color",
+        "value": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "restricted"
+            ],
+            true
+          ],
+          "#EA5471",
+          "#E38039"
+        ]
+      }
+    ],
+    "meters_day_unknown_custom": [
+      {
+        "path": "/layers/326/paint/line-color",
+        "value": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "restricted"
+            ],
+            true
+          ],
+          "#EA5471",
+          "#E38039"
+        ]
+      }
+    ],
+    "meters_dusk": [
+      {
+        "path": "/layers/326/paint/line-color",
+        "value": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "restricted"
+            ],
+            true
+          ],
+          "#9B3549",
+          "#86491E"
+        ]
+      }
+    ],
+    "meters_dusk_shom": [
+      {
+        "path": "/layers/326/paint/line-color",
+        "value": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "restricted"
+            ],
+            true
+          ],
+          "#9B3549",
+          "#86491E"
+        ]
+      }
+    ],
+    "meters_dusk_sweden": [
+      {
+        "path": "/layers/326/paint/line-color",
+        "value": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "restricted"
+            ],
+            true
+          ],
+          "#9B3549",
+          "#86491E"
+        ]
+      }
+    ],
+    "meters_night": [
+      {
+        "path": "/layers/326/paint/line-color",
+        "value": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "restricted"
+            ],
+            true
+          ],
+          "#390E16",
+          "#301705"
+        ]
+      }
+    ],
+    "meters_night_shom": [
+      {
+        "path": "/layers/326/paint/line-color",
+        "value": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "restricted"
+            ],
+            true
+          ],
+          "#390E16",
+          "#301705"
+        ]
+      }
+    ],
+    "meters_night_sweden": [
+      {
+        "path": "/layers/326/paint/line-color",
+        "value": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "restricted"
+            ],
+            true
+          ],
+          "#390E16",
+          "#301705"
+        ]
+      }
+    ]
+  }
+}

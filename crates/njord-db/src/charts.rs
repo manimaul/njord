@@ -47,10 +47,26 @@ pub struct ChartInfo {
     pub zoom: i32,
     /// The chart coverage polygon.
     pub covr: Geometry,
+    /// Whether the chart is restricted (`charts.restricted`): its features are drawn only for a
+    /// request that may see restricted charts.
+    pub restricted: bool,
+    /// The chart's IHO producer code (`DSID_AGEN`), which a region archive reports for every
+    /// chart drawn into it. `None` for a chart without one.
+    pub producer: Option<i32>,
 }
 
 const CHART_COLUMNS: &str = "name, scale, file_name, updated, issued, zoom, \
-    st_asgeojson(covr), st_asbinary(covr), dsid_props, chart_txt";
+    st_asgeojson(covr), st_asbinary(covr), dsid_props, chart_txt, restricted";
+
+/// Whether a chart row is restricted, as SQL over its `dsid_props` (`props`) and the unrestricted
+/// producers (`producers`, an `int[]`).
+///
+/// A chart is restricted unless its `DSID_AGEN` is in the list, so one without a `DSID_AGEN` is
+/// restricted. A `DSID_AGEN` that is not an integer fails the cast, and the statement with it:
+/// it is an error, never a guess.
+fn restricted_sql(props: &str, producers: &str) -> String {
+    format!("NOT COALESCE(({props}->>'DSID_AGEN')::int = ANY({producers}), false)")
+}
 
 /// A row of [`CHART_COLUMNS`].
 ///
@@ -81,6 +97,7 @@ fn chart_from_row(row: &PgRow, layers: Vec<String>, feature_count: i32) -> Resul
         dsid_props: serde_json::from_value(dsid_props)?,
         chart_txt: serde_json::from_value(chart_txt)?,
         feature_count,
+        restricted: row.try_get(10)?,
     })
 }
 
@@ -207,7 +224,8 @@ impl Db {
     pub async fn find_chart_info(&self, envelope: &Geometry) -> Result<Vec<ChartInfo>> {
         let mut conn = self.conn().await?;
         let rows = sqlx::query(
-            "SELECT name, scale, zoom, st_asbinary(covr)
+            "SELECT name, scale, zoom, st_asbinary(covr), restricted,
+                    (dsid_props->>'DSID_AGEN')::int
              FROM charts
              WHERE st_intersects(st_geomfromwkb($1, 4326), covr)
              ORDER BY scale ASC, name;",
@@ -223,6 +241,8 @@ impl Db {
                     scale: row.try_get(1)?,
                     zoom: row.try_get(2)?,
                     covr: from_wkb(&covr)?,
+                    restricted: row.try_get(4)?,
+                    producer: row.try_get(5)?,
                 })
             })
             .collect()
@@ -390,11 +410,15 @@ impl Db {
     /// and insert are one transaction, so a failing insert (e.g. a `covr` without geometry, which
     /// violates `NOT NULL`) leaves the previous chart and its features in place.
     ///
+    /// The row's `restricted` is derived here, from its `DSID_AGEN` and this handle's
+    /// [unrestricted producers](Db::with_unrestricted_producers): this is the one statement that
+    /// writes a chart row, so no writer can leave a chart unclassified.
+    ///
     /// # Errors
     ///
     /// [`Error::Connection`](crate::Error::Connection) when no connection could be acquired,
     /// [`Error::Sql`](crate::Error::Sql) when a statement fails (including a duplicate name
-    /// without `overwrite`), and [`Error::Json`](crate::Error::Json) or
+    /// without `overwrite`, and a `DSID_AGEN` that is not an integer), and [`Error::Json`](crate::Error::Json) or
     /// [`Error::Geometry`](crate::Error::Geometry) when the row does not encode or decode.
     pub async fn insert_chart(&self, insert: &ChartInsert, overwrite: bool) -> Result<Chart> {
         self.insert_chart_tracked(insert, overwrite)
@@ -426,9 +450,12 @@ impl Db {
             .as_ref()
             .map(serde_json::to_string)
             .transpose()?;
+        let restricted = restricted_sql("$8::jsonb", "$10");
         let row = sqlx::query(sqlx::AssertSqlSafe(format!(
-            "INSERT INTO charts (name, scale, file_name, updated, issued, zoom, covr, dsid_props, chart_txt)
-             VALUES ($1, $2, $3, $4, $5, $6, st_setsrid(st_geomfromgeojson($7), 4326), $8, $9)
+            "INSERT INTO charts (name, scale, file_name, updated, issued, zoom, covr, dsid_props,
+                                 chart_txt, restricted)
+             VALUES ($1, $2, $3, $4, $5, $6, st_setsrid(st_geomfromgeojson($7), 4326), $8::jsonb, $9,
+                     {restricted})
              RETURNING {CHART_COLUMNS};"
         )))
         .bind(&insert.name)
@@ -440,6 +467,7 @@ impl Db {
         .bind(covr)
         .bind(sqlx::types::Json(&insert.dsid_props))
         .bind(sqlx::types::Json(&insert.chart_txt))
+        .bind(self.unrestricted_producers())
         .fetch_one(&mut *tx)
         .await?;
         let chart = chart_from_row(&row, Vec::new(), 0)?;
@@ -470,6 +498,34 @@ impl Db {
         }
         tx.commit().await?;
         Ok(deleted)
+    }
+
+    /// Sets `charts.restricted` for every chart from this handle's
+    /// [unrestricted producers](Db::with_unrestricted_producers) and returns the number of rows
+    /// it changed.
+    ///
+    /// Run at startup, after [`migrate`](Db::migrate). A changed row means the configured list
+    /// is not the one the stored charts were classified with, so everything derived from the old
+    /// classification (cached tiles, region archives) is stale and the caller must discard it.
+    /// The statement touches only rows that differ, so several instances running it together
+    /// agree.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Connection`](crate::Error::Connection) when no connection could be acquired,
+    /// [`Error::Sql`](crate::Error::Sql) when the statement fails, which it does when any chart's
+    /// `DSID_AGEN` is not an integer. No row is changed then.
+    pub async fn reconcile_restricted(&self) -> Result<u64> {
+        let mut conn = self.conn().await?;
+        let restricted = restricted_sql("dsid_props", "$1");
+        Ok(sqlx::query(sqlx::AssertSqlSafe(format!(
+            "UPDATE charts SET restricted = {restricted}
+             WHERE restricted IS DISTINCT FROM {restricted};"
+        )))
+        .bind(self.unrestricted_producers())
+        .execute(&mut *conn)
+        .await?
+        .rows_affected())
     }
 
     /// The number of features stored for a chart.

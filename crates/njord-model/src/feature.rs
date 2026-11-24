@@ -24,12 +24,20 @@ pub struct FeatureRecord {
 }
 
 /// `GET /v1/feature/layer/{layer}?start_id=`: one page, resumed from `last_id`.
+///
+/// `items` holds a restricted chart's features only for a request with a valid admin signature.
+/// The two totals count the whole layer, not the page, and are the same for every request, so a
+/// client can tell how many features were left out.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct LayerQueryResultPage {
     pub last_id: i64,
     pub items: Vec<LayerQueryResult>,
+    /// The layer's features in unrestricted charts.
+    pub total_unrestricted: i64,
+    /// The layer's features in restricted charts.
+    pub total_restricted: i64,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

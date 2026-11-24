@@ -1,0 +1,94 @@
+{
+  "pins": "the MXT1 blob format of a licensed region archive's tiles (docs/CHART_ACCESS_CONTROL.md, Offline region archives): key = HKDF-SHA256(ikm = regionKeyMaster, salt = none, info = \"mxmariner/tile-key/v1/\" + archive file name), key id = first 4 bytes of SHA-256(archive file name), blob = \"MXT1\" | key id | nonce (24) | XChaCha20-Poly1305 ciphertext and tag (16) with the 8-byte header as associated data. regionKeyMaster is base64; nonce, plaintext, key, keyId and blob are lowercase hex. The plaintext is what njord seals, a gzipped tile; a reader opens the blob, then gunzips",
+  "decisions": [
+    "D16"
+  ],
+  "generator": "not njord: libsodium's crypto_aead_xchacha20poly1305_ietf_encrypt (PyNaCl) and HKDF-SHA256 written out with Python's hmac, 2026-11-25, so njord's sealing and the readers outside this repository are each checked against an independent implementation",
+  "source": "docs/CHART_ACCESS_CONTROL.md; MX Mariner docs/explorations_unimplemented/encryption.md",
+  "cases": [
+    {
+      "input": {
+        "description": "a gzipped tile",
+        "regionKeyMaster": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+        "archive": "REGION_A_2026-01-02T03-04-05.mbtiles",
+        "nonce": "404142434445464748494a4b4c4d4e4f5051525354555657",
+        "plaintext": "1f8b08000000000000ff93e2e1620ef089d46850a86092a2011b0058b576b860000000"
+      },
+      "expected": {
+        "key": "6cbc4e29d908e7df45e3ab2f618951ac23db03cc058149c6711315da670efaa6",
+        "keyId": "fab78778",
+        "blob": "4d585431fab78778404142434445464748494a4b4c4d4e4f5051525354555657a7ce008a4f15499156d2f04cd96c2c3d5009841959c3db39db01b33fdab42a7177586346ebe7d43a897591511d09bf4728f349"
+      }
+    },
+    {
+      "input": {
+        "description": "the same tile and nonce in the next export of the region: another name, so another key and key id",
+        "regionKeyMaster": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+        "archive": "REGION_A_2026-01-03T03-04-05.mbtiles",
+        "nonce": "404142434445464748494a4b4c4d4e4f5051525354555657",
+        "plaintext": "1f8b08000000000000ff93e2e1620ef089d46850a86092a2011b0058b576b860000000"
+      },
+      "expected": {
+        "key": "97e1839ddd6cee78adbeef135dd341d4a1caaebd29516e77e7bfc4a9b04db99c",
+        "keyId": "0d1246a7",
+        "blob": "4d5854310d1246a7404142434445464748494a4b4c4d4e4f50515253545556576b05a307e0707c427be1aae55fcb72c113c9b205dff6afb1bc954850085f8b8b09d72c3052560818770050071e298a29cd5df9"
+      }
+    },
+    {
+      "input": {
+        "description": "another master, the same archive name: the same key id, another key",
+        "regionKeyMaster": "BUOLhwy2Uw1v+NJqRO8KQEQJLmxx5PrH7bIkN4qT9iE=",
+        "archive": "REGION_A_2026-01-02T03-04-05.mbtiles",
+        "nonce": "404142434445464748494a4b4c4d4e4f5051525354555657",
+        "plaintext": "1f8b08000000000000ff93e2e1620ef089d46850a86092a2011b0058b576b860000000"
+      },
+      "expected": {
+        "key": "68e11b4f946b6d63a729db5c2eae32dd0ee9698a7967ce8c01fabc4befd40e3c",
+        "keyId": "fab78778",
+        "blob": "4d585431fab78778404142434445464748494a4b4c4d4e4f5051525354555657da8e6f7bd5fcfe737dbc92ed43ad169ee746600500f7c3d493f1d7f9e8b6417702e4e2a4950f89e7e3416f6b622bbe967bfeba"
+      }
+    },
+    {
+      "input": {
+        "description": "another nonce",
+        "regionKeyMaster": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+        "archive": "REGION_A_2026-01-02T03-04-05.mbtiles",
+        "nonce": "de7faa674a35efdb46c190fca67c706ab47b33f731d1302e",
+        "plaintext": "1f8b08000000000000ff93e2e1620ef089d46850a86092a2011b0058b576b860000000"
+      },
+      "expected": {
+        "key": "6cbc4e29d908e7df45e3ab2f618951ac23db03cc058149c6711315da670efaa6",
+        "keyId": "fab78778",
+        "blob": "4d585431fab78778de7faa674a35efdb46c190fca67c706ab47b33f731d1302ed0922f2ee118a93395b5605a3a1948878a14137f7a4d5700344816f1bb9a1516d90c01fc2464bffcfcba91c10db5a2082f3fd0"
+      }
+    },
+    {
+      "input": {
+        "description": "an empty plaintext: header, nonce and tag alone",
+        "regionKeyMaster": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+        "archive": "REGION_B_2026-11-25T12-00-00.mbtiles",
+        "nonce": "de7faa674a35efdb46c190fca67c706ab47b33f731d1302e",
+        "plaintext": ""
+      },
+      "expected": {
+        "key": "462a8196e151ffc5240987ad0c14fc15de1462910167ccb692007a78656811ae",
+        "keyId": "c031b6fc",
+        "blob": "4d585431c031b6fcde7faa674a35efdb46c190fca67c706ab47b33f731d1302e009b3fc1b3fc32ff266bb805074c8e08"
+      }
+    },
+    {
+      "input": {
+        "description": "a region name with an underscore and digits",
+        "regionKeyMaster": "BUOLhwy2Uw1v+NJqRO8KQEQJLmxx5PrH7bIkN4qT9iE=",
+        "archive": "REGION_10_NORTH_2027-06-30T23-59-59.mbtiles",
+        "nonce": "de7faa674a35efdb46c190fca67c706ab47b33f731d1302e",
+        "plaintext": "1f8b20706c61696e2062797465732c206e6f742061207265616c20677a69702073747265616d"
+      },
+      "expected": {
+        "key": "b9916db1dec1abd1efef34300e43bb852bd6e0b2ce6c94c9b12d0fd20918b39a",
+        "keyId": "d804088a",
+        "blob": "4d585431d804088ade7faa674a35efdb46c190fca67c706ab47b33f731d1302e9ea9b3cc7b1cf2561b94449154c7f7e6e471b23f1c292122dec20b99bb63d9f0308ee7f6faec36931abedf11fdcf246b264bd8aa98f7"
+      }
+    }
+  ]
+}

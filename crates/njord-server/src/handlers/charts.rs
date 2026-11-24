@@ -130,12 +130,12 @@ pub async fn delete(
     let Some(cause) = cause_param(&query) else {
         return StatusCode::BAD_REQUEST;
     };
-    let regions: Vec<(String, String)> = state
+    let regions: Vec<(String, String, bool)> = state
         .config
         .region_exports
         .iter()
         .filter(|r| r.name != WORLD_REGION_NAME)
-        .map(|r| (r.name.clone(), r.coverage.clone()))
+        .map(|r| (r.name.clone(), r.coverage.clone(), r.is_licensed()))
         .collect();
     let containing = match state.db.regions_containing_chart(name, &regions).await {
         Ok(regions) => regions,

@@ -62,7 +62,19 @@
   "shape_depth": 2,
   "data_dependent": false,
   "volatile": false,
-  "port": null,
+  "port": {
+    "decision": "D16",
+    "body_patch": [
+      {
+        "path": "/dsid_props/DSID_AGEN",
+        "value": 550
+      },
+      {
+        "path": "/restricted",
+        "value": false
+      }
+    ]
+  },
   "expected": {
     "status": 200,
     "content_type": "application/json",

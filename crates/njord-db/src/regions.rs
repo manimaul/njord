@@ -44,23 +44,33 @@ pub struct RegionFeature {
 }
 
 impl Db {
-    /// The charts whose coverage intersects `coverage_wkt`, by name.
+    /// The charts whose coverage intersects `coverage_wkt`, by name: the charts a region's
+    /// archive catalogs.
+    ///
+    /// Restricted charts are among them only with `include_restricted`, which is whether the
+    /// region is a licensed one. A public region's archive holds no restricted chart.
     ///
     /// # Errors
     ///
     /// [`Error::Connection`](crate::Error::Connection) when no connection could be acquired,
     /// [`Error::Sql`](crate::Error::Sql) when a statement fails (including WKT
     /// PostGIS cannot parse).
-    pub async fn find_charts_in_region(&self, coverage_wkt: &str) -> Result<Vec<RegionChart>> {
+    pub async fn find_charts_in_region(
+        &self,
+        coverage_wkt: &str,
+        include_restricted: bool,
+    ) -> Result<Vec<RegionChart>> {
         let mut conn = self.conn().await?;
         let rows = sqlx::query(
             "SELECT name, scale, file_name, updated, issued, zoom, st_asbinary(covr),
                     dsid_props::text, chart_txt::text, ingested_at::text
              FROM charts
              WHERE ST_Intersects(covr, ST_GeomFromText($1, 4326))
+               AND (NOT restricted OR $2)
              ORDER BY name;",
         )
         .bind(coverage_wkt)
+        .bind(include_restricted)
         .fetch_all(&mut *conn)
         .await?;
         rows.iter()
@@ -140,6 +150,9 @@ impl Db {
     /// the region has none. A deleted chart is not noticed; see
     /// [`regions_containing_chart`](Db::regions_containing_chart).
     ///
+    /// A restricted chart counts only with `include_restricted` (the region is a licensed one):
+    /// a public region's archive holds none, so writing one cannot change it.
+    ///
     /// # Errors
     ///
     /// [`Error::Connection`](crate::Error::Connection) when no connection could be acquired,
@@ -148,12 +161,14 @@ impl Db {
         &self,
         coverage_wkt: &str,
         region_name: &str,
+        include_restricted: bool,
     ) -> Result<bool> {
         let mut conn = self.conn().await?;
         Ok(sqlx::query_scalar(
             "SELECT EXISTS (
                  SELECT 1 FROM charts
                  WHERE ST_Intersects(covr, ST_GeomFromText($1, 4326))
+                   AND (NOT restricted OR $3)
                    AND ingested_at > COALESCE(
                        (SELECT exported_at FROM region_export_state WHERE region_name = $2),
                        '-infinity'::timestamptz
@@ -162,11 +177,14 @@ impl Db {
         )
         .bind(coverage_wkt)
         .bind(region_name)
+        .bind(include_restricted)
         .fetch_one(&mut *conn)
         .await?)
     }
 
-    /// The names of the `(name, coverage_wkt)` regions whose coverage the chart intersects.
+    /// The names of the `(name, coverage_wkt, include_restricted)` regions whose archive holds
+    /// the chart: its coverage intersects the region's, and the chart is unrestricted or the
+    /// region includes restricted charts.
     ///
     /// A shared boundary counts. Names are in input order; empty for an unknown chart. Ask
     /// before deleting a chart, then [clear](Db::clear_region_export_state) those regions'
@@ -179,19 +197,21 @@ impl Db {
     pub async fn regions_containing_chart(
         &self,
         chart_name: &str,
-        regions: &[(String, String)],
+        regions: &[(String, String, bool)],
     ) -> Result<Vec<String>> {
         let mut conn = self.conn().await?;
         let mut containing = Vec::new();
-        for (name, coverage_wkt) in regions {
+        for (name, coverage_wkt, include_restricted) in regions {
             let hit: bool = sqlx::query_scalar(
                 "SELECT EXISTS (
                      SELECT 1 FROM charts
                      WHERE name = $1 AND ST_Intersects(covr, ST_GeomFromText($2, 4326))
+                       AND (NOT restricted OR $3)
                  );",
             )
             .bind(chart_name)
             .bind(coverage_wkt)
+            .bind(include_restricted)
             .fetch_one(&mut *conn)
             .await?;
             if hit {

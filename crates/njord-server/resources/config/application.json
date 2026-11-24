@@ -17,6 +17,7 @@
   "enableIngestion": true,
   "enableRegionExport": true,
   "useTileCache": false,
+  "unRestrictedProducers": [550],
   "regionExports": [
     {
       "name": "WORLD",

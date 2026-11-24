@@ -36,6 +36,9 @@ pub struct AppState {
     pub tile_cache: TileCache,
     /// `<chartTempData>/regions`, read in the server's local time zone.
     pub regions: Regions,
+    /// The licensed regions, each with its coverage parsed, for telling which tiles a region
+    /// token opens ([`crate::chart_access::ChartAccess::sees_restricted_in`]).
+    pub licensed_regions: Vec<crate::chart_access::LicensedRegion>,
     pub verifier: Verifier,
     /// The `/v1/about/*` dictionaries, serialised once.
     pub about: AboutDocuments,
@@ -65,7 +68,8 @@ pub struct AboutDocuments {
     pub colors_custom: Bytes,
 }
 
-/// A resource file the server needs is missing or unreadable.
+/// A resource file the server needs is missing or unreadable, or the configuration cannot be
+/// served safely.
 #[derive(Debug)]
 pub struct StateError(String);
 
@@ -88,7 +92,17 @@ impl AppState {
     ///
     /// Returns [`StateError`] when `colors.json`, `s57attributes.json`, `s57objectclasses.json`
     /// or `s57expectedinput.json` cannot be read or decoded.
+    ///
+    /// Also when the coverage of a region flagged `restricted` is not WKT. A token for that
+    /// region would open no tile and nothing would say why, so the server does not start.
     pub fn new(config: ChartsConfig, resources: &Path, db: Db) -> Result<Arc<Self>, StateError> {
+        let licensed_regions =
+            crate::chart_access::LicensedRegion::all(&config).map_err(|region| {
+                StateError(format!(
+                    "region {region} is flagged `restricted` and its coverage is not WKT: a token \
+                     for it could open no tile"
+                ))
+            })?;
         let colors: Colors = read(resources, "colors.json")?;
         let attributes: IndexMap<String, S57Attribute> = read(resources, "s57attributes.json")?;
         let enumerated: HashSet<String> = attributes
@@ -126,6 +140,7 @@ impl AppState {
             sprites: SpriteSheet::new(resources),
             tile_cache: TileCache::new(temp.join("tiles")),
             regions: Regions::new(temp.join("regions"), jiff::tz::TimeZone::system()),
+            licensed_regions,
             verifier: Verifier {
                 admin_key: config.admin_key.clone(),
                 expiration_seconds: config.admin_expiration_seconds,
@@ -133,6 +148,25 @@ impl AppState {
             about,
             config,
         }))
+    }
+
+    /// Checks that every licensed region can be exported: the check a process makes before it
+    /// starts the region export worker.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`StateError`], naming the region, when a region is flagged `restricted` and
+    /// `regionKeyMaster` is absent or does not decode to 32 bytes
+    /// ([`ChartsConfig::licensed_region_without_key`]).
+    pub fn check_region_keys(&self) -> Result<(), StateError> {
+        match self.config.licensed_region_without_key() {
+            Some(region) => Err(StateError(format!(
+                "region {} is flagged `restricted`, and `regionKeyMaster` is absent or is not \
+                 base64 of 32 bytes: its archive cannot be encrypted",
+                region.name
+            ))),
+            None => Ok(()),
+        }
     }
 
     /// Wakes the region export worker: a conflated signal that cuts the worker's wait short.

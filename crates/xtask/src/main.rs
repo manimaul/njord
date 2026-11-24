@@ -1337,6 +1337,26 @@ struct Secrets {
     admin_key: String,
     admin_user: String,
     admin_pass: String,
+    /// `regionKeyMaster`, the master secret the keys of licensed region archives are derived
+    /// from (`docs/CHART_ACCESS_CONTROL.md`). `None` when `<prefix>_REGION_KEY_MASTER` is unset:
+    /// an environment with no licensed region needs none.
+    region_key_master: Option<String>,
+    /// `chartAccessJwtSecrets`, the HS256 secrets region tokens are verified with
+    /// (`docs/CHART_ACCESS_CONTROL.md`), from the comma-separated
+    /// `<prefix>_CHART_ACCESS_JWT_SECRETS`. Empty when it is unset: the server then honors no
+    /// token. More than one only while a secret is being replaced.
+    chart_access_jwt_secrets: Vec<String>,
+}
+
+/// Whether `s` is the base64 of exactly 32 bytes: 43 characters of the standard alphabet and one
+/// `=`.
+fn is_base64_of_32_bytes(s: &str) -> bool {
+    let b = s.as_bytes();
+    b.len() == 44
+        && b[43] == b'='
+        && b[..43]
+            .iter()
+            .all(|c| c.is_ascii_alphanumeric() || *c == b'+' || *c == b'/')
 }
 
 impl Secrets {
@@ -1373,6 +1393,30 @@ impl Secrets {
             admin_key: secret("ADMIN_KEY")?,
             admin_user: secret("ADMIN_USER")?,
             admin_pass: secret("ADMIN_PASS")?,
+            region_key_master: {
+                let name = format!("{}_REGION_KEY_MASTER", env.var_prefix);
+                match optional(&name) {
+                    master if master.is_empty() => None,
+                    master if is_base64_of_32_bytes(&master) => Some(master),
+                    _ => bail!("{name} must be the base64 of 32 bytes (44 characters)"),
+                }
+            },
+            chart_access_jwt_secrets: {
+                let name = format!("{}_CHART_ACCESS_JWT_SECRETS", env.var_prefix);
+                let secrets: Vec<String> = optional(&name)
+                    .split(',')
+                    .map(|secret| secret.trim().to_owned())
+                    .filter(|secret| !secret.is_empty())
+                    .collect();
+                // HS256 is only as strong as its key; RFC 7518 asks for at least 256 bits.
+                if let Some(short) = secrets.iter().find(|secret| secret.len() < 32) {
+                    bail!(
+                        "{name}: a secret of {} characters is too short (32 at least)",
+                        short.len()
+                    );
+                }
+                secrets
+            },
         })
     }
 
@@ -1405,6 +1449,24 @@ impl Secrets {
         let json = |s: &str| s.replace('\\', "\\\\").replace('"', "\\\"");
         let (json_key, json_user, json_pass) =
             (json(&admin_key), json(admin_user), json(&admin_pass));
+        // Only when the environment has a master: the key is absent from the configuration
+        // otherwise, which the server reads as "no licensed region can be exported".
+        let region_key_master = self
+            .region_key_master
+            .as_deref()
+            .map(|master| format!("    \"regionKeyMaster\": \"{}\",\n", masked(master)))
+            .unwrap_or_default();
+        // Likewise only when the environment has any: absent, the server honors no region token.
+        let chart_access_jwt_secrets = if self.chart_access_jwt_secrets.is_empty() {
+            String::new()
+        } else {
+            let list: Vec<String> = self
+                .chart_access_jwt_secrets
+                .iter()
+                .map(|secret| format!("\"{}\"", json(&masked(secret))))
+                .collect();
+            format!("    \"chartAccessJwtSecrets\": [{}],\n", list.join(", "))
+        };
         // The pods connect to their own namespace's njord-db-relay Service (port 6432, whatever
         // the relay's host port), not the database directly - see the DaemonSet in
         // chart_server.yaml. sqlx pools in each process (MAX_DB_CONNECTIONS), so there is no
@@ -1436,7 +1498,7 @@ stringData:
     "adminKey": "{json_key}",
     "adminUser": "{json_user}",
     "adminPass": "{json_pass}",
-    "pgConnectionInfo": "{url}"
+{region_key_master}{chart_access_jwt_secrets}    "pgConnectionInfo": "{url}"
     }}
 ---
 # Basic credentials for njord-enc-download's orphan deletes.
@@ -1743,8 +1805,14 @@ mod tests {
             admin_key: r#"k\"#.into(),
             admin_user: "admin".into(),
             admin_pass: "secret".into(),
+            region_key_master: None,
+            chart_access_jwt_secrets: Vec::new(),
         };
         let real = secrets.yaml(false).unwrap();
+        assert!(
+            !real.contains("regionKeyMaster") && !real.contains("chartAccessJwtSecrets"),
+            "an environment without a master or token secrets configures neither"
+        );
         let url =
             "postgresql://njord_staging:p%22w@njord-db-relay:6432/njord_staging?sslmode=require";
         assert!(real.contains(&format!(r#""pgConnectionInfo": "{url}""#)));
@@ -1754,5 +1822,53 @@ mod tests {
         assert!(!masked.contains("secret\n") && !masked.contains("p%22w"));
         assert!(masked.contains("postgresql://njord_staging:<redacted>@njord-db-relay"));
         assert!(masked.contains(r#""adminPass": "<redacted>""#));
+
+        let master = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=";
+        let with_master = Secrets {
+            region_key_master: Some(master.into()),
+            ..secrets
+        };
+        let real = with_master.yaml(false).unwrap();
+        assert!(real.contains(&format!(
+            "    \"regionKeyMaster\": \"{master}\",\n    \"pgConnectionInfo\""
+        )));
+        let masked = with_master.yaml(true).unwrap();
+        assert!(!masked.contains(master));
+        assert!(masked.contains(r#""regionKeyMaster": "<redacted>","#));
+
+        let (old, new) = (
+            "an old secret of thirty-two bytes or more",
+            r#"a new "quoted" secret of thirty-two bytes"#,
+        );
+        let with_tokens = Secrets {
+            chart_access_jwt_secrets: vec![old.into(), new.into()],
+            ..with_master
+        };
+        let real = with_tokens.yaml(false).unwrap();
+        assert!(real.contains(&format!(
+            "    \"chartAccessJwtSecrets\": [\"{old}\", \"a new \\\"quoted\\\" secret of thirty-two bytes\"],\n    \"pgConnectionInfo\""
+        )));
+        let masked = with_tokens.yaml(true).unwrap();
+        assert!(!masked.contains(old) && !masked.contains("quoted"));
+        assert!(
+            masked.contains(r#""chartAccessJwtSecrets": ["<redacted>", "<redacted>"],"#),
+            "one mask per secret, so a dry run shows how many are configured"
+        );
+    }
+
+    #[test]
+    fn a_region_key_master_is_the_base64_of_32_bytes() {
+        assert!(is_base64_of_32_bytes(
+            "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+        ));
+        for wrong in [
+            "",
+            "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+            "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHg==",
+            "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gIQ==",
+            "not base64 not base64 not base64 not base64=",
+        ] {
+            assert!(!is_base64_of_32_bytes(wrong), "{wrong}");
+        }
     }
 }

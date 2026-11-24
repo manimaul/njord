@@ -15,13 +15,34 @@
     "/*/archive",
     "/*/archiveSize",
     "/*/archiveSha256",
-    "/*/createdAt"
+    "/*/createdAt",
+    "/*/producerCodes"
   ],
   "capture_headers": [],
   "shape_depth": 3,
   "data_dependent": true,
   "volatile": false,
-  "port": null,
+  "port": {
+    "decision": "D16",
+    "body_patch": [
+      {
+        "path": "/0/restricted",
+        "value": false
+      },
+      {
+        "path": "/0/producerCodes",
+        "value": "<masked>"
+      },
+      {
+        "path": "/1/restricted",
+        "value": false
+      },
+      {
+        "path": "/1/producerCodes",
+        "value": "<masked>"
+      }
+    ]
+  },
   "expected": {
     "status": 200,
     "content_type": "application/json",

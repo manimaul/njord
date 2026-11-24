@@ -12,6 +12,7 @@ as MVT (Mapbox Vector Tiles). It does **not** strictly follow IHO S-52 display s
 - [Design documentation](docs/DESIGN.md) (written for the Kotlin implementation)
 - [NOAA ENC update cron](docs/NOAA_ENC_UPDATE_CRON.md)
 - [Staging environment plan](docs/STAGING_ENVIRONMENT_PLAN.md): how the staging environment was built, and why it is shaped as it is
+- [Chart access control](docs/CHART_ACCESS_CONTROL.md): restricted (license-encumbered) charts and who is served them. All three of its stages are built and proven locally; none is released
 - [Rust doc comment standards](docs/rustdoc_standards.md): every `///` and `//!` comment follows it
 - [Release notes](RELEASE_NOTES.md)
 
@@ -62,7 +63,11 @@ under, remain in the git history (`master`).
 | `shallowDepth`, `safetyDepth`, `deepDepth`, `debugTile` | Symbology |
 | `chartIngestWorkers`, `enableIngestion` | Ingest worker pool. Enable ingestion in at most one process per `chartTempData` (or run one `njord-ingest` and none): a process that starts the workers frees an ingest lock left by one that was killed |
 | `useTileCache` | On-disk tile cache (default `true`; the shipped `application.json` turns it off) |
-| `enableRegionExport`, `regionExports` | Region `.mbtiles` archives to build after ingest (name, description, WKT coverage) |
+| `enableRegionExport`, `regionExports` | Region `.mbtiles` archives to build after ingest (name, description, WKT coverage). `regionExports[].restricted` marks a licensed region: its archive holds the restricted charts within it, and every tile of it is encrypted. Every other region is public and its archive holds no restricted chart |
+| `regionKeyMaster` | The master secret the keys of licensed region archives are derived from: base64 of 32 random bytes, shared with the key issuer alone ([chart access control](docs/CHART_ACCESS_CONTROL.md)). Needed only by a process that exports regions, and only when a region is flagged `restricted`; such a process refuses to start without it |
+| `chartAccessJwtSecrets` | The HS256 secrets shared with the key issuer, which mints region tokens: a JWT sent as `Authorization: Bearer` that opens the restricted charts in the tiles of the licensed regions it names, each until its own expiry ([chart access control](docs/CHART_ACCESS_CONTROL.md)). An array of strings; a token is honored when it verifies under any of them, so two are listed only while one is being replaced. Empty (the default), no token is valid. Njord verifies tokens and never mints one |
+| `chartAccessJwtIssuer` | The `iss` a region token must carry. Absent, the issuer is not checked |
+| `unRestrictedProducers` | The IHO producer codes (`DSID_AGEN`) whose charts are unrestricted. A chart from any other producer, or with none, is restricted: its features are served online to the admin, and to the holder of a region token in the tiles its regions lie in ([chart access control](docs/CHART_ACCESS_CONTROL.md)). Absent or empty, every chart is restricted; the shipped `application.json` lists `550`, NOAA. A changed list is applied to the stored charts at the next start, which also clears the tile cache and re-exports every region |
 
 Logging uses `RUST_LOG` (default `info`), e.g. `RUST_LOG=njord_server=debug`.
 
@@ -180,6 +185,7 @@ The `njord-db` and `njord-server` tests need the dev PostGIS running. They only 
 | `NJORD_TESTDATA` | Fixture directory (default `testdata/`) |
 | `NJORD_LAYER` | Check only these symbology layer keys, e.g. `NJORD_LAYER=BOYLAT cargo test -p njord-symbology -- --nocapture` |
 | `NJORD_TILE_DUMP=1` | Write the decoded Rust tiles under the test's temp directory |
+| `NJORD_RESTRICTED_CELLS` | A directory, outside the repository, of licensed S-57 cells to run `njord-server`'s `restricted_cells` test against. Unset, that test is skipped. The cells and anything derived from them are never committed |
 
 ### HTTP conformance suite
 

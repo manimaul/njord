@@ -19,6 +19,11 @@ use njord_s57::{GdalCell, S57Reader};
 use sqlx::postgres::PgPoolOptions;
 use tokio::sync::Mutex;
 
+/// The unrestricted producers every test database handle classifies charts by, as the shipped
+/// configuration lists them: NOAA's 550. A chart from any other producer, or with no
+/// `DSID_AGEN`, is restricted.
+pub const UNRESTRICTED_PRODUCERS: [i32; 1] = [550];
+
 pub const DEFAULT_PG: &str = "postgresql://admin:mysecretpassword@localhost:6432";
 
 /// The database `CREATE DATABASE` is issued from.
@@ -60,7 +65,7 @@ pub fn db(name: &str) -> Db {
         .max_connections(4)
         .connect_lazy(&url(name))
         .expect("pool");
-    Db::new(pool)
+    Db::new(pool).with_unrestricted_producers(&UNRESTRICTED_PRODUCERS)
 }
 
 /// Holds PostGIS only; every test database is copied from it, which is much faster than

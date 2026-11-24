@@ -5,7 +5,8 @@
     "TE-2",
     "TE-4",
     "TE-5",
-    "TE-6"
+    "TE-6",
+    "D16"
   ],
   "generator": "GoldenTilesTest.golden tiles",
   "source": "fixtures/US5WA22M (edition 40 update 4), fixtures/synthetic/US4ZZ01M+US5ZZ02M, libgdal ne_110_extract coastline at 110m; GDAL 3.13.1; shallow/safety/deep = 3.0/6.0/9.0",
@@ -158,7 +159,9 @@
             "features": [
               {
                 "type": "LINESTRING",
-                "props": {},
+                "props": {
+                  "restricted": false
+                },
                 "geometry": [
                   [
                     [

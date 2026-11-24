@@ -10,7 +10,17 @@ from lib import seed
 from lib.engine import Spec
 
 G = "api_10_regions"
-MANIFEST_MASKS = ("/*/archive", "/*/archiveSize", "/*/archiveSha256", "/*/createdAt")
+MANIFEST_MASKS = ("/*/archive", "/*/archiveSize", "/*/archiveSha256", "/*/createdAt", "/*/producerCodes")
+# D16 (docs/CHART_ACCESS_CONTROL.md): on the port each manifest entry says whether the region is a
+# licensed one (`restricted`, false for the two configured here) and which IHO producers' charts
+# its archive draws (`producerCodes`, from the last render like the other archive fields, so
+# masked like them). The recorded Kotlin entries have neither.
+PORT_MANIFEST = {"decision": "D16", "body_patch": [
+    patch for i in range(2) for patch in (
+        {"path": f"/{i}/restricted", "value": False},
+        {"path": f"/{i}/producerCodes", "value": "<masked>"},
+    )
+]}
 ARCHIVE_HEADERS = ("Accept-Ranges", "Content-Disposition", "Content-Range", "Content-Length")
 
 
@@ -30,7 +40,22 @@ def archive(client, config, seeded):
 def test_manifest(checker, seeded):
     # Region list and coverage come from the server config (identical on both local servers,
     # different in production); archive name, size, checksum and timestamp from the last render.
-    checker.check(f"{G}/regions", Spec("/v1/regions", data=True, masks=MANIFEST_MASKS, shape_depth=3))
+    checker.check(f"{G}/regions", Spec(
+        "/v1/regions", data=True, masks=MANIFEST_MASKS, shape_depth=3, port=PORT_MANIFEST,
+    ))
+
+
+@pytest.mark.port_only
+def test_manifest_reports_the_producers_of_each_archive(client, archive):
+    # D16: the fixture cells are NOAA's (producer 550), so the chart region's archive draws 550
+    # alone and WORLD, the base map, draws no chart. Neither region is a licensed one.
+    by_name = {e["name"]: e for e in client.get("/v1/regions").json()}
+    assert by_name["REGION_04"]["restricted"] is False
+    assert by_name["REGION_04"]["producerCodes"] == [550], by_name["REGION_04"]
+    world = by_name["WORLD"]
+    assert world["restricted"] is False
+    assert world["producerCodes"] in ([], None), "[] once WORLD has been rendered"
+    assert (world["producerCodes"] is None) == (world["archive"] is None), world
 
 
 @pytest.mark.signed

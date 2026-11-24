@@ -19,6 +19,14 @@ THEMES = ("day", "dusk", "night")
 CUSTOM = (None, "sweden", "shom")  # crates/njord-server/resources/colors.json `custom` keys
 FIXTURE_BASE = "https://njord.test"  # baseUrl the P-SY-7 fixtures are generated with
 STYLE_FIXTURES = Path(__file__).resolve().parents[1] / "testdata" / "symbology" / "style"
+# D16 (docs/CHART_ACCESS_CONTROL.md): the port draws a restricted chart's coverage outline in
+# CHRED, so the PLY layer's `line-color` is a `case` expression where the recorded Kotlin style
+# has a plain CURSR. One `body_patch` per golden, keyed by its case name.
+PLY_OUTLINE = json.loads((Path(__file__).parent / "port_bodies" / "style_ply_outline.json").read_text())["patches"]
+
+
+def ply_outline_port(case):
+    return {"decision": "D16", "body_patch": PLY_OUTLINE[case]}
 
 COMBOS = [(d, t, c) for d in DEPTHS for t in THEMES for c in CUSTOM]
 
@@ -35,11 +43,18 @@ def golden_name(depth, theme, custom):
 def test_style_is_exact(checker, depth, theme, custom):
     # kind="style": generated layer ids are normalised (`DEPARE_fill_17` -> `DEPARE_fill#1`) because
     # the Kotlin server renumbers them on every request; see lib/mask.normalize_style.
-    checker.check(golden_name(depth, theme, custom), Spec(style_path(depth, theme, custom), kind="style"))
+    name = golden_name(depth, theme, custom)
+    checker.check(name, Spec(
+        style_path(depth, theme, custom), kind="style", port=ply_outline_port(name.removeprefix(f"{G}/")),
+        note="D16: the PLY outline's line-color is a case expression on the port",
+    ))
 
 
 def test_unknown_custom_theme_falls_back_to_the_base_theme(checker, client):
-    checker.check(f"{G}/meters_day_unknown_custom", Spec("/v1/style/meters/day?c=nope", kind="style"))
+    checker.check(f"{G}/meters_day_unknown_custom", Spec(
+        "/v1/style/meters/day?c=nope", kind="style", port=ply_outline_port("meters_day_unknown_custom"),
+        note="D16: the PLY outline's line-color is a case expression on the port",
+    ))
     base = masklib.normalize_style(client.get("/v1/style/meters/day").json())
     assert masklib.normalize_style(client.get("/v1/style/meters/day?c=nope").json()) == base
 

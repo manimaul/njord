@@ -153,14 +153,39 @@ def capture(target: Target, spec: Spec) -> dict:
 
 
 def expected_for(golden: dict, impl: str) -> dict:
-    """The recorded Kotlin result, or the port's divergent expectation when verifying the Rust port."""
+    """
+    The recorded Kotlin result, or the port's divergent expectation when verifying the Rust port.
+
+    A `port` block replaces the recorded `status`, `content_type`, `headers` and `body` it names.
+    Its `body_patch` instead edits the recorded body in place: a list of
+    `{"path": <JSON pointer>, "value": <JSON>}` that each set (or add) one member, for a large body
+    of which the port changes a member or two.
+    """
     expected = dict(golden["expected"])
     port = golden.get("port")
     if impl == "rust" and port:
         for k in ("status", "content_type", "headers", "body"):
             if k in port:
                 expected[k] = port[k]
+        if port.get("body_patch"):
+            expected["body"] = patched(expected.get("body"), port["body_patch"])
     return expected
+
+
+def patched(body: Any, patch: list[dict]) -> Any:
+    """`body` with every `{"path", "value"}` of `patch` applied; `body` itself is not changed."""
+    body = json.loads(json.dumps(body))
+    for step in patch:
+        tokens = [t.replace("~1", "/").replace("~0", "~") for t in step["path"].split("/")[1:]]
+        node = body
+        for token in tokens[:-1]:
+            node = node[int(token)] if isinstance(node, list) else node[token]
+        last = tokens[-1]
+        if isinstance(node, list):
+            node[int(last)] = step["value"]
+        else:
+            node[last] = step["value"]
+    return body
 
 
 def comparable_body(body: Any, kind: str) -> Any:

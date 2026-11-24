@@ -558,11 +558,14 @@ async fn region_archive_ranges() {
 async fn tile_cache_round_trip_and_counts() {
     let state = common::offline_state("behaviour_cache");
     let cache = &state.tile_cache;
-    assert_eq!(cache.get(4, 2, 5).await, None);
-    cache.put(4, 2, 5, b"tile").await;
-    cache.put(4, 3, 5, b"tile").await;
-    cache.put(6, 1, 1, b"").await;
-    assert_eq!(cache.get(4, 2, 5).await.as_deref(), Some(&b"tile"[..]));
+    assert_eq!(cache.get(4, 2, 5, false).await, None);
+    cache.put(4, 2, 5, false, b"tile").await;
+    cache.put(4, 3, 5, false, b"tile").await;
+    cache.put(6, 1, 1, false, b"").await;
+    assert_eq!(
+        cache.get(4, 2, 5, false).await.as_deref(),
+        Some(&b"tile"[..])
+    );
     assert!(
         state
             .config
@@ -581,4 +584,39 @@ async fn tile_cache_round_trip_and_counts() {
     cache.clear().await;
     assert!(cache.counts().is_empty());
     assert!(state.config.chart_temp_data.join("tiles").is_dir());
+}
+
+/// The tile that also draws restricted charts is a second variant of the same coordinate:
+/// stored apart, never read as the public tile, not counted, and cleared with it.
+#[tokio::test]
+async fn tile_cache_keeps_the_restricted_variant_apart() {
+    let state = common::offline_state("behaviour_cache_restricted");
+    let cache = &state.tile_cache;
+    let tiles = state.config.chart_temp_data.join("tiles");
+    cache.put(4, 2, 5, true, b"with restricted").await;
+    assert_eq!(
+        cache.get(4, 2, 5, false).await,
+        None,
+        "the restricted variant is never the public tile"
+    );
+    assert!(tiles.join("restricted/4/2/5.mvt").is_file());
+    assert!(!tiles.join("4/2/5.mvt").exists());
+
+    cache.put(4, 2, 5, false, b"public").await;
+    assert_eq!(
+        cache.get(4, 2, 5, true).await.as_deref(),
+        Some(&b"with restricted"[..])
+    );
+    assert_eq!(
+        cache.get(4, 2, 5, false).await.as_deref(),
+        Some(&b"public"[..])
+    );
+    assert_eq!(
+        cache.counts().into_iter().collect::<Vec<_>>(),
+        vec![(4, 1)],
+        "GET /v1/cache counts the public tiles alone"
+    );
+    cache.clear().await;
+    assert_eq!(cache.get(4, 2, 5, true).await, None, "clear covers both");
+    assert_eq!(cache.get(4, 2, 5, false).await, None);
 }

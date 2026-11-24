@@ -260,6 +260,7 @@ data:
       "enableIngestion": false,
       "enableRegionExport": true,
       "useTileCache": true,
+      "unRestrictedProducers": [550],
       "regionExports": [
         {
           "name": "WORLD",

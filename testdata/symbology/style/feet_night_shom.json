@@ -2,7 +2,8 @@
   "pins": "Full MapLibre style for depth=feet theme=night c=shom: layer order, ids (as numbered by the first request after startup - Kotlin's per-layerable counter keeps counting across requests), filters, expressions, paint and layout, glyph/sprite/tile_json URLs under the fixed base URL",
   "decisions": [
     "API-2",
-    "SY-13"
+    "SY-13",
+    "D16"
   ],
   "generator": "StyleFixtureTest.everyStyle",
   "source": "StyleHandler.styleString with the shipped config/application.json thresholds and resources/colors.json",
@@ -9781,7 +9782,19 @@
           {
             "id": "PLY_line",
             "paint": {
-              "line-color": "#301705",
+              "line-color": [
+                "case",
+                [
+                  "==",
+                  [
+                    "get",
+                    "restricted"
+                  ],
+                  true
+                ],
+                "#390E16",
+                "#301705"
+              ],
               "line-width": 2.0
             },
             "type": "line",

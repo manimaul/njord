@@ -88,6 +88,18 @@ export NJORD_STAGING_DB_HOST=… NJORD_STAGING_DB_PORT=… NJORD_STAGING_DB_PASS
 export NJORD_STAGING_ADMIN_KEY=… NJORD_STAGING_ADMIN_USER=… NJORD_STAGING_ADMIN_PASS=…
 # and the same six as NJORD_PRODUCTION_*
 
+# optional per environment: regionKeyMaster, the master secret licensed region archives are
+# encrypted under (docs/CHART_ACCESS_CONTROL.md). Base64 of 32 random bytes, e.g. from
+# `openssl rand -base64 32`; the task refuses any other shape. Unset, the secrets manifest
+# carries no master, which is right for an environment with no region flagged `restricted`.
+export NJORD_STAGING_REGION_KEY_MASTER=…
+
+# optional per environment: chartAccessJwtSecrets, the HS256 secrets region tokens are verified
+# with, shared with the key issuer. Comma-separated, so a secret holds no comma; list two only
+# while one is being replaced. Each is at least 32 characters, e.g. from `openssl rand -base64 32`;
+# the task refuses a shorter one. Unset, the server honors no token.
+export NJORD_STAGING_CHART_ACCESS_JWT_SECRETS=…
+
 # optional
 export NJORD_KUBE_CONTEXT=<your LKE context>   # kubectl must be on this context
 export NJORD_IMAGE_REPO=ghcr.io/manimaul/njord

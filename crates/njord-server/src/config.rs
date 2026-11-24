@@ -10,6 +10,33 @@ use serde_json::Value;
 /// The environment variable holding a JSON object of configuration overrides.
 pub const OVERRIDES_ENV: &str = "CHART_SERVER_OPTS";
 
+/// A configuration value that must never be printed: its `Debug` is `<redacted>`.
+///
+/// [`ChartsConfig`] derives `Debug` and is logged; a secret held as a plain `String` would be
+/// written out with it.
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct Secret(String);
+
+impl Secret {
+    /// The secret itself.
+    pub fn expose(&self) -> &str {
+        &self.0
+    }
+}
+
+impl From<&str> for Secret {
+    fn from(value: &str) -> Self {
+        Secret(value.to_owned())
+    }
+}
+
+impl fmt::Debug for Secret {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("<redacted>")
+    }
+}
+
 /// One region archive the export worker renders, an entry of `regionExports`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RegionExportConfig {
@@ -17,6 +44,20 @@ pub struct RegionExportConfig {
     pub description: String,
     /// WKT polygon.
     pub coverage: String,
+    /// Whether the region includes restricted charts, which makes it a licensed region: its
+    /// archive holds the restricted charts within it, and every tile blob of it is encrypted
+    /// under a key derived from `regionKeyMaster` ([`crate::regions::seal`]). A region without
+    /// the flag is public: its archive is plain and holds no restricted chart.
+    #[serde(default)]
+    pub restricted: bool,
+}
+
+impl RegionExportConfig {
+    /// Whether the region's archive holds restricted charts and is encrypted: the region is
+    /// flagged `restricted` and is not `WORLD`, which is the base map alone and always public.
+    pub fn is_licensed(&self) -> bool {
+        self.restricted && self.name != crate::regions::WORLD_REGION_NAME
+    }
 }
 
 /// The server configuration, deserialised from `application.json` and the overrides.
@@ -51,6 +92,26 @@ pub struct ChartsConfig {
     pub enable_region_export: bool,
     #[serde(default)]
     pub region_exports: Vec<RegionExportConfig>,
+    /// The IHO producer codes (`DSID_AGEN`) whose charts are unrestricted, `unRestrictedProducers`
+    /// in the JSON. A chart whose producer is not listed is restricted: its features are served
+    /// only to a request entitled to them. Absent or empty, every chart is restricted. The
+    /// configurations njord ships list 550, NOAA.
+    #[serde(default, rename = "unRestrictedProducers")]
+    pub unrestricted_producers: Vec<i32>,
+    /// The master secret the keys of licensed region archives are derived from: base64 of 32
+    /// random bytes, shared with the key issuer and with nobody else. Only a process that
+    /// exports regions needs it, and only when a region is flagged `restricted`.
+    #[serde(default)]
+    pub region_key_master: Option<Secret>,
+    /// The HS256 secrets shared with the key issuer, which mints region tokens with one of them
+    /// ([`crate::region_token`]). A token is honored when it verifies under any entry, so two
+    /// are listed only while one secret is being replaced by another. Empty, no token is ever
+    /// valid, and a restricted chart is served online to the admin alone.
+    #[serde(default)]
+    pub chart_access_jwt_secrets: Vec<Secret>,
+    /// The `iss` a region token must carry. Absent, a token's issuer is not checked.
+    #[serde(default)]
+    pub chart_access_jwt_issuer: Option<String>,
 }
 
 fn yes() -> bool {
@@ -110,6 +171,32 @@ impl ChartsConfig {
     /// As [`load`](Self::load).
     pub fn from_env(resources: &Path) -> Result<Self, ConfigError> {
         Self::load(resources, std::env::var(OVERRIDES_ENV).ok().as_deref())
+    }
+
+    /// The 32 bytes of `regionKeyMaster`, or `None` when it is absent, is not base64, or does
+    /// not decode to exactly 32 bytes. An unusable master is no master: nothing is ever sealed
+    /// under a key of the wrong size.
+    pub fn region_key_master(&self) -> Option<[u8; 32]> {
+        use base64::Engine;
+        let secret = self.region_key_master.as_ref()?;
+        base64::engine::general_purpose::STANDARD
+            .decode(secret.expose().trim())
+            .ok()?
+            .try_into()
+            .ok()
+    }
+
+    /// The first licensed region, when the configuration has one and no usable
+    /// `regionKeyMaster` to seal its archive with.
+    ///
+    /// A process that exports regions must not start in that state: the export of that region
+    /// would fail every time, and the export worker retries a failed region at once, so it
+    /// would spin on it and never reach the regions configured after it.
+    pub fn licensed_region_without_key(&self) -> Option<&RegionExportConfig> {
+        if self.region_key_master().is_some() {
+            return None;
+        }
+        self.region_exports.iter().find(|r| r.is_licensed())
     }
 
     pub fn symbology(&self) -> njord_symbology::SymbologyConfig {

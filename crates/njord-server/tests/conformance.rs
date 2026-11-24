@@ -4,8 +4,8 @@
 //! headers; and the body reduced by the golden's kind — `json` and `style` parsed, layer ids
 //! normalised (`style`), masked by JSON pointer and the base URL replaced by `{BASE}`; `text` as
 //! a `{BASE}`-normalised string; `bytes` as size and sha256; `html` (the web app) by status and
-//! content type only. A golden's `port` block replaces the recorded fields, as for
-//! `--server-impl rust`. JSON bodies are compared as `mask.differences` compares them: object key
+//! content type only. A golden's `port` block replaces the recorded fields, and its `body_patch`
+//! edits the recorded body by JSON pointer, as for `--server-impl rust`. JSON bodies are compared as `mask.differences` compares them: object key
 //! order ignored, an integer equal to a float (key order and number types are pinned per wire
 //! type by `njord-model`'s golden round trips), after `engine.comparable_body` drops the `null`
 //! members of GeoJSON objects on both sides (the goldens record `"bbox": null`, `"crs": null`,
@@ -287,8 +287,41 @@ fn expected(golden: &Value) -> Map<String, Value> {
                 expected.insert(k.to_owned(), v.clone());
             }
         }
+        if let Some(patch) = port.get("body_patch").and_then(Value::as_array) {
+            let body = expected.entry("body").or_insert(Value::Null);
+            for step in patch {
+                set_at(body, step["path"].as_str().unwrap(), step["value"].clone());
+            }
+        }
     }
     expected
+}
+
+/// `engine.patched` for one step: sets (or adds) the member of `body` that the JSON pointer
+/// `path` names.
+///
+/// # Panics
+///
+/// Panics when `path` does not lead through `body`: a golden's patch that names no member of
+/// its own recorded body is a broken golden.
+fn set_at(body: &mut Value, path: &str, value: Value) {
+    let tokens: Vec<String> = path
+        .split('/')
+        .skip(1)
+        .map(|t| t.replace("~1", "/").replace("~0", "~"))
+        .collect();
+    let (last, parents) = tokens.split_last().expect("a non-empty JSON pointer");
+    let mut node = body;
+    for token in parents {
+        node = match node {
+            Value::Array(items) => &mut items[token.parse::<usize>().unwrap()],
+            other => &mut other[token.as_str()],
+        };
+    }
+    match node {
+        Value::Array(items) => items[last.parse::<usize>().unwrap()] = value,
+        other => other[last.as_str()] = value,
+    }
 }
 
 fn compare(golden: &Value, actual: &Captured) -> Result<(), String> {

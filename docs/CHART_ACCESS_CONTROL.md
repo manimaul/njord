@@ -2,7 +2,10 @@
 
 Status: all three stages below are built (stage 1 on 2026-11-24, stages 2 and 3 on 2026-11-25)
 and were proven locally on 2026-11-28
-([All three stages, proven locally](#all-three-stages-proven-locally)). Nothing is released yet.
+([All three stages, proven locally](#all-three-stages-proven-locally)). Staging has run all
+three since 2026-11-29, image `2026-11-29-bfea5bf6`
+([Staging: one release of all three stages](#staging-one-release-of-all-three-stages)).
+Production runs an image without them.
 The code references were audited against the Rust workspace (`crates/`) on 2026-11-24, before
 stage 1, so "What the code does today" describes the code stage 1 started from. Every chart in
 staging and in production is a NOAA chart, which is unrestricted. Staging takes the three stages
@@ -1692,19 +1695,57 @@ Proven on 2026-11-28.
 The first release of any of this work. Staging holds only NOAA charts when it is made, and still
 does when this section is ticked.
 
-- [ ] Every box above is ticked.
-- [ ] Every staging chart carries `DSID_AGEN` as the integer 550, read through
-      `GET /v1/chart?name=` as production's were on 2026-11-24.
-- [ ] Staging's configuration holds `"unRestrictedProducers": [550]` before the image that reads
-      it is deployed. The ConfigMap in `deploy/k8s/chart_server.yaml` has it.
-- [ ] Production's configuration holds it too, before staging is deployed: any promote from
+- [x] Every box above is ticked.
+- [x] Every staging chart carries `DSID_AGEN` as the integer 550, read through
+      `GET /v1/chart?name=` as production's were on 2026-11-24: 1,245 of 1,245 on 2026-11-29,
+      before the deploy and after it.
+- [x] Staging's configuration holds `"unRestrictedProducers": [550]` before the image that reads
+      it is deployed. The ConfigMap in `deploy/k8s/chart_server.yaml` has it, and the deploy
+      applied it with the image: the rendered manifest and the cluster do not differ.
+- [x] Production's configuration holds it too, before staging is deployed: any promote from
       then on brings the stages to production ([Production is last](#production-is-last)).
-- [ ] Deployed to staging with no ingest running (`cargo xtask --execute deploy`).
-- [ ] Staging serves its NOAA charts as before: `GET /v1/chart?name=` reports
+      Applied on 2026-11-29 (`cargo xtask --env production --execute apply chart`), after
+      staging's deploy and not before it; no promote was run in between. Production's
+      `njord-config` holds the key, and the rendered manifest and the cluster do not differ.
+      The image production runs ignores the key, so its pods were not restarted.
+- [x] Deployed to staging with no ingest running (`cargo xtask --execute deploy`), on
+      2026-11-29: image `2026-11-29-bfea5bf6`. Staging had no CronJob or Job, nothing in `save/`
+      or `ingest/`, and an ingest pod idle since 2026-11-24. Migrations 5 and 6 took 3 seconds.
+- [x] Staging serves its NOAA charts as before: `GET /v1/chart?name=` reports
       `restricted: false`, an anonymous tile still draws the chart, and all three rows of
       [What the release changes](#what-the-release-changes-for-the-charts-there-today) hold. A
       re-exported region reports `producerCodes` `[550]`, and its archive still installs in the
-      app. `--compare-url` against production shows only those differences.
+      app. `--compare-url` against production shows only those differences. **All of it held
+      on 2026-11-29.** The install was checked by hand, with a build of the MX Mariner app
+      that reads staging's region list and downloads through staging's backend: a region
+      installed.
+      - `GET /v1/chart?name=` reports `restricted: false` for all 1,245 charts, and four charts
+        read before and after the deploy differ by that key alone.
+      - Four tiles read before the deploy are byte for byte the same after it. 40 tiles picked
+        at random over 40 charts all draw chart features, and each of their 42 `PLY` outlines
+        carries `restricted: false`. The style draws that in the color production draws every
+        outline in.
+      - Every tile response carries `Vary: Authorization`, and none `Cache-Control: private`. A
+        string that is no token and a signature that does not verify get the public tile.
+      - An unsigned `GET /v1/geojson` is an empty 401, with parameters and without. A page of
+        `GET /v1/feature/layer/{layer}` carries its totals, with `totalRestricted` 0.
+      - `GET /v1/regions` reports `restricted: false` for all ten regions, and `producerCodes`
+        `null` with the archives of 2026-11-24 unchanged. `REGION_04`, which holds a full set
+        of charts in staging, and `REGION_07`, which holds one, were re-exported, and each
+        reports `[550]`. Each archive declares `njord:schema_version` 1 and has the schema, the
+        catalog and the gzip tiles, at the same coordinates, of the archive it replaced.
+        `REGION_04`: 758 charts and 13,507 tiles, of which 4,154 are byte for byte the same.
+        Of the 9,353 others, 1,500 picked at random were decoded: 1,499 differ by
+        `restricted: false` on their `PLY` outlines alone, and one also lists the same polygons
+        of a feature in another order. `REGION_07`: one chart and 68 tiles, 21 the same, 46
+        differing by the outline property alone, and one that also lists the 78 polygons of an
+        `ADMARE` feature in another order. A download is still a 401 without the admin's
+        signature.
+      - `--compare-url` against production: 37 differences, each one of the above. The style's
+        `PLY` line color is an expression (28), `GET /v1/chart` carries `restricted` (1), a
+        layer page its two totals (3), an unsigned `GET /v1/geojson` is a 401 (3), a manifest
+        entry carries `restricted` and `producerCodes` (1), and `producerCodes` is `null` for
+        the archives not yet re-exported (1).
 
 ### The first restricted cell, in staging
 

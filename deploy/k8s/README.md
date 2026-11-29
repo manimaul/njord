@@ -75,40 +75,76 @@ Every workload of an environment runs the same image.
 | `njord-enc-download` | `/opt/njord/njord-enc-cron /opt/njord/enc_cron_resources` |
 | `njord-walk-tiles` | `python:3.12-slim` with the script ConfigMap |
 
-## Variables
+## Deployment Environment Variables
 
 The environment comes from `--env` alone. No variable selects it, so a value left in a shell
 cannot redirect a deploy.
 
-Only the `secrets` task reads secrets, from the chosen environment's variables. There is no
-fallback to an unprefixed name, so one environment's password is never written into the other:
+Each environment has its own set of variables, named after it. There is no fallback to an
+unprefixed name, so one environment's password is never written into the other. A task aborts on
+an unset or empty variable it requires, and on the literal string `undefined`. The database name
+and role are the environment's and are not variables.
+
+Generate a secret once and keep it in a password manager: the commands below print a new value
+every time they run. For example:
 
 ```shell
-export NJORD_STAGING_DB_HOST=… NJORD_STAGING_DB_PORT=… NJORD_STAGING_DB_PASS=…
-export NJORD_STAGING_ADMIN_KEY=… NJORD_STAGING_ADMIN_USER=… NJORD_STAGING_ADMIN_PASS=…
-# and the same six as NJORD_PRODUCTION_*
-
-# optional per environment: regionKeyMaster, the master secret licensed region archives are
-# encrypted under (docs/CHART_ACCESS_CONTROL.md). Base64 of 32 random bytes, e.g. from
-# `openssl rand -base64 32`; the task refuses any other shape. Unset, the secrets manifest
-# carries no master, which is right for an environment with no region flagged `restricted`.
-export NJORD_STAGING_REGION_KEY_MASTER=…
-
-# optional per environment: chartAccessJwtSecrets, the HS256 secrets region tokens are verified
-# with, shared with the key issuer. Comma-separated, so a secret holds no comma; list two only
-# while one is being replaced. Each is at least 32 characters, e.g. from `openssl rand -base64 32`;
-# the task refuses a shorter one. Unset, the server honors no token.
-export NJORD_STAGING_CHART_ACCESS_JWT_SECRETS=…
-
-# optional
-export NJORD_KUBE_CONTEXT=<your LKE context>   # kubectl must be on this context
-export NJORD_IMAGE_REPO=ghcr.io/manimaul/njord
-export NJORD_PLATFORM=linux/amd64
+export NJORD_STAGING_ADMIN_KEY="$(openssl rand -hex 32)"
+export NJORD_STAGING_REGION_KEY_MASTER="$(openssl rand -base64 32)"
 ```
 
-A task aborts on an unset or empty variable it needs, and on the literal string `undefined`. The
-database name and role are the environment's and are not variables. Admin signatures are per host
-(the request's base URL is part of the HMAC), so each environment has its own admin key.
+The values reach the cluster only through the `secrets` task, as the `njord-db-upstream`
+ConfigMap and the `admin-secret-json` and `njord-admin-basic` Secrets. The servers read them at
+startup, so after `secrets` with a changed value run `rollout` and `cycle-ingest`.
+
+### Staging
+
+`cargo xtask secrets` reads these, and no other task does.
+
+| Variable | Required | What it is | How to get or generate it |
+|---|---|---|---|
+| `NJORD_STAGING_DB_HOST` | yes | The host name of the managed PostgreSQL server. The `njord-db-relay` DaemonSet forwards to it, and the servers connect through the relay. Letters, digits, `.` and `-` only | From the database provider's connection details. Not a secret |
+| `NJORD_STAGING_DB_PORT` | yes | That server's port: one to five digits | From the same connection details. Not a secret |
+| `NJORD_STAGING_DB_PASS` | yes | **Secret.** The password of the `njord_staging` database role, which `db_setup.sql` creates with this value ([Bootstrap](#bootstrap-of-an-environment)). It becomes part of `pgConnectionInfo` | `openssl rand -hex 24` |
+| `NJORD_STAGING_ADMIN_KEY` | yes | **Secret.** `adminKey`, the key admin signatures are signed with (HMAC). A signature is bound to the host it was minted for, so each environment has its own key | `openssl rand -hex 32` |
+| `NJORD_STAGING_ADMIN_USER` | yes | `adminUser`, the user name of the admin login (`GET /v1/admin`, basic auth). `njord-enc-download` logs in with it | A name you choose, for example `admin` |
+| `NJORD_STAGING_ADMIN_PASS` | yes | **Secret.** `adminPass`, the password of that login | `openssl rand -hex 24` |
+| `NJORD_STAGING_REGION_KEY_MASTER` | no | **Secret.** `regionKeyMaster`, the master secret the keys of licensed region archives are derived from ([chart access control](../../docs/CHART_ACCESS_CONTROL.md)), shared with the key issuer alone. The base64 of exactly 32 bytes (44 characters); the task refuses any other shape. Unset, the secrets manifest carries no master, which is right while no region of `staging-njord.mxmariner.com` is flagged `restricted` | `openssl rand -base64 32` |
+| `NJORD_STAGING_CHART_ACCESS_JWT_SECRETS` | no | **Secret.** `chartAccessJwtSecrets`, the HS256 secrets region tokens are verified with, shared with the key issuer, which mints the tokens. Comma-separated, so a secret holds no comma; each is at least 32 characters, and the task refuses a shorter one. List two only while one is being replaced. Unset, the server honors no token | `openssl rand -base64 32` for each secret |
+
+### Production
+
+`cargo xtask --env production secrets` reads these, and no other task does.
+
+| Variable | Required | What it is | How to get or generate it |
+|---|---|---|---|
+| `NJORD_PRODUCTION_DB_HOST` | yes | The host name of the managed PostgreSQL server. The `njord-db-relay` DaemonSet forwards to it, and the servers connect through the relay. Letters, digits, `.` and `-` only | From the database provider's connection details. Not a secret |
+| `NJORD_PRODUCTION_DB_PORT` | yes | That server's port: one to five digits | From the same connection details. Not a secret |
+| `NJORD_PRODUCTION_DB_PASS` | yes | **Secret.** The password of the `njord` database role, which `db_setup.sql` creates with this value ([Bootstrap](#bootstrap-of-an-environment)). It becomes part of `pgConnectionInfo` | `openssl rand -hex 24` |
+| `NJORD_PRODUCTION_ADMIN_KEY` | yes | **Secret.** `adminKey`, the key admin signatures are signed with (HMAC). A signature is bound to the host it was minted for, so each environment has its own key | `openssl rand -hex 32` |
+| `NJORD_PRODUCTION_ADMIN_USER` | yes | `adminUser`, the user name of the admin login (`GET /v1/admin`, basic auth). `njord-enc-download` logs in with it | A name you choose, for example `admin` |
+| `NJORD_PRODUCTION_ADMIN_PASS` | yes | **Secret.** `adminPass`, the password of that login | `openssl rand -hex 24` |
+| `NJORD_PRODUCTION_REGION_KEY_MASTER` | no | **Secret.** `regionKeyMaster`, the master secret the keys of licensed region archives are derived from ([chart access control](../../docs/CHART_ACCESS_CONTROL.md)), shared with the key issuer alone. The base64 of exactly 32 bytes (44 characters); the task refuses any other shape. Unset, the secrets manifest carries no master, which is right while no region of `njord.mxmariner.com` is flagged `restricted` | `openssl rand -base64 32` |
+| `NJORD_PRODUCTION_CHART_ACCESS_JWT_SECRETS` | no | **Secret.** `chartAccessJwtSecrets`, the HS256 secrets region tokens are verified with, shared with the key issuer, which mints the tokens. Comma-separated, so a secret holds no comma; each is at least 32 characters, and the task refuses a shorter one. List two only while one is being replaced. Unset, the server honors no token | `openssl rand -base64 32` for each secret |
+
+### Both environments
+
+Read by every task that needs them, whatever the environment. All are optional.
+
+| Variable | Default | What it is |
+|---|---|---|
+| `NJORD_KUBE_CONTEXT` | unset: any context | The `kubectl` context the cluster is reached through. When it is set, a task that reads or changes the cluster stops unless `kubectl config current-context` is this context. Set it to your LKE context |
+| `NJORD_IMAGE_REPO` | `ghcr.io/manimaul/njord` | The image repository `build` tags and `push` sends to. Lowercase letters, digits and `.:/_-` only |
+| `NJORD_PLATFORM` | `linux/amd64` | The platform `build` builds for (`podman build --platform`). The build fails if the image comes out for another architecture |
+
+One more variable is used by a command in [Bootstrap](#bootstrap-of-an-environment), not by the
+xtask:
+
+| Variable | What it is | How to get it |
+|---|---|---|
+| `GH_TOKEN` | **Secret.** The token the cluster pulls images from `ghcr.io` with, stored as the `ghreg` pull secret of each namespace | A GitHub personal access token with the `read:packages` scope |
+
+### No longer read
 
 `NJORD_NAMESPACE`, `NJORD_DB`, `NJORD_HOST`, `NJORD_VERSION`, `NJORD_NFS_SIZE` and the unprefixed
 `NJORD_DB_*` and `NJORD_ADMIN_*` secrets are no longer read. The xtask says so when one of the

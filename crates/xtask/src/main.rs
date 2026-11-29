@@ -14,7 +14,7 @@
 //! or the local image store is changed unless `--execute` is passed. A dry run may read from the
 //! cluster (which image a Deployment runs) to show what it would apply.
 //!
-//! BUILD ONCE, PROMOTE: `deploy` builds an image tagged `<version>-<git hash>`, which names that
+//! BUILD ONCE, PROMOTE: `deploy` builds an image tagged `<date>-<git hash>`, which names that
 //! one build for good, and gives it to staging. `promote` gives production the image staging
 //! runs. No other task changes which image an environment runs.
 //!
@@ -282,11 +282,12 @@ enum Task {
     Secrets,
     /// Install the environment's NFS provisioner (Helm) and its StorageClass.
     Nfs,
-    /// Build the image <repo>:<version>-<git hash> from Containerfile and print its name.
+    /// Build the image <repo>:<date>-<git hash> from Containerfile and print its name.
     Build,
-    /// Push the image built from this commit; needs `podman login ghcr.io`.
+    /// Push the image built from this commit today; needs `podman login ghcr.io`.
     Push {
-        /// The tag to push, as `build` printed it. Needed when the working tree is dirty.
+        /// The tag to push, as `build` printed it. Needed when the working tree is dirty, or
+        /// when the image was built on an earlier UTC day.
         #[arg(long)]
         tag: Option<String>,
     },
@@ -620,9 +621,12 @@ impl Xtask {
         ))
     }
 
-    /// The image name for a build of the checked-out commit: `<version>-<git hash>`, and for a
-    /// working tree with uncommitted changes also `-dirty-<UTC timestamp>`, so that two builds of
-    /// different sources never share a tag.
+    /// The image name for a build made now of the checked-out commit: `<UTC date>-<git hash>`,
+    /// and for a working tree with uncommitted changes also `-dirty-<UTC timestamp>`, so that two
+    /// builds of different sources never share a tag.
+    ///
+    /// The tag is the version the image's server reports, so a commit built again on a later day
+    /// is a new version.
     ///
     /// # Errors
     ///
@@ -640,7 +644,8 @@ impl Xtask {
             .quiet()
             .read()?
             .is_empty();
-        let mut tag = format!("{}-{hash}", env!("CARGO_PKG_VERSION"));
+        let date = cmd!(sh, "date -u +%Y-%m-%d").quiet().read()?;
+        let mut tag = format!("{date}-{hash}");
         if dirty {
             let stamp = cmd!(sh, "date -u +%Y%m%d%H%M%S").quiet().read()?;
             tag.push_str(&format!("{DIRTY_MARK}{stamp}"));
@@ -648,7 +653,9 @@ impl Xtask {
         Image::new(image_repo()?, tag)
     }
 
-    /// The image `push` sends: the named tag, or the one `build` gives this commit.
+    /// The image `push` sends: the named tag, or the one `build` gives this commit today.
+    ///
+    /// An image built on an earlier UTC day is pushed by naming its tag.
     ///
     /// # Errors
     ///
@@ -671,7 +678,8 @@ impl Xtask {
     /// Builds `image` and, when executing, checks that it really is for `NJORD_PLATFORM`.
     ///
     /// The build stage has no `.git`, so the git hash, branch and dirty count go in as the `GIT_*`
-    /// build arguments (`unknown` when git cannot tell). The server reports them at
+    /// build arguments (`unknown` when git cannot tell), and the image's tag as `BUILD_VERSION`.
+    /// The server reports the tag as its version, and the hash and branch beside it, at
     /// `/v1/about/version`.
     fn build(&self, image: &Image) -> Result<()> {
         let platform = var("NJORD_PLATFORM", Some(PLATFORM))?;
@@ -696,6 +704,8 @@ impl Xtask {
             format!("GIT_BRANCH={branch}"),
             "--build-arg".to_string(),
             format!("GIT_DIRTY={dirty}"),
+            "--build-arg".to_string(),
+            format!("BUILD_VERSION={}", image.tag),
         ];
         let image = image.to_string();
         self.run(cmd!(
@@ -1070,8 +1080,10 @@ const DIRTY_MARK: &str = "-dirty-";
 /// A container image reference, `<repo>:<tag>`. Every workload (chart, ingest, enc-download) of an
 /// environment runs the same one.
 ///
-/// A tag built by `cargo xtask` is `<version>-<git hash>`, optionally followed by
-/// `-dirty-<UTC timestamp>`, and is never pushed twice with different contents.
+/// A tag built by `cargo xtask` is `<UTC date of the build>-<git hash>`, as
+/// `2026-11-29-8ac4942a`, optionally followed by `-dirty-<UTC timestamp>`, and is never pushed
+/// twice with different contents. Tags built before 2026-11-29 carry the version
+/// the workspace had then in place of the date, as `2.0.0-7442cf7e`.
 #[derive(Clone, Debug, PartialEq)]
 struct Image {
     repo: String,
@@ -1114,7 +1126,7 @@ impl Image {
     }
 
     /// The short git hash the tag was built from, or `None` for a tag that names no commit (the
-    /// bare `<version>` tags pushed before tags carried one).
+    /// bare `2.0.0` tags pushed before tags carried one).
     fn git_hash(&self) -> Option<&str> {
         let committed = self.tag.split(DIRTY_MARK).next()?;
         let (_, hash) = committed.rsplit_once('-')?;
@@ -1757,18 +1769,29 @@ mod tests {
 
     #[test]
     fn an_image_tag_names_its_commit() {
-        let built = image("2.0.0-44dfc867");
-        assert_eq!(built.to_string(), "ghcr.io/manimaul/njord:2.0.0-44dfc867");
-        assert_eq!(built.git_hash(), Some("44dfc867"));
+        let built = image("2026-11-29-8ac4942a");
+        assert_eq!(
+            built.to_string(),
+            "ghcr.io/manimaul/njord:2026-11-29-8ac4942a"
+        );
+        assert_eq!(built.git_hash(), Some("8ac4942a"));
         assert!(!built.is_dirty());
 
-        let dirty = image("2.0.0-44dfc867-dirty-20261122101500");
-        assert_eq!(dirty.git_hash(), Some("44dfc867"));
+        let dirty = image("2026-11-29-8ac4942a-dirty-20261129101500");
+        assert_eq!(dirty.git_hash(), Some("8ac4942a"));
         assert!(dirty.is_dirty());
 
-        // A pre-release version keeps its own hyphen; the hash is the last part.
+        // The hash is the last part, whatever precedes it: a hash of digits alone, and the tags
+        // built before 2026-11-29, which carry a semantic version in place of the date.
+        assert_eq!(image("2026-11-29-1234567").git_hash(), Some("1234567"));
+        assert_eq!(image("2.0.0-44dfc867").git_hash(), Some("44dfc867"));
+        assert_eq!(
+            image("2.0.0-44dfc867-dirty-20261122101500").git_hash(),
+            Some("44dfc867")
+        );
         assert_eq!(image("2.1.0-rc.1-0a1b2c3").git_hash(), Some("0a1b2c3"));
-        // The tags pushed before tags carried a hash.
+        // Tags that name no commit: a date alone, and those pushed before tags carried a hash.
+        assert_eq!(image("2026-11-29").git_hash(), None);
         assert_eq!(image("2.0.0").git_hash(), None);
         assert_eq!(image("2.0.0-rust").git_hash(), None);
     }
@@ -1789,9 +1812,10 @@ mod tests {
 
     #[test]
     fn the_served_hash_is_read_from_the_version_response() {
-        let body = r#"{"version":"2.0.0-rust","gdalVersion":"3.10.3","gitHash":"44dfc867","gitBranch":"master"}"#;
-        assert_eq!(served_hash(body).as_deref(), Some("44dfc867"));
-        assert_eq!(served_hash(r#"{"version":"2.0.0"}"#), None);
+        let body = r#"{"version":"2026-11-29-8ac4942a","gdalVersion":"3.10.3","gitHash":"8ac4942a","gitBranch":"master"}"#;
+        assert_eq!(served_hash(body).as_deref(), Some("8ac4942a"));
+        // The hash is never taken from the version.
+        assert_eq!(served_hash(r#"{"version":"2026-11-29-8ac4942a"}"#), None);
         assert_eq!(served_hash("<html>503</html>"), None);
     }
 

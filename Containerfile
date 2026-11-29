@@ -50,6 +50,10 @@ ARG GIT_HASH=unknown
 ARG GIT_BRANCH=unknown
 ARG GIT_DIRTY=unknown
 ENV NJORD_GIT_HASH=${GIT_HASH} NJORD_GIT_BRANCH=${GIT_BRANCH} NJORD_GIT_DIRTY=${GIT_DIRTY}
+# The version the server reports: the image's tag. Empty in a build without the argument, and
+# the server's build script then derives it from the date and GIT_HASH.
+ARG BUILD_VERSION=
+ENV NJORD_BUILD_VERSION=${BUILD_VERSION}
 
 # target/ is a cache mount, so it is not part of any layer: copy the binaries out in the same step.
 # COPY keeps the host mtimes, and cargo's fingerprints are mtime based, so a source file older

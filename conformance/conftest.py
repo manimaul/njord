@@ -10,6 +10,7 @@ See README.md for the options, markers and comparison policy.
 from __future__ import annotations
 
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -131,13 +132,21 @@ def admin_key(config: Config) -> str:
     return config.admin_key
 
 
+RUST_VERSION = re.compile(r"\d{4}-\d{2}-\d{2}-[0-9a-f]{7,40}(-dirty-\d+)?")
+
+
 def detect_impl(client: Client) -> str:
-    """Kotlin unless the about body says otherwise: an `implementation` field or `rust` in the version."""
+    """Kotlin unless the about body says otherwise: an `implementation` field, or a Rust build's version.
+
+    A Rust build reports `<date>-<git hash>` (`2026-11-29-8ac4942a`). Those built before 2026-11-29 report
+    `2.0.0-rust`.
+    """
     about = client.get("/v1/about/version").json()
     impl = str(about.get("implementation", "")).lower()
     if impl in ("kotlin", "rust"):
         return impl
-    return "rust" if "rust" in str(about.get("version", "")).lower() else "kotlin"
+    version = str(about.get("version", "")).lower()
+    return "rust" if "rust" in version or RUST_VERSION.fullmatch(version) else "kotlin"
 
 
 _IMPL = pytest.StashKey[str]()

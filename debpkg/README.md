@@ -18,7 +18,9 @@ Raspberry Pi 64-bit (ARM64), built in a `linux/arm64` container (native on Apple
 bash debpkg/build_deb_arm64.sh
 ```
 
-Either way the package is written to `debpkg/njord_<version>_<arch>.deb`.
+Either way the package is written to `debpkg/njord_<version>_<arch>.deb`. The version is the UTC
+date of the build and the short git hash of the commit, as `2026-11-29-8ac4942a`: the same value
+the server in the package reports at `/v1/about/version`. `build_deb.py --version` overrides it.
 
 ## Install
 

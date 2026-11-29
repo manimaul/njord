@@ -1,7 +1,6 @@
 [package]
 name = "njord-server"
 description = "The Njord chart server: HTTP API, tile serving and tile cache"
-version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true

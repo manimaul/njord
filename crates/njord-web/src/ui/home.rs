@@ -43,16 +43,12 @@ pub fn Home() -> impl IntoView {
                                             </tr>
                                             <tr>
                                                 <td>"Njord Version"</td>
-                                                <td>{info.version}</td>
-                                            </tr>
-                                            <tr>
-                                                <td>"Git Commit"</td>
                                                 <td>
                                                     <a
                                                         class="text-muted"
                                                         href=format!("https://github.com/manimaul/njord/commit/{}", info.git_hash)
                                                     >
-                                                        {info.git_hash.clone()}
+                                                        {info.version}
                                                     </a>
                                                 </td>
                                             </tr>
@@ -61,7 +57,7 @@ pub fn Home() -> impl IntoView {
                                                 <td>{info.gdal_version}</td>
                                             </tr>
                                             <tr>
-                                                <td>"Build Date"</td>
+                                                <td>"Build Datetime"</td>
                                                 <td>{info.build_date}</td>
                                             </tr>
                                             {move || {

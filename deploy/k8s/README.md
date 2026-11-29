@@ -44,7 +44,7 @@ other task changes which image an environment runs.
 
 | File | What |
 |---|---|
-| `../../Containerfile` | The image `ghcr.io/manimaul/njord:<version>-<git hash>` |
+| `../../Containerfile` | The image `ghcr.io/manimaul/njord:<date>-<git hash>` |
 | `../../.containerignore` | Build-context whitelist for that image (keeps the Cargo `target/` out) |
 | `application.json` | Config baked into the image; the cluster mounts `njord-config` over it |
 | `chart_server.yaml` | PVC, HPA, Services, relay DaemonSet, `njord-chart-dep`, `njord-config`, Certificate, Ingress, `njord-ingest-rs` |
@@ -133,8 +133,8 @@ cargo xtask --env production --execute promote   # production
 |---|---|
 | `secrets` | `njord-db-upstream`, `admin-secret-json` (`pgConnectionInfo` through `njord-db-relay:6432`; no pgbouncer, the servers pool with sqlx) and `njord-admin-basic` |
 | `nfs` | The environment's NFS provisioner: Helm release, StorageClass and a 20Gi disk, with a memory request and limit (192Mi / 384Mi) and the environment's PriorityClass |
-| `build` | `podman build` of `<repo>:<version>-<git hash>` for `linux/amd64`, then checks the image architecture and prints the image name |
-| `push [--tag <tag>]` | `podman push` (needs `podman login ghcr.io`) |
+| `build` | `podman build` of `<repo>:<date>-<git hash>` for `linux/amd64`, then checks the image architecture and prints the image name |
+| `push [--tag <tag>]` | `podman push` of the image `build` tags today (needs `podman login ghcr.io`). `--tag` names any other: one built on an earlier day, or from a working tree with uncommitted changes |
 | `deploy` | **Staging only.** `build`, `push`, then a release (below) of the new image |
 | `promote [--tag <tag>]` | **Production only.** A release of the image staging runs, after checking that staging serves that build. `--tag` names another image already in the registry: a rollback |
 | `apply [chart\|cron\|quota\|all]` | Render and `kubectl apply`, **with the image the environment already runs**. `quota` is `staging.yaml`; it names no image, so it works before anything is deployed, and it does nothing for production |
@@ -163,14 +163,20 @@ scheduled, so the ingest's memory is never reserved twice.
 
 ### Image tags
 
-`build` tags an image `<workspace version>-<short git hash>`, for example `2.0.0-44dfc867`. A
-working tree with uncommitted changes adds `-dirty-<UTC timestamp>`. A tag therefore names one
-build and is never pushed again with different contents, which is what makes it safe for two
-environments to pull from one repository, and why the pull policy is `IfNotPresent`. `promote`
-refuses a `-dirty-` image.
+`build` tags an image `<UTC date of the build>-<short git hash>`, for example
+`2026-11-29-8ac4942a`. A working tree with uncommitted changes adds `-dirty-<UTC timestamp>`. A
+tag therefore names one build and is never pushed again with different contents, which is what
+makes it safe for two environments to pull from one repository, and why the pull policy is
+`IfNotPresent`. `promote` refuses a `-dirty-` image.
 
-The registry still holds the bare tag `2.0.0`, pushed before tags carried a hash and run by
-production until its first `promote` (2026-11-23). Nothing pushes that tag any more.
+The tag is the image's version: the server built into it reports the tag as `version` at
+`/v1/about/version`, beside the `gitHash` the release checks. A server built outside the xtask
+(`cargo build`) reports its own build date and commit in the same form.
+
+Images built before 2026-11-29 carry the version the workspace had then in place of the date
+(`2.0.0-7442cf7e`) and report `2.0.0-rust`. The registry also holds the bare tag `2.0.0`, pushed
+before tags carried a hash and run by production until its first `promote` (2026-11-23). Nothing
+pushes a tag of either form any more.
 
 ## Bootstrap of an environment
 

@@ -2238,7 +2238,7 @@ dependencies = [
 
 [[package]]
 name = "njord-db"
-version = "2.0.0"
+version = "0.0.0"
 dependencies = [
  "gdal",
  "geo-types",
@@ -2259,7 +2259,7 @@ dependencies = [
 
 [[package]]
 name = "njord-enc-cron"
-version = "2.0.0"
+version = "0.0.0"
 dependencies = [
  "base64 0.22.1",
  "futures-util",
@@ -2278,7 +2278,7 @@ dependencies = [
 
 [[package]]
 name = "njord-geo"
-version = "2.0.0"
+version = "0.0.0"
 dependencies = [
  "geo",
  "geo-types",
@@ -2292,7 +2292,7 @@ dependencies = [
 
 [[package]]
 name = "njord-model"
-version = "2.0.0"
+version = "0.0.0"
 dependencies = [
  "base64 0.22.1",
  "geojson",
@@ -2306,7 +2306,7 @@ dependencies = [
 
 [[package]]
 name = "njord-s57"
-version = "2.0.0"
+version = "0.0.0"
 dependencies = [
  "gdal",
  "gdal-sys",
@@ -2320,7 +2320,7 @@ dependencies = [
 
 [[package]]
 name = "njord-server"
-version = "2.0.0"
+version = "0.0.0"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -2366,7 +2366,7 @@ dependencies = [
 
 [[package]]
 name = "njord-symbology"
-version = "2.0.0"
+version = "0.0.0"
 dependencies = [
  "njord-model",
  "njord-testdata",
@@ -2375,7 +2375,7 @@ dependencies = [
 
 [[package]]
 name = "njord-testdata"
-version = "2.0.0"
+version = "0.0.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -2383,7 +2383,7 @@ dependencies = [
 
 [[package]]
 name = "njord-web"
-version = "2.0.0"
+version = "0.0.0"
 dependencies = [
  "geojson",
  "jiff",
@@ -2401,7 +2401,7 @@ dependencies = [
 
 [[package]]
 name = "njord-xtask"
-version = "2.0.0"
+version = "0.0.0"
 dependencies = [
  "anyhow",
  "clap",

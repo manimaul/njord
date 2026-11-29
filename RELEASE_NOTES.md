@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **A build's version is its build date and commit**, `<UTC date>-<short git hash>`, as
+  `2026-11-29-8ac4942a`. It is the `version` of `GET /v1/about/version` and of the OpenAPI
+  document, in place of `2.0.0-rust`, and the tag of the container image, in place of
+  `2.0.0-<git hash>`: `cargo xtask build` gives the image's server its tag as its version.
+  `gitHash`, `gitBranch` and `buildDate` are unchanged. The conformance suite recognizes a Rust
+  server by either form of version. The Debian package carries the same version, and the
+  workspace's crates no longer declare one: `Cargo.toml` held `2.0.0`, which nothing reads now.
 - **Chart access control, stage 1: restricted charts are served to the admin alone.** A chart is
   restricted unless its producer (`DSID_AGEN`) is listed in the new `unRestrictedProducers`
   configuration key, which the shipped configurations set to `[550]`, NOAA. **A deployment with

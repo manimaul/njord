@@ -150,7 +150,7 @@ the workers on a `chartTempData`: a second one starting would abort the first on
 
 ```bash
 cargo xtask build              # prints the podman command (every task is a dry run by default)
-cargo xtask --execute build    # builds ghcr.io/manimaul/njord:<version>-<git hash> from Containerfile
+cargo xtask --execute build    # builds ghcr.io/manimaul/njord:<date>-<git hash> from Containerfile
 cargo xtask --execute deploy   # builds, pushes and releases to staging (the default environment)
 cargo xtask --env production --execute promote   # gives production the image staging runs
 cargo xtask help               # all tasks: secrets, nfs, build, push, apply, rollout, deploy, promote, render, ...

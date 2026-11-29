@@ -78,7 +78,8 @@ D16 is the one `port` decision that is not a Kotlin defect. It is the port's cha
 conditional color in the style, and `GET /v1/geojson` is signed. The recorded Kotlin answers
 stay in the goldens, and each of those differences is a `port` block. Tests that can only pass on the port are marked `port_only` and skipped
 against a Kotlin server. Auto-detection reads `GET /v1/about/version`: the server is Kotlin unless
-the body has `"implementation": "rust"` or `rust` appears in `version`.
+the body has `"implementation": "rust"`, or `version` is a Rust build's: `<date>-<git hash>`
+(`2026-11-29-8ac4942a`), or the `2.0.0-rust` of a build made before 2026-11-29.
 
 ## Masking policy
 

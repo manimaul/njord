@@ -1677,8 +1677,9 @@ Built on 2026-11-25. It is not released on its own.
 - [x] The test vectors handed to MX Mariner for its decryptor (2026-11-25): copied to
       `contract/testdata/mxt1_vectors.json` in the MX Mariner repository, where `:contract`'s
       `Mxt1VectorsTest` opens every one with the JDK's cipher and compares the copy with this
-      repository's file. The decryptor is one Kotlin implementation behind both readers, and it does
-      not exist yet; its tests read that copy when it does (`restricted_charts.md` §6).
+      repository's file. The decryptor is one Kotlin implementation behind both readers
+      (`:clientcore`'s `Mxt1`, built on 2026-12-03), and its tests open every vector of that
+      copy (`restricted_charts.md` §6).
 
 ### Stage 3: region tokens
 
@@ -1967,7 +1968,8 @@ MX Mariner's work, tested against `staging-njord.mxmariner.com`
       for that region.
 - [ ] The key issuer mints tokens with one of `chartAccessJwtSecrets`.
 - [ ] The apps open `MXT1` archives with the shared test vectors passing, and open the staging
-      region's archive with the key the issuer derives for it.
+      region's archive with the key the issuer derives for it. The first half is done: MX
+      Mariner's decryptor opens every vector (2026-12-03). Nothing in the apps calls it yet.
 - [ ] `mxmariner.com/app` reaches njord through a proxy on its own origin.
 
 ### Production, last

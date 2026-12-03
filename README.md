@@ -13,6 +13,9 @@ as MVT (Mapbox Vector Tiles). It does **not** strictly follow IHO S-52 display s
 - [NOAA ENC update cron](docs/NOAA_ENC_UPDATE_CRON.md)
 - [Staging environment plan](docs/STAGING_ENVIRONMENT_PLAN.md): how the staging environment was built, and why it is shaped as it is
 - [Chart access control](docs/CHART_ACCESS_CONTROL.md): restricted (license-encumbered) charts and who is served them. All three of its stages are built and run in staging (since 2026-11-29); production does not have them yet
+- [Sourcing Brazilian S-57 charts](docs/BRAZIL_ENC_SOURCING.md): an investigation (2026-11-29). Brazil's ENCs are not downloadable or unrestricted; the licensed route is IC-ENC's ECD Service
+- [Sourcing Argentine S-57 charts](docs/ARGENTINA_ENC_SOURCING.md): the same investigation for Argentina (2026-11-29), with the same answer
+- [Sourcing New Zealand S-57 charts](docs/NEW_ZEALAND_ENC_SOURCING.md): the same investigation for LINZ (2026-11-29). The free ENCs are S-63 encrypted and licensed for a mariner's own system only; an open but stale derived dataset exists
 - [Rust doc comment standards](docs/rustdoc_standards.md): every `///` and `//!` comment follows it
 - [Release notes](RELEASE_NOTES.md)
 

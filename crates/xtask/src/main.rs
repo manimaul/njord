@@ -99,6 +99,38 @@ struct Environment {
     /// The manifest of the objects that cap the environment, its PriorityClass and
     /// ResourceQuota, or `None` for an environment that has neither.
     quota_manifest: Option<&'static str>,
+    /// The environment's licensed regions: the `regionExports` entries flagged `restricted`,
+    /// whose archives hold the restricted charts and are encrypted
+    /// (`docs/CHART_ACCESS_CONTROL.md`). They follow the public regions, which
+    /// `chart_server.yaml` lists for every environment. An environment with one needs
+    /// `<prefix>_REGION_KEY_MASTER`.
+    licensed_regions: &'static [LicensedRegion],
+}
+
+/// A licensed region of one environment: a `regionExports` entry that is always flagged
+/// `restricted`.
+#[derive(Debug)]
+struct LicensedRegion {
+    /// The region's name, which its archive files and a region token name it by.
+    name: &'static str,
+    /// The description the region manifest (`GET /v1/regions`) lists it with.
+    description: &'static str,
+    /// The region's coverage as WKT, in WGS 84 longitude and latitude.
+    coverage: &'static str,
+}
+
+impl LicensedRegion {
+    /// The region as a `regionExports` entry, led by the comma that separates it from the entry
+    /// before it and indented as the entries of `chart_server.yaml` are.
+    fn export_entry(&self) -> String {
+        let string = |s: &str| serde_json::Value::from(s).to_string();
+        format!(
+            "        ,{{\n          \"name\": {},\n          \"description\": {},\n          \"coverage\": {},\n          \"restricted\": true\n        }}",
+            string(self.name),
+            string(self.description),
+            string(self.coverage)
+        )
+    }
 }
 
 const STAGING: Environment = Environment {
@@ -121,6 +153,20 @@ const STAGING: Environment = Environment {
     walk_schedule: "0 5 * * *",
     priority_class: Some("njord-staging"),
     quota_manifest: Some("staging.yaml"),
+    licensed_regions: &[STAGING_TEST_REGION],
+};
+
+/// Staging's licensed region: one polygon over each group of the restricted test cells staging
+/// holds, none of which overlaps a public region's chart.
+const STAGING_TEST_REGION: LicensedRegion = LicensedRegion {
+    name: "REGION_XX",
+    description: "Restricted Test Charts",
+    coverage: "MULTIPOLYGON (\
+        ((59.9 -32.7,61.6 -32.7,61.6 -30.3,59.9 -30.3,59.9 -32.7)),\
+        ((-105.6 39.1,-104.1 39.1,-104.1 40.2,-105.6 40.2,-105.6 39.1)),\
+        ((9.8 9.9,10.4 9.9,10.4 10.2,9.8 10.2,9.8 9.9)),\
+        ((9.8 54.4,10.1 54.4,10.1 54.6,9.8 54.6,9.8 54.4)),\
+        ((-180 85,5 85,5 76,40 76,40 85,180 85,180 90,-180 90,-180 85)))",
 };
 
 const PRODUCTION: Environment = Environment {
@@ -143,6 +189,7 @@ const PRODUCTION: Environment = Environment {
     walk_schedule: "0 3 * * *",
     priority_class: None,
     quota_manifest: None,
+    licensed_regions: &[],
 };
 
 const ENVIRONMENTS: [&Environment; 2] = [&STAGING, &PRODUCTION];
@@ -193,7 +240,19 @@ impl Environment {
                 "${NJORD_PRIORITY_CLASS}",
                 self.priority_class.map(str::to_string),
             ),
+            ("${NJORD_LICENSED_REGIONS}", self.licensed_region_entries()),
         ]
+    }
+
+    /// The environment's licensed regions as `regionExports` entries, one after the other, or
+    /// `None` for an environment that has none.
+    fn licensed_region_entries(&self) -> Option<String> {
+        let entries: Vec<String> = self
+            .licensed_regions
+            .iter()
+            .map(LicensedRegion::export_entry)
+            .collect();
+        (!entries.is_empty()).then(|| entries.join("\n").trim_start().to_owned())
     }
 
     /// The environment's rendered quota manifest, or `None` when it has none. It names no image,
@@ -1350,8 +1409,8 @@ struct Secrets {
     admin_user: String,
     admin_pass: String,
     /// `regionKeyMaster`, the master secret the keys of licensed region archives are derived
-    /// from (`docs/CHART_ACCESS_CONTROL.md`). `None` when `<prefix>_REGION_KEY_MASTER` is unset:
-    /// an environment with no licensed region needs none.
+    /// from (`docs/CHART_ACCESS_CONTROL.md`). `None` when `<prefix>_REGION_KEY_MASTER` is unset,
+    /// which only an environment with no licensed region may leave it.
     region_key_master: Option<String>,
     /// `chartAccessJwtSecrets`, the HS256 secrets region tokens are verified with
     /// (`docs/CHART_ACCESS_CONTROL.md`), from the comma-separated
@@ -1408,6 +1467,13 @@ impl Secrets {
             region_key_master: {
                 let name = format!("{}_REGION_KEY_MASTER", env.var_prefix);
                 match optional(&name) {
+                    // The servers that export refuse to start without it, so the secrets
+                    // manifest is refused here first.
+                    master if master.is_empty() && !env.licensed_regions.is_empty() => bail!(
+                        "{name} is unset, and {} has the licensed region {}",
+                        env.name,
+                        env.licensed_regions[0].name
+                    ),
                     master if master.is_empty() => None,
                     master if is_base64_of_32_bytes(&master) => Some(master),
                     _ => bail!("{name} must be the base64 of 32 bytes (44 characters)"),
@@ -1606,6 +1672,46 @@ mod tests {
         assert!(line_is(&cron, "schedule", "\"0 2 * * *\""));
         assert!(line_is(&cron, "schedule", "\"0 3 * * *\""));
         assert!(PRODUCTION.quota().unwrap().is_none());
+    }
+
+    /// The `application.json` of the rendered `njord-config` ConfigMap, parsed.
+    fn application_json(env: &'static Environment) -> serde_json::Value {
+        let chart = manifests(env).chart().unwrap();
+        let start = chart.find("  application.json: |\n").unwrap();
+        let json = chart[start..].split_once('\n').unwrap().1;
+        let end = json.find("\n---\n").unwrap();
+        serde_json::from_str(&json[..end]).unwrap()
+    }
+
+    #[test]
+    fn only_staging_has_a_licensed_region() {
+        let regions = |env| -> Vec<(String, bool, String)> {
+            application_json(env)["regionExports"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|region| {
+                    (
+                        region["name"].as_str().unwrap().to_owned(),
+                        region["restricted"].as_bool().unwrap_or(false),
+                        region["coverage"].as_str().unwrap().to_owned(),
+                    )
+                })
+                .collect()
+        };
+        let staging = regions(&STAGING);
+        let production = regions(&PRODUCTION);
+        // The public regions are the same list everywhere, and none is flagged.
+        assert_eq!(production.len(), 10);
+        assert!(production.iter().all(|(_, restricted, _)| !restricted));
+        assert_eq!(staging[..10], production[..]);
+        let [(name, restricted, coverage)] = &staging[10..] else {
+            panic!("staging has one region more than production");
+        };
+        assert_eq!(name, "REGION_XX");
+        assert!(restricted);
+        // One line of WKT: the source's line breaks are not part of it.
+        assert!(coverage.starts_with("MULTIPOLYGON (((59.9 -32.7,") && !coverage.contains("  "));
     }
 
     #[test]

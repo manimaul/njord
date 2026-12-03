@@ -16,6 +16,7 @@ Njord runs as two environments on one Kubernetes cluster, deployed with `cargo x
 | `njord-chart-dep` pods (autoscaler) | 1 | 1 to 5 |
 | Ingest memory (request = limit) | 512Mi | 1Gi |
 | `chartIngestWorkers` | 1 | 3 |
+| Licensed regions (`regionExports` flagged `restricted`) | `REGION_XX`, over the restricted test cells | none |
 | `njord-enc-download` / `njord-walk-tiles` (Pacific time) | 04:00 / 05:00 | 02:00 / 03:00 |
 | PriorityClass | `njord-staging` (negative, never preempts) | the default, 0 |
 | ResourceQuota | memory: 2Gi of requests, 4Gi of limits | none |
@@ -109,7 +110,7 @@ startup, so after `secrets` with a changed value run `rollout` and `cycle-ingest
 | `NJORD_STAGING_ADMIN_KEY` | yes | **Secret.** `adminKey`, the key admin signatures are signed with (HMAC). A signature is bound to the host it was minted for, so each environment has its own key | `openssl rand -hex 32` |
 | `NJORD_STAGING_ADMIN_USER` | yes | `adminUser`, the user name of the admin login (`GET /v1/admin`, basic auth). `njord-enc-download` logs in with it | A name you choose, for example `admin` |
 | `NJORD_STAGING_ADMIN_PASS` | yes | **Secret.** `adminPass`, the password of that login | `openssl rand -hex 24` |
-| `NJORD_STAGING_REGION_KEY_MASTER` | no | **Secret.** `regionKeyMaster`, the master secret the keys of licensed region archives are derived from ([chart access control](../../docs/CHART_ACCESS_CONTROL.md)), shared with the key issuer alone. The base64 of exactly 32 bytes (44 characters); the task refuses any other shape. Unset, the secrets manifest carries no master, which is right while no region of `staging-njord.mxmariner.com` is flagged `restricted` | `openssl rand -base64 32` |
+| `NJORD_STAGING_REGION_KEY_MASTER` | yes | **Secret.** `regionKeyMaster`, the master secret the keys of licensed region archives are derived from ([chart access control](../../docs/CHART_ACCESS_CONTROL.md)), shared with the key issuer alone. The base64 of exactly 32 bytes (44 characters); the task refuses any other shape, and refuses to run without it: staging has the licensed region `REGION_XX`, and `njord-ingest-rs` does not start on that configuration without a master | `openssl rand -base64 32` |
 | `NJORD_STAGING_CHART_ACCESS_JWT_SECRETS` | no | **Secret.** `chartAccessJwtSecrets`, the HS256 secrets region tokens are verified with, shared with the key issuer, which mints the tokens. Comma-separated, so a secret holds no comma; each is at least 32 characters, and the task refuses a shorter one. List two only while one is being replaced. Unset, the server honors no token | `openssl rand -base64 32` for each secret |
 
 ### Production

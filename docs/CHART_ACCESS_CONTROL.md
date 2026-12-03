@@ -8,9 +8,11 @@ three since 2026-11-29, image `2026-11-29-bfea5bf6`
 Production runs an image without them.
 The code references were audited against the Rust workspace (`crates/`) on 2026-11-24, before
 stage 1, so "What the code does today" describes the code stage 1 started from. Every chart in
-staging and in production is a NOAA chart, which is unrestricted. Staging takes the three stages
-in one release, a restricted chart is proven there, and production is promoted once, as the last
-step. **No restricted chart is ingested in staging or production before all three stages run
+production is a NOAA chart, which is unrestricted. Staging also holds 30 restricted test cells
+and a licensed region for them, `REGION_XX`, since 2026-12-03
+([The first restricted cell, in staging](#the-first-restricted-cell-in-staging)). Staging takes
+the three stages in one release, a restricted chart is proven there, and production is promoted
+once, as the last step. **No restricted chart is ingested in staging or production before all three stages run
 there.**
 
 ## Context
@@ -53,10 +55,10 @@ The three stages are steps of the work, not releases. The order is:
 **No restricted chart is ingested in staging or production until all three stages run there.**
 Stage 1 alone would refuse a restricted chart's features to everyone but the admin, and that is
 not the bar: a licensed chart is ingested only where its whole delivery exists, the encrypted
-archive and the token as well as the refusal. Staging and production hold only NOAA charts
-today, all unrestricted, so no release has to protect data that is already present. The only
-restricted charts anywhere before step 3 are in the local development database, which is where
-the restricted paths are proven.
+archive and the token as well as the refusal. Staging and production held only NOAA charts
+when the stages were released to staging, all unrestricted, so no release had to protect data
+that was already present. The only restricted charts anywhere before step 3 were in the local
+development database, which is where the restricted paths were first proven.
 
 The stages:
 
@@ -973,6 +975,12 @@ named.
 are not changed. A licensed region is a new `regionExports` entry with its own name and
 coverage.
 
+A licensed region belongs to one environment, so it is not written in `chart_server.yaml`: it
+is an entry of that environment's `licensed_regions` in `crates/xtask/src/main.rs`, which
+`cargo xtask` renders after the public regions. Staging has one, `REGION_XX`: a polygon over
+each group of the restricted test cells it holds, none of which a public region's chart
+overlaps. Production has none.
+
 - **It may overlap a public region.** Each archive is exported on its own. Where the two
   overlap, the licensed region's tiles hold the public charts too, and the public region's hold
   no restricted chart. Which tile a client shows when it has both installed is the client's rule
@@ -1751,21 +1759,87 @@ does when this section is ticked.
 
 Production still runs today's image ([The first restricted cell](#the-first-restricted-cell)).
 
-- [ ] Every box of [Staging](#staging-one-release-of-all-three-stages) is ticked: all three
-      stages run in staging.
-- [ ] The cell's producer code is not in `unRestrictedProducers`.
+- [x] Every box of [Staging](#staging-one-release-of-all-three-stages) is ticked: all three
+      stages run in staging. On 2026-12-03 `njord-chart-dep` and `njord-ingest-rs` both run
+      image `2026-11-29-bfea5bf6`.
+- [x] The cell's producer code is not in `unRestrictedProducers`. Staging's `njord-config`
+      holds `[550]` on 2026-12-03, and the 30 cells ingested carry `DSID_AGEN` 540 (8),
+      1810 (12), 180 (2), 2030 (2), 7453 (2), 12083 (2) and 65535 (2).
 - [ ] The new licensed region is in staging's `regionExports` with `restricted: true`, and
       `regionKeyMaster` is set for the exporting process and held by the key issuer.
+      - Njord's half held on 2026-12-03. Staging's `njord-config` lists `REGION_XX` with
+        `restricted: true`, `admin-secret-json` holds a `regionKeyMaster` of 32 bytes, and
+        `njord-ingest-rs` started on them and exported the region.
+      - The key issuer's half did not: the Secret of mxmariner.com's staging backend
+        (`mxmariner-regions-secrets`) holds no master.
 - [ ] `chartAccessJwtSecrets` holds a secret the key issuer mints with.
-- [ ] The cell is ingested.
-- [ ] `GET /v1/chart?name=` reports it `restricted`.
-- [ ] An anonymous tile over it holds its outline and none of its features, and
-      `GET /v1/feature` leaves its features out and counts them in `totalRestricted`.
-- [ ] The admin's tile holds its features.
-- [ ] The licensed region is re-exported: the manifest reports `restricted: true` and the
-      producer in `producerCodes`, and the archive declares `njord:schema_version` 2.
-- [ ] The public regions over the same waters hold none of it.
-- [ ] A token for the region shows the chart online, and a token for no region does not.
+      - Njord's half held on 2026-12-03: `admin-secret-json` holds one secret, of 44
+        characters, and njord honors a token signed with it. `chartAccessJwtIssuer` is not
+        set, so `iss` is not checked.
+      - The key issuer's half did not: `mxmariner-regions-secrets` holds no such secret, and
+        nothing mints with it yet.
+- [x] The cell is ingested. Staging holds 1,275 charts on 2026-12-03: the 1,245 NOAA charts
+      and 30 test cells from other producers (`GB*`, `AA*`, `AML*`, `IC3*`, `2J*`,
+      `1B5X01NE`).
+- [x] `GET /v1/chart?name=` reports it `restricted`: `true` for all 30, and `false` for all
+      1,245 NOAA charts, read on 2026-12-03.
+- [x] An anonymous tile over it holds its outline and none of its features, and
+      `GET /v1/feature` leaves its features out and counts them in `totalRestricted`. **All
+      of it held on 2026-12-03.**
+      - Six tiles, each over a cell of a different producer or scale (`GB4X0000`, `GB5X01SW`,
+        `AA5STNDR`, `AA2OVRVU`, `2J5X0001`, `AMLDEU7U_NKKK5427`): the anonymous tile holds the
+        base map and, where an outline crosses it, `PLY` features with `restricted: true`,
+        and no chart layer. Its `?info=true` is `[]`. It carries `Vary: Authorization` and no
+        `Cache-Control: private`. A bearer that is no token gets the same bytes.
+      - `GET /v1/feature/layer/{layer}`: `DEPARE` reports `totalRestricted` 1,127, `SOUNDG`
+        2,024, `LIGHTS` 258 and `NEWOBJ` 116. Every anonymous page of `NEWOBJ` was read: 32
+        features, its `totalUnrestricted`, none from a restricted chart. `TS_PAD`, `ARCSLN`
+        and `M_PROD`, which only restricted charts hold, serve no item and report 12, 8
+        and 4.
+      - `GET /v1/feature/lnam/{lnam}` for a feature of `GB4X0000` is a 404, with no
+        signature and with a bearer that is no token. An unsigned `GET /v1/geojson` for the
+        chart is a 401.
+- [x] The admin's tile holds its features. On 2026-12-03 the same six tiles, signed, hold the
+      cells' chart layers (43 layers over `GB4X0000` at zoom 12, 44 over `GB5X01SW` at zoom
+      13) and the same `PLY` outlines, their `?info=true` names the chart, and each carries
+      `Cache-Control: private`. The signed feature routes serve the restricted features: all
+      148 of `NEWOBJ`, and the `GB4X0000` feature by its `LNAM`.
+- [x] The licensed region is re-exported: the manifest reports `restricted: true` and the
+      producer in `producerCodes`, and the archive declares `njord:schema_version` 2. **All
+      of it held on 2026-12-03**, for `REGION_XX_2026-12-03T15-07-03.mbtiles`, the region's
+      first export.
+      - `GET /v1/regions` reports `REGION_XX` with `restricted: true` and `producerCodes`
+        `[180, 540, 1810, 2030, 7453, 12083, 65535]`. The archive is a 401 without the
+        admin's signature, and with it has the manifest's size and SHA-256.
+      - Its metadata declares `njord:schema_version` 2, `njord:encryption` `MXT1` and
+        `njord:key_id` `c7f23e30`, the first 4 bytes of the SHA-256 of its file name.
+      - Its catalog holds the 30 restricted cells and no other chart, with the manifest's
+        seven producers.
+      - All 541 tiles are `MXT1` blobs carrying that key id. Each one opens with the key
+        derived from the master in staging's `admin-secret-json` and the file name, by a
+        reader written apart from njord and checked against
+        `testdata/regions/mxt1_vectors.json`, and none opens with another master. 351 of them
+        hold chart layers.
+- [x] The public regions over the same waters hold none of it. On 2026-12-03 `WORLD` is the
+      only public region there: no coverage of `REGION_01` to `REGION_09` meets the bounds of
+      a restricted cell. Neither the cells' ingest nor the export of `REGION_XX` re-exported a
+      public region, and every public archive is the file it was before. `WORLD`'s, of
+      2026-11-24, declares `njord:schema_version` 1, has an empty catalog, and holds 5,461
+      gzip tiles of base map layers alone. Staging therefore has no public region whose
+      charts overlap a restricted cell, which only the local proof covers
+      ([All three stages, proven locally](#all-three-stages-proven-locally)).
+- [x] A token for the region shows the chart online, and a token for no region does not.
+      **Both held on 2026-12-03**, over the six tiles of the anonymous check, with tokens
+      signed for the check with the secret in staging's `admin-secret-json`, not by the key
+      issuer.
+      - A token naming `REGION_XX` gets the tile the admin gets, layer for layer, with
+        `Cache-Control: private`, and its `?info=true` names the chart.
+      - Each of these gets the anonymous tile, byte for byte: a token with no region, one
+        naming the public `REGION_04`, one naming a region njord does not know, one whose
+        `REGION_XX` entry has expired, one that has expired itself, and one for `REGION_XX`
+        signed with another secret.
+      - The `REGION_XX` token opens nothing else: `GET /v1/feature/layer/TS_PAD` serves no
+        item, `GET /v1/geojson` is a 401, and a tile of NOAA charts is the anonymous one.
 
 ### Outside njord, against staging
 

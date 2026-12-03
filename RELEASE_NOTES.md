@@ -9,6 +9,10 @@
   `gitHash`, `gitBranch` and `buildDate` are unchanged. The conformance suite recognizes a Rust
   server by either form of version. The Debian package carries the same version, and the
   workspace's crates no longer declare one: `Cargo.toml` held `2.0.0`, which nothing reads now.
+- **Staging has a licensed region, `REGION_XX`**, over the restricted test cells it holds.
+  `cargo xtask` renders an environment's licensed regions after the public regions of
+  `chart_server.yaml`, and production has none. `cargo xtask secrets` now refuses to run for
+  staging without `NJORD_STAGING_REGION_KEY_MASTER`.
 - **Chart access control, stage 1: restricted charts are served to the admin alone.** A chart is
   restricted unless its producer (`DSID_AGEN`) is listed in the new `unRestrictedProducers`
   configuration key, which the shipped configurations set to `[550]`, NOAA. **A deployment with

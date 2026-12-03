@@ -4,7 +4,7 @@
     "D16"
   ],
   "generator": "not njord: libsodium's crypto_aead_xchacha20poly1305_ietf_encrypt (PyNaCl) and HKDF-SHA256 written out with Python's hmac, 2026-11-25, so njord's sealing and the readers outside this repository are each checked against an independent implementation",
-  "source": "docs/CHART_ACCESS_CONTROL.md; MX Mariner docs/explorations_unimplemented/encryption.md",
+  "source": "docs/CHART_ACCESS_CONTROL.md; MX Mariner docs/explorations_unimplemented/restricted_charts.md",
   "cases": [
     {
       "input": {

@@ -56,18 +56,39 @@ pub async fn rerender(
     StatusCode::ACCEPTED.into_response()
 }
 
-/// The manifest: every configured region, rendered or not.
+/// The query parameter that asks the manifest for the licensed regions as well.
+const INCLUDE_RESTRICTED: &str = "includeRestricted";
+
+/// The manifest: the configured regions, rendered or not, in configuration order.
+///
+/// Licensed regions are left out unless the request carries `includeRestricted=true`. A client
+/// released before licensed regions existed asks without it and lists every region it is given
+/// as a download under its one subscription, so a licensed region must never reach it
+/// (`docs/CHART_ACCESS_CONTROL.md`, "The manifest: licensed regions on request"). Any other
+/// value of the parameter is the same as none.
 #[utoipa::path(get, path = "/v1/regions", tag = "regions", operation_id = "regions",
     summary = "The region manifest",
-    description = "Every configured region, rendered or not; the archive fields are `null` until \
-the region has been exported.",
+    description = "The configured regions, rendered or not; the archive fields are `null` until \
+the region has been exported. Licensed regions (`restricted`) are listed only on request.",
+    params(("includeRestricted" = Option<bool>, Query, example = true,
+        description = "`true` lists the licensed regions as well. Absent, or any other value, lists the public regions alone")),
     responses((status = 200, description = "The manifest", body = Vec<RegionManifestEntry>)))]
-pub async fn manifest(State(state): State<Arc<AppState>>) -> Response {
-    let state = state.clone();
-    let entries: Vec<RegionManifestEntry> =
-        tokio::task::spawn_blocking(move || state.regions.manifest(&state.config.region_exports))
-            .await
-            .unwrap_or_default();
+pub async fn manifest(
+    State(state): State<Arc<AppState>>,
+    Query(query): Query<Vec<(String, String)>>,
+) -> Response {
+    let include_licensed = query_param(&query, INCLUDE_RESTRICTED) == Some("true");
+    let entries: Vec<RegionManifestEntry> = tokio::task::spawn_blocking(move || {
+        state.regions.manifest(
+            state
+                .config
+                .region_exports
+                .iter()
+                .filter(|region| include_licensed || !region.is_licensed()),
+        )
+    })
+    .await
+    .unwrap_or_default();
     Json(entries).into_response()
 }
 

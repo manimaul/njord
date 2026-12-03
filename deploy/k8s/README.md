@@ -16,7 +16,7 @@ Njord runs as two environments on one Kubernetes cluster, deployed with `cargo x
 | `njord-chart-dep` pods (autoscaler) | 1 | 1 to 5 |
 | Ingest memory (request = limit) | 512Mi | 1Gi |
 | `chartIngestWorkers` | 1 | 3 |
-| Licensed regions (`regionExports` flagged `restricted`) | `REGION_XX`, over the restricted test cells | none |
+| Licensed regions (`regionExports` flagged `restricted`) | `REGION_XX`, over the restricted test cells, sold as `region_xx_yearly` | none |
 | `njord-enc-download` / `njord-walk-tiles` (Pacific time) | 04:00 / 05:00 | 02:00 / 03:00 |
 | PriorityClass | `njord-staging` (negative, never preempts) | the default, 0 |
 | ResourceQuota | memory: 2Gi of requests, 4Gi of limits | none |

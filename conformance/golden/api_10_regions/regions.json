@@ -34,12 +34,20 @@
         "value": "<masked>"
       },
       {
+        "path": "/0/product",
+        "value": null
+      },
+      {
         "path": "/1/restricted",
         "value": false
       },
       {
         "path": "/1/producerCodes",
         "value": "<masked>"
+      },
+      {
+        "path": "/1/product",
+        "value": null
       }
     ]
   },

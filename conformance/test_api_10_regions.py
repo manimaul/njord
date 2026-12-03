@@ -12,13 +12,15 @@ from lib.engine import Spec
 G = "api_10_regions"
 MANIFEST_MASKS = ("/*/archive", "/*/archiveSize", "/*/archiveSha256", "/*/createdAt", "/*/producerCodes")
 # D16 (docs/CHART_ACCESS_CONTROL.md): on the port each manifest entry says whether the region is a
-# licensed one (`restricted`, false for the two configured here) and which IHO producers' charts
+# licensed one (`restricted`, false for the two configured here), which IHO producers' charts
 # its archive draws (`producerCodes`, from the last render like the other archive fields, so
-# masked like them). The recorded Kotlin entries have neither.
+# masked like them) and what store products it is sold as (`product`, null for the two here).
+# The recorded Kotlin entries have none of the three.
 PORT_MANIFEST = {"decision": "D16", "body_patch": [
     patch for i in range(2) for patch in (
         {"path": f"/{i}/restricted", "value": False},
         {"path": f"/{i}/producerCodes", "value": "<masked>"},
+        {"path": f"/{i}/product", "value": None},
     )
 ]}
 ARCHIVE_HEADERS = ("Accept-Ranges", "Content-Disposition", "Content-Range", "Content-Length")
@@ -56,6 +58,23 @@ def test_manifest_reports_the_producers_of_each_archive(client, archive):
     assert world["restricted"] is False
     assert world["producerCodes"] in ([], None), "[] once WORLD has been rendered"
     assert (world["producerCodes"] is None) == (world["archive"] is None), world
+
+
+@pytest.mark.port_only
+def test_manifest_lists_licensed_regions_only_on_request(client):
+    # D16: without `includeRestricted=true` the manifest holds no licensed region, whatever the
+    # target has configured. With it the public regions are still listed, in the same order, and
+    # every region that is added is a licensed one. No public region here is sold as a product.
+    public = client.get("/v1/regions").json()
+    assert all(e["restricted"] is False for e in public), public
+    assert all(e["product"] is None for e in public), public
+    everything = client.get("/v1/regions?includeRestricted=true").json()
+    names = [e["name"] for e in public]
+    assert [e["name"] for e in everything if not e["restricted"]] == names
+    assert {e["name"] for e in everything if e["restricted"]}.isdisjoint(names)
+    for other in ("false", "TRUE", "1", ""):
+        listed = client.get(f"/v1/regions?includeRestricted={other}").json()
+        assert [e["name"] for e in listed] == names, other
 
 
 @pytest.mark.signed

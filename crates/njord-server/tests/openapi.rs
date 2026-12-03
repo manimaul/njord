@@ -254,6 +254,40 @@ async fn chart_access_control_is_documented() {
             "{total} is on every page"
         );
     }
+    // A manifest entry says what the region is sold as, and the manifest lists licensed regions
+    // only on request.
+    let nullable_product = &schemas["RegionManifestEntry"]["properties"]["product"];
+    assert!(
+        nullable_product
+            .to_string()
+            .contains("#/components/schemas/RegionProduct"),
+        "{nullable_product}"
+    );
+    assert_eq!(
+        schemas["RegionProduct"]["properties"]["productIds"]["items"]["$ref"],
+        "#/components/schemas/RegionProductId"
+    );
+    let product_id = &schemas["RegionProductId"];
+    assert_eq!(product_id["properties"]["key"]["type"], "string");
+    assert_eq!(product_id["properties"]["ttlGraceDays"]["type"], "integer");
+    assert_eq!(
+        product_id["required"],
+        serde_json::json!(["key", "ttlGraceDays"])
+    );
+    let manifest_params = doc["paths"]["/v1/regions"]["get"]["parameters"]
+        .as_array()
+        .unwrap();
+    let [include] = manifest_params.as_slice() else {
+        panic!("the manifest takes one parameter: {manifest_params:?}");
+    };
+    assert_eq!(
+        (&include["name"], &include["in"], &include["required"]),
+        (
+            &serde_json::json!("includeRestricted"),
+            &serde_json::json!("query"),
+            &serde_json::json!(false)
+        )
+    );
     let security = |path: &str| doc["paths"][path]["get"]["security"].clone();
     let optional = serde_json::json!([{}, { "admin_signature": [] }]);
     assert_eq!(

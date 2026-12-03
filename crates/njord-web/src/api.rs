@@ -259,13 +259,14 @@ pub fn sprite_sheet_png(mode: ThemeMode) -> String {
     format!("/v1/content/sprites/{}_simplified@2x.png", mode.path_name())
 }
 
-/// `GET /v1/regions`: the downloadable region archives.
+/// `GET /v1/regions?includeRestricted=true`: every configured region with its newest archive,
+/// the licensed regions included, which the manifest leaves out unless asked.
 ///
 /// # Errors
 ///
 /// As [`get`].
 pub async fn regions() -> ApiResult<Vec<RegionManifestEntry>> {
-    get("regions", &[]).await
+    get("regions", &[("includeRestricted", "true")]).await
 }
 
 /// `GET /v1/feature/layer/<layer>?start_id=…`: one page of a layer's features, with the layer's

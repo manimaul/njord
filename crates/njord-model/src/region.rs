@@ -4,6 +4,37 @@ use geojson::{GeoJson, Geometry};
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
+/// The store products a region is sold as: an entry's `product` in the manifest, and a region's
+/// `product` in `regionExports`.
+///
+/// Njord reports it and never acts on it. A key issuer gives the key of a licensed region's
+/// archive to a purchase of one of [`product_ids`](Self::product_ids), and a client offers the
+/// region for sale under them (`docs/CHART_ACCESS_CONTROL.md`, "The manifest: `product`").
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct RegionProduct {
+    /// What a client shows as the name of the purchase.
+    pub title: String,
+    /// What a client shows to describe the purchase.
+    pub description: String,
+    /// The store products that open the region. A valid configuration lists at least one, and
+    /// no key twice.
+    pub product_ids: Vec<RegionProductId>,
+}
+
+/// One store product that opens a region, with its terms.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct RegionProductId {
+    /// The store product id, the same string in every store the product is sold in.
+    pub key: String,
+    /// How many days after a subscription period of this product ends an installed copy of the
+    /// region stays usable.
+    pub ttl_grace_days: u32,
+}
+
 /// One configured region. The archive fields (`archive`, `archiveSize`, `archiveSha256`,
 /// `createdAt` and `producerCodes`) stay `null` until the region has been exported.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -36,4 +67,9 @@ pub struct RegionManifestEntry {
     /// from it. `null` for an archive written before the codes were recorded.
     #[serde(default)]
     pub producer_codes: Option<Vec<i32>>,
+    /// The store products the region is sold as, as configured. `null` for a region with none.
+    /// Like `restricted` it is the region's configuration, so it is known before the first
+    /// export.
+    #[serde(default)]
+    pub product: Option<RegionProduct>,
 }

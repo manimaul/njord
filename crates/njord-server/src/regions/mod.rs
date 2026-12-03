@@ -99,16 +99,19 @@ impl Regions {
         tracing::info!("region archives cleared");
     }
 
-    /// The manifest: one entry per configured region, in configuration order.
+    /// The manifest: one entry per region of `regions`, in the order given.
     ///
     /// A region with no archive yet has `archive`, `archiveSize`, `archiveSha256`, `createdAt`
-    /// and `producerCodes` null. `restricted` is the region's configuration
-    /// ([`RegionExportConfig::is_licensed`]), not a property of the listed archive: after the
-    /// flag is changed and until the region is exported again, the archive listed was made
-    /// under the old value.
-    pub fn manifest(&self, regions: &[RegionExportConfig]) -> Vec<RegionManifestEntry> {
+    /// and `producerCodes` null. `restricted` and `product` are the region's configuration
+    /// ([`RegionExportConfig::is_licensed`], [`RegionExportConfig::product`]), not properties
+    /// of the listed archive: after the flag is changed and until the region is exported
+    /// again, the archive listed was made under the old value.
+    pub fn manifest<'a>(
+        &self,
+        regions: impl IntoIterator<Item = &'a RegionExportConfig>,
+    ) -> Vec<RegionManifestEntry> {
         regions
-            .iter()
+            .into_iter()
             .map(|region| {
                 let latest = self.archives_for_region(&region.name).into_iter().next();
                 let coverage = wkt_geometry(&region.coverage);
@@ -132,6 +135,7 @@ impl Regions {
                     archive: latest.as_ref().map(|p| file_name(p)),
                     restricted: region.is_licensed(),
                     producer_codes: latest.as_deref().and_then(|p| self.producer_codes(p)),
+                    product: region.product.clone(),
                 }
             })
             .collect()

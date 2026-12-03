@@ -92,6 +92,7 @@ fn manifest() {
         description: "manifest fixture".into(),
         coverage: COVERAGE.into(),
         restricted: false,
+        product: None,
     };
     let zone = jiff::tz::TimeZone::get("America/Los_Angeles").unwrap();
     let mut failures = Failures::default();
@@ -150,6 +151,7 @@ fn region(name: &str, restricted: bool) -> RegionExportConfig {
         description: String::new(),
         coverage: COVERAGE.into(),
         restricted,
+        product: None,
     }
 }
 

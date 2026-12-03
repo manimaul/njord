@@ -177,6 +177,179 @@ fn overrides_replace_top_level_values() {
     assert!(ChartsConfig::load(&resources(), Some(r#"{"port": "x"}"#)).is_err());
 }
 
+/// A region's `product` is parsed as configured, and one a key issuer or a client could not
+/// use stops the configuration from loading (`docs/CHART_ACCESS_CONTROL.md`, "The manifest:
+/// `product`").
+#[test]
+fn a_malformed_region_product_is_refused() {
+    let load = |product: serde_json::Value| {
+        let overrides = serde_json::json!({ "regionExports": [{
+            "name": "SOLD", "description": "", "coverage": "POINT (0 0)",
+            "restricted": true, "product": product,
+        }] });
+        ChartsConfig::load(&resources(), Some(&overrides.to_string()))
+    };
+    let product = |ids: serde_json::Value| serde_json::json!({ "title": "Pass", "description": "A pass.", "productIds": ids });
+    let id = |key: &str, days: i64| serde_json::json!({ "key": key, "ttlGraceDays": days });
+
+    let config = load(product(serde_json::json!([
+        id("sold_yearly", 21),
+        id("sold_monthly", 0)
+    ])))
+    .unwrap();
+    let parsed = config.region_exports[0].product.as_ref().unwrap();
+    assert_eq!(
+        (parsed.title.as_str(), parsed.description.as_str()),
+        ("Pass", "A pass.")
+    );
+    assert_eq!(
+        parsed
+            .product_ids
+            .iter()
+            .map(|id| (id.key.as_str(), id.ttl_grace_days))
+            .collect::<Vec<_>>(),
+        [("sold_yearly", 21), ("sold_monthly", 0)]
+    );
+    assert_eq!(
+        load(serde_json::Value::Null).unwrap().region_exports[0].product,
+        None
+    );
+
+    let refused = |product: serde_json::Value| load(product).unwrap_err().to_string();
+    for (case, product) in [
+        (
+            "no productIds",
+            serde_json::json!({ "title": "Pass", "description": "A pass." }),
+        ),
+        (
+            "a negative grace",
+            product(serde_json::json!([id("sold_yearly", -1)])),
+        ),
+        (
+            "a fractional grace",
+            product(serde_json::json!([{ "key": "k", "ttlGraceDays": 1.5 }])),
+        ),
+        (
+            "no grace",
+            product(serde_json::json!([{ "key": "sold_yearly" }])),
+        ),
+        (
+            "no key",
+            product(serde_json::json!([{ "ttlGraceDays": 21 }])),
+        ),
+        (
+            "the earlier map shape",
+            product(serde_json::json!({ "sold_yearly": { "ttlGraceDays": 21 } })),
+        ),
+    ] {
+        assert!(
+            refused(product).starts_with("configuration: "),
+            "{case}: not parsed"
+        );
+    }
+    for (product, why) in [
+        (product(serde_json::json!([])), "productIds is empty"),
+        (
+            product(serde_json::json!([id(" ", 21)])),
+            "a productIds entry has an empty key",
+        ),
+        (
+            product(serde_json::json!([
+                id("sold_yearly", 21),
+                id("sold_yearly", 7)
+            ])),
+            "a productIds key is listed twice",
+        ),
+    ] {
+        assert_eq!(
+            refused(product),
+            format!("regionExports: the product of SOLD: {why}")
+        );
+    }
+}
+
+/// `GET /v1/regions` leaves the licensed regions out unless asked with `includeRestricted=true`,
+/// and reports each region's `product` as configured (`docs/CHART_ACCESS_CONTROL.md`, "The
+/// manifest: licensed regions on request").
+#[tokio::test]
+async fn the_manifest_lists_licensed_regions_only_on_request() {
+    let product = serde_json::json!({
+        "title": "Pass", "description": "A pass.",
+        "productIds": [{ "key": "sold_yearly", "ttlGraceDays": 21 }],
+    });
+    let region = |name: &str, restricted: bool| {
+        serde_json::json!({
+            "name": name, "description": "", "coverage": "POLYGON ((0 0,1 0,1 1,0 1,0 0))",
+            "restricted": restricted,
+        })
+    };
+    let mut sold = region("SOLD", true);
+    sold["product"] = product.clone();
+    let overrides = serde_json::json!({
+        // WORLD is the base map and public whatever its flag says.
+        "regionExports": [region("WORLD", true), region("OPEN", false), sold, region("UNSOLD", true)],
+        "regionKeyMaster": STANDARD.encode([7u8; 32]),
+    });
+    let state = common::state_with(
+        "behaviour_manifest",
+        common::connect(common::DATABASE, 1),
+        &overrides.to_string(),
+    );
+    let manifest = |query: &'static str| {
+        let state = state.clone();
+        async move {
+            let r = send_to(state, "GET", &format!("/v1/regions{query}"), &[]).await;
+            assert_eq!(r.status(), StatusCode::OK, "{query}");
+            let body = axum::body::to_bytes(r.into_body(), usize::MAX)
+                .await
+                .unwrap();
+            serde_json::from_slice::<Vec<serde_json::Value>>(&body).unwrap()
+        }
+    };
+    let names = |entries: &[serde_json::Value]| -> Vec<String> {
+        entries
+            .iter()
+            .map(|e| e["name"].as_str().unwrap().to_owned())
+            .collect()
+    };
+
+    for public_only in [
+        "",
+        "?includeRestricted=false",
+        "?includeRestricted=TRUE",
+        "?includeRestricted=1",
+        "?includeRestricted",
+        "?includerestricted=true",
+    ] {
+        let entries = manifest(public_only).await;
+        assert_eq!(names(&entries), ["WORLD", "OPEN"], "{public_only}");
+        assert!(
+            entries
+                .iter()
+                .all(|e| e["restricted"] == false && e["product"].is_null())
+        );
+    }
+
+    let entries = manifest("?includeRestricted=true").await;
+    assert_eq!(
+        names(&entries),
+        ["WORLD", "OPEN", "SOLD", "UNSOLD"],
+        "configuration order"
+    );
+    let by_name = |name: &str| entries.iter().find(|e| e["name"] == name).unwrap();
+    assert_eq!(by_name("SOLD")["restricted"], true);
+    assert_eq!(by_name("SOLD")["product"], product, "as configured");
+    assert_eq!(by_name("UNSOLD")["restricted"], true);
+    assert!(
+        by_name("UNSOLD")["product"].is_null(),
+        "a licensed region nobody can buy"
+    );
+    assert!(
+        by_name("SOLD")["archive"].is_null(),
+        "listed before its first export"
+    );
+}
+
 #[tokio::test]
 async fn d8_out_of_range_tiles_are_400_before_anything_else() {
     for path in [

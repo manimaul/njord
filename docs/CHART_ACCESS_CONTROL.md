@@ -6,6 +6,11 @@ and were proven locally on 2026-11-28
 three since 2026-11-29, image `2026-11-29-bfea5bf6`
 ([Staging: one release of all three stages](#staging-one-release-of-all-three-stages)).
 Production runs an image without them.
+Region products, the store product ids a licensed region is sold as
+([The manifest: `product`](#the-manifest-product)), and listing licensed regions only on request
+([The manifest: licensed regions on request](#the-manifest-licensed-regions-on-request)), were
+planned and built on 2026-12-03, and staging has run them since that day, image
+`2026-12-03-2949b638`. Production runs an image without them.
 The code references were audited against the Rust workspace (`crates/`) on 2026-11-24, before
 stage 1, so "What the code does today" describes the code stage 1 started from. Every chart in
 production is a NOAA chart, which is unrestricted. Staging also holds 30 restricted test cells
@@ -34,7 +39,8 @@ Licensed data leaves njord by two paths, each with its own gate:
 - **Offline region archives** (`/v1/regions/{archive}`): njord encrypts every tile of a licensed
   region when it exports it, and a separate key issuer gives the key to purchasers. Njord's part
   is in [Offline region archives](#offline-region-archives). The whole design (key issuance,
-  device key storage, expiry) is MX Mariner's `docs/explorations_unimplemented/encryption.md`.
+  device key storage, expiry) is MX Mariner's
+  `docs/explorations_unimplemented/restricted_charts.md`.
 
 A chart's coverage outline and its metadata stay public on both paths.
 
@@ -181,12 +187,12 @@ anyone.
 ### Work outside njord
 
 Njord's three stages need this from MX Mariner. Its offline half (the decryptor, the key
-endpoint, the apps' key storage) is in `encryption.md` §12. All of it is tested against staging
-(`staging-njord.mxmariner.com`), once staging runs the three stages, and before production is
-promoted.
+endpoint, the apps' key storage) is in `restricted_charts.md` §15. All of it is tested against
+staging (`staging-njord.mxmariner.com`), once staging runs the three stages, and before
+production is promoted.
 
-- **The key issuer checks its product-to-region mapping against the manifest's `restricted`**
-  ([Interface with the key issuer](#interface-with-the-key-issuer)).
+- **The key issuer reads each licensed region's products from the manifest**, and holds no
+  mapping of its own ([Interface with the key issuer](#interface-with-the-key-issuer)).
 - **The key issuer mints tokens with one of `chartAccessJwtSecrets`**, and replaces a secret in
   the order given there.
 - **MX Mariner's web app needs a proxy on its own origin** before it can show a licensed chart
@@ -286,14 +292,15 @@ These are the facts the plan builds on.
 
 Njord's contract is with one external server, the key issuer: the server that sells access,
 validates purchases and gives purchasers their keys. In MX Mariner's
-`docs/explorations_unimplemented/encryption.md` that is its backend. Njord knows nothing about
-users, purchases or expiry.
+`docs/explorations_unimplemented/restricted_charts.md` that is its backend. Njord knows nothing
+about users or purchases. It is configured with what each licensed region is sold as, reports
+that in the manifest, and never acts on it ([The manifest: `product`](#the-manifest-product)).
 
 **What crosses the boundary.**
 
 | What | How | Used for |
 | --- | --- | --- |
-| The region manifest | `GET /v1/regions`, public | Each region, whether it is licensed (`restricted`), and its newest archive: the file name, size, SHA-256, creation time and `producerCodes` |
+| The region manifest | `GET /v1/regions`, public | Each region, whether it is licensed (`restricted`), what it is sold as (`product`), and its newest archive: the file name, size, SHA-256, creation time and `producerCodes` |
 | A region archive | `GET /v1/regions/{archive}`, with an admin signature from `GET /v1/admin` | The issuer relays the archive to purchasers byte for byte |
 | `regionKeyMaster` | A secret both hold | Each derives an archive's key from its file name, so no key ever crosses the boundary ([Keys](#keys)) |
 | `chartAccessJwtSecrets` | Secrets both hold | The issuer mints online tokens with one, and njord verifies a token against each |
@@ -301,15 +308,17 @@ users, purchases or expiry.
 Njord has no route that returns a key, mints, refreshes or inspects a token, or records a sale.
 
 **Region names are the common unit.** `regionExports[].name` is the name in the manifest, in
-archive file names and in a token. The issuer maps what it sells to region names; njord maps
-region names to coverage and producers. Producer codes cross the boundary only in the manifest's
-`producerCodes`, which the issuer uses to calculate licensing usage.
+archive file names and in a token. Njord maps region names to coverage, producers and products.
+Producer codes cross the boundary only in the manifest's `producerCodes`, which the issuer uses
+to calculate licensing usage.
 
-**The manifest says which regions are licensed.** Each entry carries `restricted`, the region's
-`regionExports[].restricted`. The issuer keeps its own mapping from products to regions, and
-checks it against this field: a region it sells that njord exports as public has a plain archive
-and no key to give, and a region njord encrypts that the issuer treats as public has an archive
-nobody can open. Neither can be seen from the archives' names.
+**The manifest says which regions are licensed, and what each is sold as.** Each entry carries
+`restricted`, the region's `regionExports[].restricted`, and `product`, the region's
+`regionExports[].product`. The issuer keeps no mapping of its own: for a licensed region's
+archive it requires a purchase of one of the product ids the manifest lists for that region.
+One place holds the mapping, so the two servers cannot disagree about which regions are
+licensed. A licensed region with no `product` is one nobody can buy: the issuer gives no key
+for it, and a client does not offer it.
 
 **Replacing a secret.**
 
@@ -332,8 +341,8 @@ nobody can open. Neither can be seen from the archives' names.
 purchase earns the region's archive key, for offline use, and a place for the region in the
 user's online token. The two end at different times. The token's entry ends when the
 subscription expires. The installed archive stays usable for a grace period after that, until
-the app uninstalls it (`encryption.md` §10 and §14). Nothing in the offline design depends on
-the token.
+the app uninstalls it (`restricted_charts.md` §9 and §13). Nothing in the offline design
+depends on the token.
 
 ### The online token
 
@@ -951,11 +960,11 @@ license.
   MX Mariner's web app (`mxmariner.com/app`) reads `njord.mxmariner.com` directly today and
   needs such a proxy before it can show a licensed chart online. Its native apps do not.
 - **MX Mariner's apps** read licensed charts from encrypted region archives when offline, and
-  send the token when they load njord's online style and tiles (`encryption.md` §14).
+  send the token when they load njord's online style and tiles (`restricted_charts.md` §13).
 
 ## Offline region archives
 
-This is njord's part of MX Mariner's `docs/explorations_unimplemented/encryption.md`. The key
+This is njord's part of MX Mariner's `docs/explorations_unimplemented/restricted_charts.md`. The key
 endpoint, purchase validation, device key storage and expiry belong to the key issuer and are
 described there. The code is `crates/njord-server/src/regions/export.rs` unless another file is
 named.
@@ -984,7 +993,7 @@ overlaps. Production has none.
 - **It may overlap a public region.** Each archive is exported on its own. Where the two
   overlap, the licensed region's tiles hold the public charts too, and the public region's hold
   no restricted chart. Which tile a client shows when it has both installed is the client's rule
-  (`encryption.md` §8).
+  (`restricted_charts.md` §10).
 - **It is listed as soon as it is configured**, with `null` archive fields until its first
   export.
 - **Its first export does not wait for a restricted cell.** A region is exported when any chart
@@ -1090,8 +1099,8 @@ Each tile is gzipped as today (`gzip`), then sealed with XChaCha20-Poly1305 (the
 - The tile coordinate is deliberately not bound.
 - The magic cannot be confused with gzip (`1f 8b`), so a reader decides per blob.
 - Test vectors (master, archive file name, nonce, plaintext, key, key id, blob) are checked in
-  as `testdata/regions/mxt1_vectors.json` and shared with the two decryptors: MX Mariner's
-  MapLibre fork and its depth reader. They were written with libsodium
+  as `testdata/regions/mxt1_vectors.json` and shared with MX Mariner's decryptor, which opens
+  blobs for its map and for its depth reader. They were written with libsodium
   (`crypto_aead_xchacha20poly1305_ietf_encrypt`) and an HKDF spelled out by hand, not by njord,
   so njord's sealing (`crates/njord-server/src/regions/seal.rs`, on the RustCrypto
   `chacha20poly1305` and `hkdf` crates) is checked against them as the readers are.
@@ -1146,6 +1155,83 @@ producer codes within it:
 - **Before the first export**, and for an archive with no sidecar, `producerCodes` is `null`, like
   the other archive fields.
 - The seller calculates licensing usage from it.
+
+### The manifest: `product`
+
+Built on 2026-12-03, and in staging since that day.
+
+A region is configured with the store products it is sold as, and `GET /v1/regions` reports
+them:
+
+```json
+{
+  "name": "REGION_XX",
+  "restricted": true,
+  "product": {
+    "title": "Sample Region XX Download, Update & Use Pass",
+    "description": "Subscription to the sample region xx allows you to download, update and use the region until the subscription expires.",
+    "productIds": [
+      { "key": "region_xx_yearly", "ttlGraceDays": 21 }
+    ]
+  }
+}
+```
+
+- **`regionExports[].product`** is optional. The manifest reports it as configured, and `null`
+  for a region without one. Like `restricted` it is read from the configuration on every call,
+  so it is present before the region's first export and a change to it needs no re-export.
+- **`title` and `description`** are what a client shows for the purchase.
+- **`productIds`** lists the store products that open the region, each with its terms. A
+  region can have more than one, for example a second subscription period.
+- **`key`** is the store product id. It is the same string in every store the product is sold
+  in.
+- **`ttlGraceDays`** is how many days after a subscription period ends an installed copy of
+  the region stays usable (`restricted_charts.md` §8).
+- **The length of a period is not here.** The store that sells the product sets it, and the
+  key issuer and the clients take it from the store.
+- **Njord reports the product and never acts on it.** It validates no purchase, and nothing in
+  the export, the archive, a region token or the tile route reads `product`. A product on a
+  region that is not licensed is reported like any other.
+- **A malformed product stops the server at startup,** as an unparsable configuration does: a
+  `product` without `productIds`, an empty `productIds`, an entry with no `key` or an empty
+  one, a `key` listed twice, or a `ttlGraceDays` that is not a whole number of days, zero or
+  above.
+
+Where it is in the code:
+
+- `RegionProduct` and `RegionProductId` (`njord-model`) are the wire types.
+  `RegionExportConfig` (`crates/njord-server/src/config.rs`) holds one, and
+  `RegionManifestEntry` reports it.
+- `ChartsConfig::load` refuses a malformed product (`ConfigError::Product`), which names the
+  region.
+- `LicensedRegion` in `crates/xtask/src/main.rs` carries the product, so staging's
+  `REGION_XX` is rendered with `region_xx_yearly`.
+- The manifest's conformance golden has the field as a recorded divergence, under decision
+  D16.
+
+### The manifest: licensed regions on request
+
+Built on 2026-12-03, and in staging since that day.
+
+`GET /v1/regions` leaves licensed regions out unless the caller asks for them:
+`GET /v1/regions?includeRestricted=true` lists every region.
+
+- **Why.** MX Mariner builds released before licensed regions existed read the manifest
+  without the parameter and list every region in it as a download under their one
+  subscription. Left out by default, a licensed region never reaches a build that cannot buy
+  it or open it.
+- **Who asks.** The key issuer, an app build that sells licensed regions, and njord's own site
+  (`njord-web`).
+- **What does not change.** `GET /v1/regions/{archive}` serves a licensed region's archive to
+  a signed request whichever way the manifest was asked for. The manifest is still public:
+  that a licensed region exists, and its name, coverage and product, are not secrets.
+- **The parameter takes `true` alone.** Absent, or any other value, lists the public regions.
+- **`WORLD` is always listed.** It is public whatever its flag says.
+- Staging listed `REGION_XX` to every caller until 2026-12-03. The app builds installed from
+  staging before that no longer see it, and neither does a key issuer that asks without the
+  parameter.
+- The handler is `manifest` in `crates/njord-server/src/handlers/regions.rs`, and `njord-web`
+  asks with the parameter (`api::regions`).
 
 ### What stays plain
 
@@ -1588,11 +1674,11 @@ Built on 2026-11-25. It is not released on its own.
 
 - [x] `regionKeyMaster` in the configuration tables and in `deploy/k8s/README.md`; the stage in
       `RELEASE_NOTES.md`.
-- [x] The test vectors handed to MX Mariner for its two decryptors (2026-11-25): copied to
+- [x] The test vectors handed to MX Mariner for its decryptor (2026-11-25): copied to
       `contract/testdata/mxt1_vectors.json` in the MX Mariner repository, where `:contract`'s
       `Mxt1VectorsTest` opens every one with the JDK's cipher and compares the copy with this
-      repository's file. The decryptor is one C library behind both readers, and it does not
-      exist yet; its tests read that copy when it does (`encryption.md` §6).
+      repository's file. The decryptor is one Kotlin implementation behind both readers, and it does
+      not exist yet; its tests read that copy when it does (`restricted_charts.md` §6).
 
 ### Stage 3: region tokens
 
@@ -1841,13 +1927,44 @@ Production still runs today's image ([The first restricted cell](#the-first-rest
       - The `REGION_XX` token opens nothing else: `GET /v1/feature/layer/TS_PAD` serves no
         item, `GET /v1/geojson` is a 401, and a tile of NOAA charts is the anonymous one.
 
+### Region products
+
+Built on 2026-12-03 ([The manifest: `product`](#the-manifest-product),
+[The manifest: licensed regions on request](#the-manifest-licensed-regions-on-request)). The key
+issuer and the apps read both, so they are released to staging before that work is tested
+there. Production's manifest hides licensed regions before it has one.
+
+- [x] `RegionExportConfig` parses `product`, and a malformed one stops the server at startup
+      (`a_malformed_region_product_is_refused` in `tests/behaviour.rs`).
+- [x] `GET /v1/regions` reports `product` as configured, and `null` for a region without one;
+      the OpenAPI document describes it (`tests/openapi.rs`).
+- [x] `cargo xtask` renders staging's `REGION_XX` with `region_xx_yearly`, and production's
+      manifest gains nothing but the `null` (`only_staging_has_a_licensed_region`).
+- [x] `GET /v1/regions` leaves licensed regions out, and `?includeRestricted=true` lists them
+      ([The manifest: licensed regions on request](#the-manifest-licensed-regions-on-request));
+      `njord-web` asks with it (`the_manifest_lists_licensed_regions_only_on_request` in
+      `tests/behaviour.rs`).
+- [x] `product` in the configuration table of `CLAUDE.md`, and both changes in
+      `RELEASE_NOTES.md`.
+- [x] The conformance suite passes: 245 of 245 against a local server on a fresh database
+      (2026-12-03, build `2026-12-03-eed075d8`). Its regions module gained a `port_only` test
+      and a third patched field. The new test also passed against staging that day, with
+      `REGION_XX` configured.
+- [x] Deployed to staging (2026-12-03, image `2026-12-03-2949b638`): `GET /v1/regions` lists the
+      ten public regions, each with `product` `null`, for no parameter and for
+      `includeRestricted=false` and `=TRUE`. `?includeRestricted=true` adds `REGION_XX`,
+      `restricted`, with `region_xx_yearly` and 21 grace days. Its archive is the one exported
+      before the release: the product needed no re-export. The OpenAPI document lists the
+      parameter and both product schemas.
+
 ### Outside njord, against staging
 
 MX Mariner's work, tested against `staging-njord.mxmariner.com`
-([Work outside njord](#work-outside-njord), `encryption.md` §12).
+([Work outside njord](#work-outside-njord), `restricted_charts.md` §15).
 
-- [ ] The key issuer holds `regionKeyMaster`, derives archive keys, and checks its
-      product-to-region mapping against the manifest's `restricted`.
+- [ ] The key issuer holds `regionKeyMaster`, derives archive keys, and gives a key for a
+      licensed region's archive only to a purchase of one of the products the manifest lists
+      for that region.
 - [ ] The key issuer mints tokens with one of `chartAccessJwtSecrets`.
 - [ ] The apps open `MXT1` archives with the shared test vectors passing, and open the staging
       region's archive with the key the issuer derives for it.

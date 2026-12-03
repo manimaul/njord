@@ -109,7 +109,7 @@ fn unmask(v: &mut Value, member: &str) {
 /// The goldens are frozen, and a wire type with a new required field no longer round-trips to
 /// the recorded JSON. These are the fields of decision D16 (`docs/CHART_ACCESS_CONTROL.md`):
 /// `Chart.restricted`, the layer page's `totalUnrestricted` and `totalRestricted`, and a manifest
-/// entry's `restricted` and `producerCodes`. The values are placeholders; the round trip checks the shape, and the conformance suite the values.
+/// entry's `restricted`, `producerCodes` and `product`. The values are placeholders; the round trip checks the shape, and the conformance suite the values.
 fn add_port_fields(type_name: &str, body: &mut Value) {
     let add = |object: &mut Value, fields: &[(&str, Value)]| {
         if let Value::Object(map) = object {
@@ -135,7 +135,11 @@ fn add_port_fields(type_name: &str, body: &mut Value) {
             for entry in body.as_array_mut().into_iter().flatten() {
                 add(
                     entry,
-                    &[("restricted", false.into()), ("producerCodes", Value::Null)],
+                    &[
+                        ("restricted", false.into()),
+                        ("producerCodes", Value::Null),
+                        ("product", Value::Null),
+                    ],
                 );
             }
         }

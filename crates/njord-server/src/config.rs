@@ -4,6 +4,7 @@
 use std::fmt;
 use std::path::{Path, PathBuf};
 
+use njord_model::RegionProduct;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -50,9 +51,31 @@ pub struct RegionExportConfig {
     /// the flag is public: its archive is plain and holds no restricted chart.
     #[serde(default)]
     pub restricted: bool,
+    /// The store products the region is sold as, which the manifest reports unchanged. Nothing
+    /// in the export, the archive, a region token or the tile route reads it.
+    #[serde(default)]
+    pub product: Option<RegionProduct>,
 }
 
 impl RegionExportConfig {
+    /// Why the region's `product` is not one a key issuer or a client could use, or `None`
+    /// when it is absent or sound: it must list at least one product id, each with a key that
+    /// is not empty, and no key twice.
+    fn product_fault(&self) -> Option<&'static str> {
+        let ids = &self.product.as_ref()?.product_ids;
+        if ids.is_empty() {
+            return Some("productIds is empty");
+        }
+        if ids.iter().any(|id| id.key.trim().is_empty()) {
+            return Some("a productIds entry has an empty key");
+        }
+        let mut keys: Vec<&str> = ids.iter().map(|id| id.key.as_str()).collect();
+        keys.sort_unstable();
+        keys.windows(2)
+            .any(|pair| pair[0] == pair[1])
+            .then_some("a productIds key is listed twice")
+    }
+
     /// Whether the region's archive holds restricted charts and is encrypted: the region is
     /// flagged `restricted` and is not `WORLD`, which is the base map alone and always public.
     pub fn is_licensed(&self) -> bool {
@@ -127,6 +150,8 @@ pub enum ConfigError {
     NotAnObject(String),
     /// A document is not JSON, or the merged object is not a valid [`ChartsConfig`].
     Parse(String, serde_json::Error),
+    /// The named region's `product` parses and cannot be used, for the reason given.
+    Product(String, &'static str),
 }
 
 impl fmt::Display for ConfigError {
@@ -135,6 +160,9 @@ impl fmt::Display for ConfigError {
             ConfigError::Read(path, e) => write!(f, "{}: {e}", path.display()),
             ConfigError::NotAnObject(what) => write!(f, "{what} is not a JSON object"),
             ConfigError::Parse(what, e) => write!(f, "{what}: {e}"),
+            ConfigError::Product(region, why) => {
+                write!(f, "regionExports: the product of {region}: {why}")
+            }
         }
     }
 }
@@ -151,7 +179,8 @@ impl ChartsConfig {
     /// # Errors
     ///
     /// Returns [`ConfigError`] when `application.json` cannot be read, either document is not a
-    /// JSON object, or the merged object is not a valid configuration.
+    /// JSON object, the merged object is not a valid configuration, or a region's `product`
+    /// lists no product id, an empty key, or a key twice.
     pub fn load(resources: &Path, overrides: Option<&str>) -> Result<Self, ConfigError> {
         let path = resources.join("config/application.json");
         let text =
@@ -160,8 +189,16 @@ impl ChartsConfig {
         if let Some(overrides) = overrides {
             merged.extend(object(OVERRIDES_ENV, overrides)?);
         }
-        serde_json::from_value(Value::Object(merged))
-            .map_err(|e| ConfigError::Parse("configuration".to_owned(), e))
+        let config: Self = serde_json::from_value(Value::Object(merged))
+            .map_err(|e| ConfigError::Parse("configuration".to_owned(), e))?;
+        match config
+            .region_exports
+            .iter()
+            .find_map(|region| Some((region, region.product_fault()?)))
+        {
+            Some((region, why)) => Err(ConfigError::Product(region.name.clone(), why)),
+            None => Ok(config),
+        }
     }
 
     /// Calls [`load`](Self::load) with the overrides read from [`OVERRIDES_ENV`].

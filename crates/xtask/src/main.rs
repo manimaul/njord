@@ -117,6 +117,21 @@ struct LicensedRegion {
     description: &'static str,
     /// The region's coverage as WKT, in WGS 84 longitude and latitude.
     coverage: &'static str,
+    /// The store products the region is sold as, which the region manifest reports and the key
+    /// issuer requires a purchase of.
+    product: LicensedProduct,
+}
+
+/// The `product` of a licensed region's `regionExports` entry.
+#[derive(Debug)]
+struct LicensedProduct {
+    /// What a client shows as the name of the purchase.
+    title: &'static str,
+    /// What a client shows to describe the purchase.
+    description: &'static str,
+    /// Each store product id that opens the region, with its `ttlGraceDays`: how many days
+    /// after a subscription period ends an installed copy of the region stays usable.
+    product_ids: &'static [(&'static str, u32)],
 }
 
 impl LicensedRegion {
@@ -124,8 +139,21 @@ impl LicensedRegion {
     /// before it and indented as the entries of `chart_server.yaml` are.
     fn export_entry(&self) -> String {
         let string = |s: &str| serde_json::Value::from(s).to_string();
+        let product_ids: Vec<serde_json::Value> = self
+            .product
+            .product_ids
+            .iter()
+            .map(|(key, ttl_grace_days)| {
+                serde_json::json!({ "key": key, "ttlGraceDays": ttl_grace_days })
+            })
+            .collect();
+        let product = serde_json::json!({
+            "title": self.product.title,
+            "description": self.product.description,
+            "productIds": product_ids,
+        });
         format!(
-            "        ,{{\n          \"name\": {},\n          \"description\": {},\n          \"coverage\": {},\n          \"restricted\": true\n        }}",
+            "        ,{{\n          \"name\": {},\n          \"description\": {},\n          \"coverage\": {},\n          \"restricted\": true,\n          \"product\": {product}\n        }}",
             string(self.name),
             string(self.description),
             string(self.coverage)
@@ -167,6 +195,12 @@ const STAGING_TEST_REGION: LicensedRegion = LicensedRegion {
         ((9.8 9.9,10.4 9.9,10.4 10.2,9.8 10.2,9.8 9.9)),\
         ((9.8 54.4,10.1 54.4,10.1 54.6,9.8 54.6,9.8 54.4)),\
         ((-180 85,5 85,5 76,40 76,40 85,180 85,180 90,-180 90,-180 85)))",
+    product: LicensedProduct {
+        title: "Sample Region XX Download, Update & Use Pass",
+        description: "Subscription to the sample region xx allows you to download, update and \
+            use the region until the subscription expires.",
+        product_ids: &[("region_xx_yearly", 21)],
+    },
 };
 
 const PRODUCTION: Environment = Environment {
@@ -1712,6 +1746,26 @@ mod tests {
         assert!(restricted);
         // One line of WKT: the source's line breaks are not part of it.
         assert!(coverage.starts_with("MULTIPOLYGON (((59.9 -32.7,") && !coverage.contains("  "));
+        // The licensed region is sold as one product, and no public region as any.
+        let products = |env| -> Vec<serde_json::Value> {
+            application_json(env)["regionExports"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|region| region["product"].clone())
+                .collect()
+        };
+        assert!(products(&PRODUCTION).iter().all(|p| p.is_null()));
+        let staging = products(&STAGING);
+        assert!(staging[..10].iter().all(|p| p.is_null()));
+        assert_eq!(
+            staging[10]["productIds"],
+            serde_json::json!([{ "key": "region_xx_yearly", "ttlGraceDays": 21 }])
+        );
+        assert!(
+            !staging[10]["description"].as_str().unwrap().contains("  "),
+            "one line: the source's line break is not part of it"
+        );
     }
 
     #[test]

@@ -9,6 +9,18 @@
   `gitHash`, `gitBranch` and `buildDate` are unchanged. The conformance suite recognizes a Rust
   server by either form of version. The Debian package carries the same version, and the
   workspace's crates no longer declare one: `Cargo.toml` held `2.0.0`, which nothing reads now.
+- **A region says what it is sold as, and the manifest lists licensed regions only on request.**
+  Both are for the key issuer and its clients (`docs/CHART_ACCESS_CONTROL.md`, "The manifest:
+  `product`" and "The manifest: licensed regions on request").
+  - `regionExports[].product` is new and optional: a `title`, a `description` and `productIds`,
+    each a store product id (`key`) with its `ttlGraceDays`. `GET /v1/regions` reports it as
+    configured, and `null` for a region without one. Njord never acts on it. A product with no
+    `productIds`, an empty key or a key listed twice stops the server at startup.
+  - **`GET /v1/regions` now leaves licensed regions out.** `GET /v1/regions?includeRestricted=true`
+    lists every region. A deployment with no region flagged `restricted` answers as before. A
+    client that lists a licensed region today must add the parameter.
+  - The web UI asks with the parameter, and staging's `REGION_XX` is sold as
+    `region_xx_yearly`.
 - **Staging has a licensed region, `REGION_XX`**, over the restricted test cells it holds.
   `cargo xtask` renders an environment's licensed regions after the public regions of
   `chart_server.yaml`, and production has none. `cargo xtask secrets` now refuses to run for

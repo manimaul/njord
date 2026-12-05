@@ -40,7 +40,7 @@ Licensed data leaves njord by two paths, each with its own gate:
   region when it exports it, and a separate key issuer gives the key to purchasers. Njord's part
   is in [Offline region archives](#offline-region-archives). The whole design (key issuance,
   device key storage, expiry) is MX Mariner's
-  `docs/explorations_unimplemented/restricted_charts.md`.
+  `restricted_charts.md`.
 
 A chart's coverage outline and its metadata stay public on both paths.
 
@@ -292,7 +292,7 @@ These are the facts the plan builds on.
 
 Njord's contract is with one external server, the key issuer: the server that sells access,
 validates purchases and gives purchasers their keys. In MX Mariner's
-`docs/explorations_unimplemented/restricted_charts.md` that is its backend. Njord knows nothing
+`restricted_charts.md` that is its backend. Njord knows nothing
 about users or purchases. It is configured with what each licensed region is sold as, reports
 that in the manifest, and never acts on it ([The manifest: `product`](#the-manifest-product)).
 
@@ -964,7 +964,7 @@ license.
 
 ## Offline region archives
 
-This is njord's part of MX Mariner's `docs/explorations_unimplemented/restricted_charts.md`. The key
+This is njord's part of MX Mariner's `docs/explorations_implemented/restricted_charts.md`. The key
 endpoint, purchase validation, device key storage and expiry belong to the key issuer and are
 described there. The code is `crates/njord-server/src/regions/export.rs` unless another file is
 named.

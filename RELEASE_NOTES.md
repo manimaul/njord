@@ -20,7 +20,7 @@
     lists every region. A deployment with no region flagged `restricted` answers as before. A
     client that lists a licensed region today must add the parameter.
   - The web UI asks with the parameter, and staging's `REGION_XX` is sold as
-    `region_xx_yearly`.
+    `region_xx`.
 - **Staging has a licensed region, `REGION_XX`**, over the restricted test cells it holds.
   `cargo xtask` renders an environment's licensed regions after the public regions of
   `chart_server.yaml`, and production has none. `cargo xtask secrets` now refuses to run for

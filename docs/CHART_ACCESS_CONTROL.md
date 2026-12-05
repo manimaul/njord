@@ -1171,7 +1171,7 @@ them:
     "title": "Sample Region XX Download, Update & Use Pass",
     "description": "Subscription to the sample region xx allows you to download, update and use the region until the subscription expires.",
     "productIds": [
-      { "key": "region_xx_yearly", "ttlGraceDays": 21 }
+      { "key": "region_xx", "ttlGraceDays": 21 }
     ]
   }
 }
@@ -1205,7 +1205,7 @@ Where it is in the code:
 - `ChartsConfig::load` refuses a malformed product (`ConfigError::Product`), which names the
   region.
 - `LicensedRegion` in `crates/xtask/src/main.rs` carries the product, so staging's
-  `REGION_XX` is rendered with `region_xx_yearly`.
+  `REGION_XX` is rendered with `region_xx`.
 - The manifest's conformance golden has the field as a recorded divergence, under decision
   D16.
 
@@ -1939,7 +1939,7 @@ there. Production's manifest hides licensed regions before it has one.
       (`a_malformed_region_product_is_refused` in `tests/behaviour.rs`).
 - [x] `GET /v1/regions` reports `product` as configured, and `null` for a region without one;
       the OpenAPI document describes it (`tests/openapi.rs`).
-- [x] `cargo xtask` renders staging's `REGION_XX` with `region_xx_yearly`, and production's
+- [x] `cargo xtask` renders staging's `REGION_XX` with `region_xx`, and production's
       manifest gains nothing but the `null` (`only_staging_has_a_licensed_region`).
 - [x] `GET /v1/regions` leaves licensed regions out, and `?includeRestricted=true` lists them
       ([The manifest: licensed regions on request](#the-manifest-licensed-regions-on-request));
@@ -1954,7 +1954,7 @@ there. Production's manifest hides licensed regions before it has one.
 - [x] Deployed to staging (2026-12-03, image `2026-12-03-2949b638`): `GET /v1/regions` lists the
       ten public regions, each with `product` `null`, for no parameter and for
       `includeRestricted=false` and `=TRUE`. `?includeRestricted=true` adds `REGION_XX`,
-      `restricted`, with `region_xx_yearly` and 21 grace days. Its archive is the one exported
+      `restricted`, with `region_xx` and 21 grace days. Its archive is the one exported
       before the release: the product needed no re-export. The OpenAPI document lists the
       parameter and both product schemas.
 

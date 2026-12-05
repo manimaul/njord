@@ -199,7 +199,7 @@ const STAGING_TEST_REGION: LicensedRegion = LicensedRegion {
         title: "Sample Region XX Download, Update & Use Pass",
         description: "Subscription to the sample region xx allows you to download, update and \
             use the region until the subscription expires.",
-        product_ids: &[("region_xx_yearly", 21)],
+        product_ids: &[("region_xx", 21)],
     },
 };
 
@@ -1760,7 +1760,7 @@ mod tests {
         assert!(staging[..10].iter().all(|p| p.is_null()));
         assert_eq!(
             staging[10]["productIds"],
-            serde_json::json!([{ "key": "region_xx_yearly", "ttlGraceDays": 21 }])
+            serde_json::json!([{ "key": "region_xx", "ttlGraceDays": 21 }])
         );
         assert!(
             !staging[10]["description"].as_str().unwrap().contains("  "),

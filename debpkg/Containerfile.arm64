@@ -10,6 +10,7 @@
 # Or manually:
 #   podman build --platform linux/arm64 \
 #       --ignorefile debpkg/containerignore \
+#       --build-arg BUILD_VERSION=<UTC date>-<short git hash> --build-arg GIT_HASH=<short git hash> \
 #       --output type=local,dest=./debpkg/ \
 #       --target artifact \
 #       -f debpkg/Containerfile.arm64 .
@@ -37,6 +38,13 @@ COPY crates ./crates
 COPY data ./data
 COPY debpkg ./debpkg
 
+# The version of the package and of the server in it, and the commit it is built from, resolved
+# on the host by build_deb_arm64.sh: git cannot see the repository from inside the build.
+ARG BUILD_VERSION
+ARG GIT_HASH=unknown
+ARG GIT_BRANCH=unknown
+ENV NJORD_BUILD_VERSION=${BUILD_VERSION} NJORD_GIT_HASH=${GIT_HASH} NJORD_GIT_BRANCH=${GIT_BRANCH}
+
 # target/ is a cache mount, so the binary and the UI are copied out of it before build_deb.py
 # runs. See the root Containerfile for why the sources are touched first.
 RUN --mount=type=cache,target=/usr/local/cargo/registry,id=cargo-registry-arm64,sharing=locked \
@@ -51,7 +59,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry,id=cargo-registry-arm64,
 # build_deb.py looks for the build outputs at their usual repository paths.
 RUN install -D -m 0755 /out/njord-server target/release/njord-server \
     && mkdir -p crates/njord-web && cp -r /out/www crates/njord-web/dist \
-    && python3 debpkg/build_deb.py --architecture arm64
+    && python3 debpkg/build_deb.py --architecture arm64 --version "${NJORD_BUILD_VERSION:?pass --build-arg BUILD_VERSION}"
 
 # Export stage: copies only the .deb so --output extracts just the package.
 FROM scratch AS artifact

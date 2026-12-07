@@ -102,7 +102,11 @@ fn metadata_json(meta: &[(String, String)]) -> Value {
 async fn p_re_1_2_3_exported_archives() {
     let state = exporter_state().await;
     let db = &state.db;
-    assert!(db.region_needs_rebuild(REGION_WKT, REGION).await.unwrap());
+    assert!(
+        db.region_needs_rebuild(REGION_WKT, REGION, false)
+            .await
+            .unwrap()
+    );
     assert_eq!(export_next(&state).await, ExportResult::Rendered);
     let archive = archives(&state, REGION);
     assert_eq!(archive.len(), 1, "{archive:?}");
@@ -112,7 +116,9 @@ async fn p_re_1_2_3_exported_archives() {
         "the shared lock is released after the render"
     );
     assert!(
-        !db.region_needs_rebuild(REGION_WKT, REGION).await.unwrap(),
+        !db.region_needs_rebuild(REGION_WKT, REGION, false)
+            .await
+            .unwrap(),
         "markRegionExported moved the watermark"
     );
     let name = archive.file_name().unwrap().to_string_lossy().into_owned();
@@ -285,7 +291,7 @@ async fn p_re_1_2_3_exported_archives() {
         std::io::Read::read_to_end(&mut flate2::read::GzDecoder::new(&gz[..]), &mut bytes).unwrap();
         let decoded = njord_geo::mvt::view::decode_to_json(&bytes).unwrap();
         let t = njord_server::tile_encoder::TileXyz { z, x, y };
-        let live = njord_server::tile_encoder::tile(db, state.symbology.clone(), t, false)
+        let live = njord_server::tile_encoder::tile(db, state.symbology.clone(), t, false, false)
             .await
             .unwrap();
         let live = njord_geo::mvt::view::decode_to_json(&live).unwrap();

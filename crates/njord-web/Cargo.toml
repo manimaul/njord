@@ -1,7 +1,6 @@
 [package]
 name = "njord-web"
 description = "Njord web UI: Leptos (CSR, wasm32) over the HTTP API, built with Trunk"
-version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true

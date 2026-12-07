@@ -1,7 +1,6 @@
 [package]
 name = "njord-symbology"
 description = "S-57 symbology: per-object-class preTileEncode rules and MapLibre style generation"
-version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true

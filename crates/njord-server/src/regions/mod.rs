@@ -4,10 +4,15 @@
 //! and the archive lookup of `GET /v1/regions/{archive}`, and names and prunes archives
 //! (`testdata/regions/timestamps.json`). Rendering is [`export`], driven by [`worker`].
 //!
-//! Archives are named `<region>_<yyyy-MM-ddTHH-mm-ss>.mbtiles` in the server's local time, with
-//! a `<archive>.sha256` sidecar in `sha256sum` format.
+//! Archives are named `<region>_<yyyy-MM-ddTHH-mm-ss>.mbtiles` in the server's local time. A
+//! file is a region's archive only when its name has exactly that form, so no region claims
+//! another's archives, whatever the two are called. Each archive has two sidecars:
+//! `<archive>.sha256`, in `sha256sum` format, and `<archive>.producers`, a JSON array of the IHO
+//! producer codes of the charts drawn into it. A licensed region's archive has its tiles sealed
+//! ([`seal`]).
 
 pub mod export;
+pub mod seal;
 pub mod worker;
 
 pub use export::{ExportResult, WORLD_REGION_NAME, export_next};
@@ -54,7 +59,7 @@ impl Regions {
     }
 
     /// Deletes every archive of the region beyond the newest
-    /// [`MAX_ARCHIVES`](Self::MAX_ARCHIVES), with its sidecar.
+    /// [`MAX_ARCHIVES`](Self::MAX_ARCHIVES), with its two sidecars.
     pub fn prune_old_archives(&self, region: &str) {
         for old in self
             .archives_for_region(region)
@@ -65,11 +70,12 @@ impl Regions {
             if let Err(e) = std::fs::remove_file(&old) {
                 tracing::warn!("{}: {e}", old.display());
             }
-            let sidecar = self.sidecar(&old);
-            if sidecar.exists()
-                && let Err(e) = std::fs::remove_file(&sidecar)
-            {
-                tracing::warn!("{}: {e}", sidecar.display());
+            for sidecar in [self.sidecar(&old), self.producers_sidecar(&old)] {
+                if sidecar.exists()
+                    && let Err(e) = std::fs::remove_file(&sidecar)
+                {
+                    tracing::warn!("{}: {e}", sidecar.display());
+                }
             }
         }
     }
@@ -93,13 +99,19 @@ impl Regions {
         tracing::info!("region archives cleared");
     }
 
-    /// The manifest: one entry per configured region, in configuration order.
+    /// The manifest: one entry per region of `regions`, in the order given.
     ///
-    /// A region with no archive yet has `archive`, `archiveSize`, `archiveSha256` and `createdAt`
-    /// null.
-    pub fn manifest(&self, regions: &[RegionExportConfig]) -> Vec<RegionManifestEntry> {
+    /// A region with no archive yet has `archive`, `archiveSize`, `archiveSha256`, `createdAt`
+    /// and `producerCodes` null. `restricted` and `product` are the region's configuration
+    /// ([`RegionExportConfig::is_licensed`], [`RegionExportConfig::product`]), not properties
+    /// of the listed archive: after the flag is changed and until the region is exported
+    /// again, the archive listed was made under the old value.
+    pub fn manifest<'a>(
+        &self,
+        regions: impl IntoIterator<Item = &'a RegionExportConfig>,
+    ) -> Vec<RegionManifestEntry> {
         regions
-            .iter()
+            .into_iter()
             .map(|region| {
                 let latest = self.archives_for_region(&region.name).into_iter().next();
                 let coverage = wkt_geometry(&region.coverage);
@@ -121,39 +133,43 @@ impl Regions {
                         .as_ref()
                         .and_then(|p| self.archive_timestamp(&region.name, &file_name(p))),
                     archive: latest.as_ref().map(|p| file_name(p)),
+                    restricted: region.is_licensed(),
+                    producer_codes: latest.as_deref().and_then(|p| self.producer_codes(p)),
+                    product: region.product.clone(),
                 }
             })
             .collect()
     }
 
-    /// The region's archives, newest timestamp first; an unparsable stem sorts last.
+    /// The region's archives, newest timestamp first.
     ///
-    /// An archive is a file whose name starts with the region name and ends in `.mbtiles`. The
-    /// match is a plain prefix, so region `US` also lists the archives of a region `US_EAST`.
+    /// An archive is a file named exactly `<region>_<yyyy-MM-ddTHH-mm-ss>.mbtiles`
+    /// ([`archive_timestamp`](Self::archive_timestamp)). The match is not a prefix: region `US`
+    /// does not list the archives of a region `US_EAST`, so neither its manifest entry nor its
+    /// prune can touch them. That matters most for a public region beside a licensed one. A
+    /// file in the directory with any other name is nobody's archive: never listed, never
+    /// pruned.
     pub fn archives_for_region(&self, region: &str) -> Vec<PathBuf> {
         let Ok(entries) = std::fs::read_dir(&self.dir) else {
             return Vec::new();
         };
-        let mut archives: Vec<(Option<Timestamp>, PathBuf)> = entries
+        let mut archives: Vec<(Timestamp, PathBuf)> = entries
             .flatten()
             .map(|e| e.path())
-            .filter(|p| {
-                let name = file_name(p);
-                name.starts_with(region) && name.ends_with(".mbtiles")
-            })
-            .map(|p| (self.archive_timestamp(region, &file_name(&p)), p))
+            .filter_map(|p| Some((self.archive_timestamp(region, &file_name(&p))?, p)))
             .collect();
         archives.sort_by_key(|a| std::cmp::Reverse(a.0));
         archives.into_iter().map(|(_, p)| p).collect()
     }
 
-    /// The archive's timestamp: the stem between `<region>_` and `.mbtiles`, read as local time
-    /// in [`Regions::zone`].
+    /// The timestamp of `region`'s archive `file_name`: the stem between `<region>_` and
+    /// `.mbtiles`, read as local time in [`Regions::zone`]. `None` when the name is not of that
+    /// form, which is what makes a file not an archive of the region.
     pub fn archive_timestamp(&self, region: &str, file_name: &str) -> Option<Timestamp> {
         let stem = file_name
-            .strip_prefix(&format!("{region}_"))
-            .unwrap_or(file_name);
-        let stem = stem.strip_suffix(".mbtiles").unwrap_or(stem);
+            .strip_prefix(region)?
+            .strip_prefix('_')?
+            .strip_suffix(".mbtiles")?;
         self.parse_stem(stem)
     }
 
@@ -206,6 +222,36 @@ impl Regions {
     /// The checksum sidecar of `archive`, `<archive>.sha256`.
     pub fn sidecar(&self, archive: &Path) -> PathBuf {
         self.dir.join(format!("{}.sha256", file_name(archive)))
+    }
+
+    /// The producer sidecar of `archive`, `<archive>.producers`.
+    pub fn producers_sidecar(&self, archive: &Path) -> PathBuf {
+        self.dir.join(format!("{}.producers", file_name(archive)))
+    }
+
+    /// Writes the producer sidecar of `archive`: `codes` as a JSON array, ascending.
+    ///
+    /// The export writes it before the archive is renamed into place, because the manifest
+    /// lists an archive the moment the renamed file exists and must never list one without its
+    /// producers.
+    ///
+    /// # Errors
+    ///
+    /// Returns the I/O error of the write.
+    pub fn write_producers_sidecar(
+        &self,
+        archive: &Path,
+        codes: &std::collections::BTreeSet<i32>,
+    ) -> std::io::Result<()> {
+        let json = serde_json::to_string(codes).expect("integers always serialise");
+        std::fs::write(self.producers_sidecar(archive), json)
+    }
+
+    /// The producer codes recorded for `archive`: the manifest's `producerCodes`. `None` when
+    /// the sidecar is missing or is not a JSON array of integers.
+    pub fn producer_codes(&self, archive: &Path) -> Option<Vec<i32>> {
+        let text = std::fs::read_to_string(self.producers_sidecar(archive)).ok()?;
+        serde_json::from_str(&text).ok()
     }
 }
 
@@ -299,7 +345,8 @@ fn is_ccw(ring: &[Coord]) -> bool {
     sum < 0.0
 }
 
-fn wkt_geometry(text: &str) -> Option<Geometry> {
+/// The geometry `text` describes as WKT, or `None` when it does not parse.
+pub(crate) fn wkt_geometry(text: &str) -> Option<Geometry> {
     let parsed: wkt::Wkt<f64> = text.parse().ok()?;
     Geometry::try_from(parsed).ok()
 }

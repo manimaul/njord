@@ -19,7 +19,19 @@
   "shape_depth": 3,
   "data_dependent": true,
   "volatile": false,
-  "port": null,
+  "port": {
+    "decision": "D16",
+    "body_patch": [
+      {
+        "path": "/totalUnrestricted",
+        "value": 5
+      },
+      {
+        "path": "/totalRestricted",
+        "value": 0
+      }
+    ]
+  },
   "expected": {
     "status": 200,
     "content_type": "application/json",

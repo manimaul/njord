@@ -93,7 +93,8 @@ def test_upload_and_delete_are_recorded(client, signature):
     assert r.status_code == 200, (r.status_code, r.text)
     filtered = r.json()
     assert filtered["counts"] == report["counts"]
-    assert filtered["totalItems"] == counts["delete"] + counts["nuke"]
+    # Against the report fetched after the delete above: `counts` was read before it.
+    assert filtered["totalItems"] == report["counts"]["delete"] + report["counts"]["nuke"]
     assert {i["outcome"] for i in filtered["items"]} <= {"delete", "nuke"}
     assert any(i["name"] == CHART for i in filtered["items"])
     r = client.get(f"/v1/change_reports/{today}?outcomes=", signature=signature)

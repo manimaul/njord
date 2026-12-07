@@ -2,7 +2,8 @@
 //!
 //! It shows the chart style and answers feature queries, draws light-sector icons and the region
 //! overlay and, for an admin, runs the region editor (drag, box-delete, insert and copy-as-WKT of
-//! coverage vertices).
+//! coverage vertices). While an admin signature is stored it signs the map's tile requests, so
+//! the admin sees the restricted charts that the server draws for no one else.
 //!
 //! One map at a time, held in a thread-local; [`with`] lends it out. Map event handlers use
 //! `try_with`, because MapLibre fires some events (`moveend`) synchronously inside calls made
@@ -135,6 +136,20 @@ fn left_button(event: &JsValue) -> bool {
 
 fn logged_in() -> bool {
     store().admin.with_untracked(|a| a.is_logged_in())
+}
+
+/// `url` with the admin signature as its `signature` query parameter, when `url` is a chart
+/// tile request (`/v1/tile/…`); `None` for any other URL.
+///
+/// The server draws restricted charts into a tile only for a request that carries a valid admin
+/// signature. Style, sprite, glyph and TileJSON requests are public and must not carry it.
+/// `signature_encoded` is `AdminResponse::signature_encoded`, which the server issues already
+/// encoded for a URL, so it is appended as it is.
+fn signed_tile_url(url: &str, signature_encoded: &str) -> Option<String> {
+    url.contains("/v1/tile/").then(|| {
+        let separator = if url.contains('?') { '&' } else { '?' };
+        format!("{url}{separator}signature={signature_encoded}")
+    })
 }
 
 fn geojson_source(data: GeoJson) -> JsValue {
@@ -397,6 +412,17 @@ impl Controller {
         // whole features. An absent key takes MapLibre's default of 4, which splits such tiles
         // at all but the top four levels; only an explicit `undefined` turns that off.
         set("zoomLevelsToOverscale", &JsValue::UNDEFINED);
+        // The stored signature is read on every request, never captured: the admin can log in
+        // or out while the map is shown. `undefined` leaves a request as MapLibre built it.
+        let transform_request = Closure::<dyn FnMut(JsValue) -> JsValue>::new(|url: JsValue| {
+            let signed = url.as_string().and_then(|url| {
+                let signature = store().signature()?;
+                signed_tile_url(&url, &signature.signature_encoded)
+            });
+            signed.map_or(JsValue::UNDEFINED, |url| to_js(&json!({"url": url})))
+        });
+        set("transformRequest", transform_request.as_ref());
+        transform_request.forget();
         let map = Map::new(&options);
         map.add_control(&NavigationControl::new(), "top-right");
         self.add_scale_control(&map, state.depth);
@@ -1277,6 +1303,26 @@ mod tests {
             region_wkt(&vec![square.clone(), square]),
             "MULTIPOLYGON (((0 0,1 0,1 1.5,0 0)),((0 0,1 0,1 1.5,0 0)))"
         );
+    }
+
+    #[test]
+    fn signs_only_tile_requests() {
+        assert_eq!(
+            signed_tile_url("http://localhost:9000/v1/tile/3/1/2", "abc=").as_deref(),
+            Some("http://localhost:9000/v1/tile/3/1/2?signature=abc=")
+        );
+        assert_eq!(
+            signed_tile_url("/v1/tile/3/1/2?info=true", "abc=").as_deref(),
+            Some("/v1/tile/3/1/2?info=true&signature=abc=")
+        );
+        for public in [
+            "/v1/tile_json",
+            "/v1/style/day/meters",
+            "/v1/content/sprites/day_simplified@2x.png",
+            "/v1/content/fonts/Roboto Bold/0-255.pbf",
+        ] {
+            assert_eq!(signed_tile_url(public, "abc="), None, "{public}");
+        }
     }
 
     #[test]

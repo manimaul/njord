@@ -1,7 +1,6 @@
 [package]
 name = "njord-server"
 description = "The Njord chart server: HTTP API, tile serving and tile cache"
-version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
@@ -19,6 +18,10 @@ path = "src/bin/njord-ingest.rs"
 [dependencies]
 axum = { version = "0.8.9", default-features = false, features = ["http1", "http2", "json", "query", "tokio", "tracing", "ws"] }
 base64 = "0.22.1"
+# Sealing the tiles of a licensed region's archive (`src/regions/seal.rs`): XChaCha20-Poly1305
+# under a key derived with HKDF-SHA256. The 0.10 and 0.12 lines share `sha2` 0.10's digest traits.
+chacha20poly1305 = "0.10.1"
+hkdf = "0.12.4"
 geo = "0.33"
 geo-types = "0.7.20"
 geojson = { workspace = true, features = ["geo-types"] }

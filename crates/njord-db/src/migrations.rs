@@ -3,6 +3,8 @@
 //! [`Db::migrate`] provisions an empty database at [`CURRENT_VERSION`] or migrates an older one
 //! forward. A fresh database and a migrated version-1 database end with the same schema, which
 //! the fixture `db/schema.json` records. Version 4 added `change_events` (`docs/change_reports.md`).
+//! Version 5 added `charts.restricted` and `chart_layer_counts`, and version 6 the id range of
+//! each `chart_layer_counts` row (`docs/CHART_ACCESS_CONTROL.md`).
 //!
 //! The schema version record is the `meta_data` row `key = 'version'` (text value): read as 0
 //! when the table or row is missing, and stamped after each migration and by provisioning. Other
@@ -27,7 +29,7 @@ use crate::{Db, Error, Result};
 pub const VERSION_KEY: &str = "version";
 
 /// The highest migration version: what provisioning stamps and [`Db::migrate`] waits for.
-pub const CURRENT_VERSION: i32 = 4;
+pub const CURRENT_VERSION: i32 = 6;
 
 /// Mutual exclusion between instances migrating one database.
 pub trait MigrationLock {
@@ -112,6 +114,7 @@ struct Migration {
 enum Action {
     BackfillLnamRefs,
     MigrateFeaturesToChartName,
+    ClassifyCharts,
 }
 
 /// Version 1 databases predate these columns, tables and indices.
@@ -158,7 +161,7 @@ CREATE TABLE IF NOT EXISTS change_events
 CREATE INDEX IF NOT EXISTS change_events_day_idx ON change_events (day DESC, id);
 "#;
 
-const MIGRATIONS: [Migration; 3] = [
+const MIGRATIONS: [Migration; 5] = [
     Migration {
         version: 2,
         sql: MIGRATION_2,
@@ -174,7 +177,54 @@ const MIGRATIONS: [Migration; 3] = [
         sql: MIGRATION_4,
         action: None,
     },
+    Migration {
+        version: 5,
+        sql: MIGRATION_5,
+        action: Some(Action::ClassifyCharts),
+    },
+    Migration {
+        version: 6,
+        sql: MIGRATION_6,
+        action: None,
+    },
 ];
+
+/// Version 5: whether each chart is restricted, and the table of feature counts per chart and
+/// layer.
+///
+/// `restricted` defaults to true, so a row is restricted until it is classified; the migration's
+/// action classifies the rows already there. `chart_layer_counts` is created empty: version 6
+/// completes its columns and fills it.
+const MIGRATION_5: &str = r#"
+ALTER TABLE charts ADD COLUMN IF NOT EXISTS restricted BOOLEAN NOT NULL DEFAULT true;
+
+CREATE TABLE IF NOT EXISTS chart_layer_counts
+(
+    chart_name VARCHAR NOT NULL REFERENCES charts (name) ON DELETE CASCADE,
+    layer      VARCHAR NOT NULL,
+    features   BIGINT  NOT NULL,
+    PRIMARY KEY (layer, chart_name)
+);
+CREATE INDEX IF NOT EXISTS chart_layer_counts_chart_idx ON chart_layer_counts (chart_name);
+"#;
+
+/// Version 6: the id range of a chart's features in a layer, beside their count, and the fill of
+/// `chart_layer_counts` from the features already there.
+///
+/// `min_id` and `max_id` let the layer page skip the features of charts a request may not see
+/// without reading them ([`Db::find_layer_positions_page`]). The table is emptied before the
+/// columns become `NOT NULL`, because a database that ran version 5 before this one existed
+/// holds rows without them.
+const MIGRATION_6: &str = r#"
+ALTER TABLE chart_layer_counts ADD COLUMN IF NOT EXISTS min_id BIGINT;
+ALTER TABLE chart_layer_counts ADD COLUMN IF NOT EXISTS max_id BIGINT;
+TRUNCATE chart_layer_counts;
+ALTER TABLE chart_layer_counts ALTER COLUMN min_id SET NOT NULL;
+ALTER TABLE chart_layer_counts ALTER COLUMN max_id SET NOT NULL;
+
+INSERT INTO chart_layer_counts (chart_name, layer, features, min_id, max_id)
+SELECT chart_name, layer, count(*), min(id), max(id) FROM features GROUP BY chart_name, layer;
+"#;
 
 /// The schema at [`CURRENT_VERSION`], for an empty database.
 ///
@@ -198,7 +248,8 @@ CREATE TABLE IF NOT EXISTS charts
     covr        GEOMETRY(GEOMETRY, 4326) NOT NULL,
     dsid_props  JSONB                    NOT NULL,
     chart_txt   JSONB                    NOT NULL,
-    ingested_at TIMESTAMPTZ              NOT NULL DEFAULT now()
+    ingested_at TIMESTAMPTZ              NOT NULL DEFAULT now(),
+    restricted  BOOLEAN                  NOT NULL DEFAULT true
 );
 CREATE INDEX IF NOT EXISTS charts_gist ON charts USING GIST (covr);
 
@@ -224,6 +275,17 @@ CREATE INDEX IF NOT EXISTS features_chart_zoom_idx ON features (chart_name, z_mi
 CREATE INDEX IF NOT EXISTS features_layer_id_idx ON features (layer, id);
 CREATE INDEX IF NOT EXISTS features_lnam_expr_idx ON features ((props->>'LNAM'));
 CREATE INDEX IF NOT EXISTS features_lnam_idx ON features USING GIN (lnam_refs);
+
+CREATE TABLE IF NOT EXISTS chart_layer_counts
+(
+    chart_name VARCHAR NOT NULL REFERENCES charts (name) ON DELETE CASCADE,
+    layer      VARCHAR NOT NULL,
+    features   BIGINT  NOT NULL,
+    min_id     BIGINT  NOT NULL,
+    max_id     BIGINT  NOT NULL,
+    PRIMARY KEY (layer, chart_name)
+);
+CREATE INDEX IF NOT EXISTS chart_layer_counts_chart_idx ON chart_layer_counts (chart_name);
 
 CREATE TABLE IF NOT EXISTS base_features
 (
@@ -367,6 +429,10 @@ impl Db {
                         Action::MigrateFeaturesToChartName => {
                             self.migrate_features_to_chart_name().await
                         }
+                        // Not `reconcile_restricted`'s caller: the rows go from having no
+                        // column to their classification, which changes nothing derived
+                        // from them.
+                        Action::ClassifyCharts => self.reconcile_restricted().await.map(|_| true),
                     };
                     match finished {
                         Ok(true) => {}

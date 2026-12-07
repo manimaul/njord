@@ -1,7 +1,6 @@
 [package]
 name = "njord-s57"
 description = "S-57 cell and Natural Earth shapefile reading; the only crate that links GDAL"
-version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true

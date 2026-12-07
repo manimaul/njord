@@ -66,7 +66,7 @@ async fn fresh_db_named(database: &str) -> Db {
         .execute(&pool)
         .await
         .unwrap();
-    let db = Db::new(pool);
+    let db = Db::new(pool).with_unrestricted_producers(&common::UNRESTRICTED_PRODUCERS);
     njord_server::migrate(&db).await.unwrap();
     db
 }

@@ -259,26 +259,37 @@ pub fn sprite_sheet_png(mode: ThemeMode) -> String {
     format!("/v1/content/sprites/{}_simplified@2x.png", mode.path_name())
 }
 
-/// `GET /v1/regions`: the downloadable region archives.
+/// `GET /v1/regions?includeRestricted=true`: every configured region with its newest archive,
+/// the licensed regions included, which the manifest leaves out unless asked.
 ///
 /// # Errors
 ///
 /// As [`get`].
 pub async fn regions() -> ApiResult<Vec<RegionManifestEntry>> {
-    get("regions", &[]).await
+    get("regions", &[("includeRestricted", "true")]).await
 }
 
-/// `GET /v1/feature/layer/<layer>?start_id=…`: one page of a layer's features.
+/// `GET /v1/feature/layer/<layer>?start_id=…`: one page of a layer's features, with the layer's
+/// feature totals in unrestricted and in restricted charts.
+///
+/// The route is public. The page holds the features of restricted charts only when `signature`
+/// is a valid admin signature; without one, or with one the server no longer accepts, it holds
+/// the features of unrestricted charts alone. The totals are the same either way.
 ///
 /// # Errors
 ///
-/// As [`get`].
-pub async fn features_by_layer(layer: &str, start_id: i64) -> ApiResult<LayerQueryResultPage> {
-    get(
-        &format!("feature/layer/{layer}"),
-        &[("start_id", &start_id.to_string())],
-    )
-    .await
+/// As [`get`]. A signature the server does not accept is not an error.
+pub async fn features_by_layer(
+    layer: &str,
+    start_id: i64,
+    signature: Option<&AdminResponse>,
+) -> ApiResult<LayerQueryResultPage> {
+    let start_id = start_id.to_string();
+    let mut params = vec![("start_id", start_id.as_str())];
+    if let Some(signature) = signature {
+        params.push(("signature", &signature.signature_encoded));
+    }
+    get(&format!("feature/layer/{layer}"), &params).await
 }
 
 /// `DELETE /v1/chart?name=…`: removes an installed chart.

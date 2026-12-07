@@ -1,7 +1,6 @@
 [package]
 name = "njord-xtask"
 description = "Container image and deploy tasks for the staging and production environments: `cargo xtask <task>`"
-version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true

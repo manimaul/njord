@@ -5,7 +5,7 @@ use njord_model::{FeatureInsert, JsonObject};
 use serde_json::Value;
 use sqlx::postgres::PgConnection;
 
-use crate::features::{lnam_refs, max_z, min_z};
+use crate::features::{lnam_refs, max_z, min_z, recount_chart_layers};
 use crate::{Db, Result};
 
 impl Db {
@@ -56,12 +56,13 @@ impl Db {
     /// A bare geometry gets `{}` props and zooms 0–32; a feature its props with
     /// `MINZ`/`MAXZ`/`LNAM_REFS` mapped as ingest maps them, and is skipped when it has no
     /// geometry (`C_AGGR`, `C_ASSO`); a collection inserts each feature. Geometries are made 2D
-    /// and valid. Each insert stands alone: one that fails is logged and counts 0.
+    /// and valid. Each insert stands alone: one that fails is logged and counts 0. The chart's
+    /// `chart_layer_counts` rows are rewritten after the inserts.
     ///
     /// # Errors
     ///
-    /// [`Error::Connection`](crate::Error::Connection) when no connection could be acquired.
-    /// Failed inserts are not errors.
+    /// [`Error::Connection`](crate::Error::Connection) when no connection could be acquired, and
+    /// [`Error::Sql`](crate::Error::Sql) when the recount fails. Failed inserts are not errors.
     pub async fn geojson_insert(&self, insert: &FeatureInsert) -> Result<u64> {
         let mut conn = self.conn().await?;
         let chart = insert.chart.name.as_str();
@@ -79,6 +80,9 @@ impl Db {
                     count += insert_geojson_feature(&mut conn, chart, layer, f).await;
                 }
             }
+        }
+        if count > 0 {
+            recount_chart_layers(&mut conn, chart).await?;
         }
         Ok(count)
     }

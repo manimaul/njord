@@ -63,12 +63,23 @@ A golden holds the request, its masking list, the comparison policy and the mask
 `{"decision": "D8", "status": 400, "content_type": ""}`; it replaces the recorded fields when
 `--server-impl` is (or auto-detects as) `rust`, and every field the port answers differently must
 be in it (an empty response is `"content_type": ""`, and a `text` body that is empty is `""`, not
-`null`). The blocks are defined in the test modules, so a re-record keeps them. A port body too
-large to write inline lives in `port_bodies/`, with its own header saying how it was built (D14's
-`geojson_existing_layer.json` comes from the seeded database through Kotlin's own query, not from
-the Rust server). Tests that can only pass on the port are marked `port_only` and skipped
+`null`). A `port` block may instead carry `body_patch`, a list of
+`{"path": <JSON pointer>, "value": <JSON>}` that each set or add one member of the recorded body:
+the form for a large body of which the port changes a member or two, such as a style whose one
+layer differs. The blocks are defined in the test modules, so a re-record keeps them. A port body
+too large to write inline lives in `port_bodies/`, with its own header saying how it was built
+(D14's `geojson_existing_layer.json` comes from the seeded database through Kotlin's own query,
+not from the Rust server), and so do the patches that are one per golden
+(`style_ply_outline.json`, `tile_ply_outline.json`).
+
+D16 is the one `port` decision that is not a Kotlin defect. It is the port's chart access control
+(`docs/CHART_ACCESS_CONTROL.md`), which the Kotlin server never had: a chart carries
+`restricted`, a layer page its two totals, a `PLY` outline the prop `restricted` and a
+conditional color in the style, and `GET /v1/geojson` is signed. The recorded Kotlin answers
+stay in the goldens, and each of those differences is a `port` block. Tests that can only pass on the port are marked `port_only` and skipped
 against a Kotlin server. Auto-detection reads `GET /v1/about/version`: the server is Kotlin unless
-the body has `"implementation": "rust"` or `rust` appears in `version`.
+the body has `"implementation": "rust"`, or `version` is a Rust build's: `<date>-<git hash>`
+(`2026-11-29-8ac4942a`), or the `2.0.0-rust` of a build made before 2026-11-29.
 
 ## Masking policy
 

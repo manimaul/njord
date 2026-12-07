@@ -74,8 +74,12 @@ pub async fn insert(
     }
 }
 
-/// `GET`: one layer of one chart as a GeoJSON `FeatureCollection` (empty for an unknown chart or
-/// layer); an empty 404 when a parameter is missing or the database fails.
+/// `GET`, signed: one layer of one chart as a GeoJSON `FeatureCollection` (empty for an unknown
+/// chart or layer); an empty 404 when a parameter is missing or the database fails.
+///
+/// The route is the admin's for every chart, restricted or not: it returns a chart's source
+/// features unclipped and unstyled, and no viewing path needs it. The signature is checked
+/// before anything else, so an unsigned request is a 401 whatever its parameters.
 ///
 /// Each feature is `row_to_json` of `(id, layer, type, geometry, properties)`, so it carries the
 /// numeric row `id` and a `layer` member (golden `api_04_charts/geojson_existing_layer`, its
@@ -89,8 +93,11 @@ the numeric row `id` and a `layer` member.",
         ("layer_name" = String, Query, example = "DEPARE", description = "The S-57 object class acronym")),
     responses(
         (status = 200, description = "The `FeatureCollection`", body = Object),
-        (status = 404, description = "A parameter missing, or a database failure")))]
+        (status = 401, description = "No valid admin signature"),
+        (status = 404, description = "A parameter missing, or a database failure")),
+    security(("admin_signature" = [])))]
 pub async fn geojson(
+    _: Signed,
     State(state): State<Arc<AppState>>,
     Query(query): Query<Vec<(String, String)>>,
 ) -> Response {

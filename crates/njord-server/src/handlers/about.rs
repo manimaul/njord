@@ -12,13 +12,13 @@ use njord_model::AboutJson;
 use super::with_content_type;
 use crate::state::AppState;
 
-/// The crate version with `-rust` appended.
+/// The version of this build: the UTC date it was built on and the short git hash of its commit,
+/// `2026-11-29-8ac4942a`. In a container image it is the image's tag.
 ///
-/// The conformance suite tells the implementations apart
-/// by `rust` in this field (or an `implementation` key, which would change the golden's key set).
-pub const VERSION: &str = concat!(env!("CARGO_PKG_VERSION"), "-rust");
+/// The conformance suite recognizes this server by the shape of the value.
+pub const VERSION: &str = env!("NJORD_BUILD_VERSION");
 
-/// The `version` document: the crate version, git hash and branch, build date and GDAL release.
+/// The `version` document: the build's version, git hash and branch, build date and GDAL release.
 pub fn about_json() -> AboutJson {
     AboutJson {
         version: VERSION.to_owned(),

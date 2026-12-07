@@ -49,6 +49,7 @@
 //! may run the workers on a data volume: on start they free a lock that a stopped process left
 //! held ([`ingest::recover`]).
 
+pub mod chart_access;
 pub mod config;
 pub mod cors;
 pub mod forwarded;
@@ -57,6 +58,7 @@ pub mod handlers;
 pub mod ingest;
 pub mod lock;
 pub mod openapi;
+pub mod region_token;
 pub mod regions;
 pub mod signature;
 pub mod sprite_sheet;
@@ -89,14 +91,47 @@ use handlers::{
 /// Connections the server keeps to PostgreSQL.
 pub const MAX_DB_CONNECTIONS: u32 = 10;
 
-/// Builds the connection pool for `config.pgConnectionInfo`; nothing connects until the first
-/// query.
+/// Builds the connection pool for `config.pgConnectionInfo`, classifying charts by
+/// `config.unRestrictedProducers`; nothing connects until the first query.
 ///
 /// # Errors
 ///
 /// Returns an error when the connection URL cannot be parsed.
 pub fn connect(config: &ChartsConfig) -> Result<Db, njord_db::Error> {
     Db::connect_lazy(&config.pg_connection_info, MAX_DB_CONNECTIONS)
+        .map(|db| db.with_unrestricted_producers(&config.unrestricted_producers))
+}
+
+/// Makes every chart's `restricted` flag agree with the configured `unRestrictedProducers`, and
+/// discards what was derived from the old flags when any chart changed.
+///
+/// Run once at startup, after [`migrate`] and before a request is served or a worker started.
+/// A chart changes only when the configured list is not the one the stored charts were
+/// classified with. Cached tiles and region archives made under the old list are then wrong
+/// (they hold a chart that is now restricted, or lack one that no longer is), so the tile cache
+/// is cleared and every chart region is marked stale for the export worker.
+///
+/// # Errors
+///
+/// Returns an error when the database cannot be reached or a chart's `DSID_AGEN` is not an
+/// integer. The caller must not serve: which charts are restricted is then unknown.
+pub async fn reconcile_restricted(state: &AppState) -> Result<(), njord_db::Error> {
+    let changed = state.db.reconcile_restricted().await?;
+    if changed == 0 {
+        return Ok(());
+    }
+    tracing::warn!(
+        "unRestrictedProducers changed the restriction of {changed} chart(s): clearing the tile \
+         cache and marking every region stale"
+    );
+    state.tile_cache.clear().await;
+    for region in &state.config.region_exports {
+        if region.name != regions::WORLD_REGION_NAME {
+            state.db.clear_region_export_state(&region.name).await?;
+        }
+    }
+    state.wake_region_worker();
+    Ok(())
 }
 
 /// Runs the schema migrations and returns the schema version reached.
@@ -117,10 +152,16 @@ pub async fn migrate(db: &Db) -> Result<i32, njord_db::Error> {
 ///
 /// These are the ingest worker, and the region export worker unless `enableRegionExport` is off.
 /// The handles are the tasks; dropping them does not stop the workers.
-pub fn spawn_workers(state: &Arc<AppState>) -> Vec<tokio::task::JoinHandle<()>> {
+///
+/// # Errors
+///
+/// As [`spawn_ingest_workers`], when the workers are started.
+pub fn spawn_workers(
+    state: &Arc<AppState>,
+) -> Result<Vec<tokio::task::JoinHandle<()>>, state::StateError> {
     if !state.config.enable_ingestion {
         tracing::info!("ingestion disabled by config");
-        return Vec::new();
+        return Ok(Vec::new());
     }
     spawn_ingest_workers(state)
 }
@@ -134,7 +175,18 @@ pub fn spawn_workers(state: &Arc<AppState>) -> Vec<tokio::task::JoinHandle<()>> 
 /// nothing would be ingested until an operator reset it. That is only right when no other
 /// process runs the workers on the same `chartTempData`, which the caller must ensure. A second
 /// process started beside a working one would abort its work.
-pub fn spawn_ingest_workers(state: &Arc<AppState>) -> Vec<tokio::task::JoinHandle<()>> {
+///
+/// # Errors
+///
+/// Returns an error, before anything is started or recovered, when the region export worker
+/// would run and a region is flagged `restricted` with no usable `regionKeyMaster`
+/// ([`AppState::check_region_keys`]). A process that exports no region needs no master.
+pub fn spawn_ingest_workers(
+    state: &Arc<AppState>,
+) -> Result<Vec<tokio::task::JoinHandle<()>>, state::StateError> {
+    if state.config.enable_region_export {
+        state.check_region_keys()?;
+    }
     ingest::recover_interrupted(&state.lock, &state.status, &state.ingest_dir);
     let mut handles = Vec::new();
     handles.push(tokio::spawn(ingest::IngestWorker::new(state.clone()).run()));
@@ -145,7 +197,7 @@ pub fn spawn_ingest_workers(state: &Arc<AppState>) -> Vec<tokio::task::JoinHandl
     } else {
         tracing::info!("region export disabled by config");
     }
-    handles
+    Ok(handles)
 }
 
 /// Resolves on SIGINT, or SIGTERM on unix.

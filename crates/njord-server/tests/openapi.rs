@@ -181,7 +181,11 @@ async fn document_is_consistent() {
     }
     assert_eq!(
         used_schemes,
-        BTreeSet::from(["admin_basic".to_owned(), "admin_signature".to_owned()])
+        BTreeSet::from([
+            "admin_basic".to_owned(),
+            "admin_signature".to_owned(),
+            "region_token".to_owned()
+        ])
     );
 
     fn refs<'a>(value: &'a Value, out: &mut Vec<&'a str>) {
@@ -226,6 +230,93 @@ async fn document_is_consistent() {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// Chart access control in the document (`docs/CHART_ACCESS_CONTROL.md`): the wire fields that
+/// say what is restricted, and which routes take the admin signature and how. On the tile and
+/// feature routes it is optional (an empty requirement beside it), on `GET /v1/geojson` required.
+#[tokio::test]
+async fn chart_access_control_is_documented() {
+    let doc = document().await;
+    let schemas = &doc["components"]["schemas"];
+    assert_eq!(
+        schemas["Chart"]["properties"]["restricted"]["type"],
+        "boolean"
+    );
+    for total in ["totalUnrestricted", "totalRestricted"] {
+        let page = &schemas["LayerQueryResultPage"];
+        assert_eq!(page["properties"][total]["type"], "integer", "{total}");
+        assert!(
+            page["required"]
+                .as_array()
+                .unwrap()
+                .contains(&Value::from(total)),
+            "{total} is on every page"
+        );
+    }
+    // A manifest entry says what the region is sold as, and the manifest lists licensed regions
+    // only on request.
+    let nullable_product = &schemas["RegionManifestEntry"]["properties"]["product"];
+    assert!(
+        nullable_product
+            .to_string()
+            .contains("#/components/schemas/RegionProduct"),
+        "{nullable_product}"
+    );
+    assert_eq!(
+        schemas["RegionProduct"]["properties"]["productIds"]["items"]["$ref"],
+        "#/components/schemas/RegionProductId"
+    );
+    let product_id = &schemas["RegionProductId"];
+    assert_eq!(product_id["properties"]["key"]["type"], "string");
+    assert_eq!(product_id["properties"]["ttlGraceDays"]["type"], "integer");
+    assert_eq!(
+        product_id["required"],
+        serde_json::json!(["key", "ttlGraceDays"])
+    );
+    let manifest_params = doc["paths"]["/v1/regions"]["get"]["parameters"]
+        .as_array()
+        .unwrap();
+    let [include] = manifest_params.as_slice() else {
+        panic!("the manifest takes one parameter: {manifest_params:?}");
+    };
+    assert_eq!(
+        (&include["name"], &include["in"], &include["required"]),
+        (
+            &serde_json::json!("includeRestricted"),
+            &serde_json::json!("query"),
+            &serde_json::json!(false)
+        )
+    );
+    let security = |path: &str| doc["paths"][path]["get"]["security"].clone();
+    let optional = serde_json::json!([{}, { "admin_signature": [] }]);
+    assert_eq!(
+        security("/v1/tile/{z}/{x}/{y}"),
+        serde_json::json!([{}, { "admin_signature": [] }, { "region_token": [] }]),
+        "the tile route also takes a region token, and requires neither"
+    );
+    let bearer = &doc["components"]["securitySchemes"]["region_token"];
+    assert_eq!(
+        (&bearer["type"], &bearer["scheme"], &bearer["bearerFormat"]),
+        (
+            &serde_json::json!("http"),
+            &serde_json::json!("bearer"),
+            &serde_json::json!("JWT")
+        )
+    );
+    assert_eq!(security("/v1/feature/{by}/{arg}"), optional);
+    assert_eq!(
+        security("/v1/geojson"),
+        serde_json::json!([{ "admin_signature": [] }])
+    );
+    let responses = |path: &str| doc["paths"][path]["get"]["responses"].clone();
+    assert!(responses("/v1/geojson")["401"].is_object());
+    for public in ["/v1/tile/{z}/{x}/{y}", "/v1/feature/{by}/{arg}"] {
+        assert!(
+            responses(public)["401"].is_null(),
+            "{public} never refuses a request for its signature"
+        );
+    }
 }
 
 /// The string enums' hand-written schemas (`njord-model`'s `string_enum!`) are string enums of

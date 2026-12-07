@@ -16,7 +16,17 @@
   "shape_depth": 2,
   "data_dependent": true,
   "volatile": false,
-  "port": null,
+  "port": {
+    "decision": "D16",
+    "body_patch": [
+      {
+        "path": "/decoded/PLY/features/0/properties",
+        "value": {
+          "restricted": false
+        }
+      }
+    ]
+  },
   "expected": {
     "status": 200,
     "content_type": "application/protobuf",

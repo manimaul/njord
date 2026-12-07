@@ -1,7 +1,6 @@
 [package]
 name = "njord-enc-cron"
 description = "Nightly NOAA ENC updater: diffs NOAA's product catalog against Njord and bundles the stale cells into save/"
-version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true

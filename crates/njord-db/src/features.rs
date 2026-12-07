@@ -79,6 +79,56 @@ async fn insert_feature(
     .rows_affected())
 }
 
+/// Rewrites `chart_layer_counts` for `chart_name` from its rows in `features`: one row per layer
+/// the chart has, holding the number of its features in that layer and the smallest and largest
+/// of their ids.
+///
+/// `chart_layer_counts` is what [`Db::find_layer_positions_page`] reads a layer's totals from,
+/// because counting a large layer from `features` takes seconds, and what lets it page past the
+/// features of charts a request may not see without reading them. Every path that inserts
+/// features calls this for the chart it wrote to, on the same connection; a chart's rows are
+/// removed with the chart row by the table's `ON DELETE CASCADE`.
+///
+/// The table never decides what a request may see: the page query filters on
+/// `charts.restricted` itself. A row that is out of date can misreport a total or hide a feature
+/// from a page, and cannot expose one.
+pub(crate) async fn recount_chart_layers(conn: &mut PgConnection, chart_name: &str) -> Result<()> {
+    sqlx::query("DELETE FROM chart_layer_counts WHERE chart_name = $1;")
+        .bind(chart_name)
+        .execute(&mut *conn)
+        .await?;
+    sqlx::query(
+        "INSERT INTO chart_layer_counts (chart_name, layer, features, min_id, max_id)
+         SELECT chart_name, layer, count(*), min(id), max(id) FROM features
+         WHERE chart_name = $1 GROUP BY chart_name, layer;",
+    )
+    .bind(chart_name)
+    .execute(&mut *conn)
+    .await?;
+    Ok(())
+}
+
+/// Features per page of [`Db::find_layer_positions_page`].
+const LAYER_PAGE_SIZE: usize = 5;
+
+/// The runs of ids that hold every feature `ranges` describe: the union of the `(min_id, max_id)`
+/// intervals, as disjoint intervals in ascending order.
+///
+/// A layer's features in the charts a request may see lie inside these windows, so a scan of the
+/// layer in id order can jump from one window to the next instead of reading the features of
+/// other charts in between.
+fn id_windows(mut ranges: Vec<(i64, i64)>) -> Vec<(i64, i64)> {
+    ranges.sort_unstable();
+    let mut windows: Vec<(i64, i64)> = Vec::new();
+    for (lo, hi) in ranges {
+        match windows.last_mut() {
+            Some(last) if lo <= last.1 => last.1 = last.1.max(hi),
+            _ => windows.push((lo, hi)),
+        }
+    }
+    windows
+}
+
 /// The feature insert of one chart, in one transaction.
 ///
 /// Dropping it without [`commit`](FeatureInstall::commit) rolls every insert back, which is how
@@ -131,16 +181,20 @@ impl FeatureInstall {
 
     /// Commits and returns the number of features installed: the count ingest reports.
     ///
+    /// The chart's `chart_layer_counts` rows are rewritten in the same transaction, so the layer
+    /// totals change with the features or not at all.
+    ///
     /// # Errors
     ///
     /// [`Error::Aborted`] after a failed [`insert`](Self::insert), when nothing is committed
     /// (PostgreSQL answers `COMMIT` of an aborted transaction with a rollback, not an error), and
-    /// [`Error::Sql`] when the commit or rollback itself fails.
-    pub async fn commit(self) -> Result<u64> {
+    /// [`Error::Sql`] when the recount, the commit or the rollback itself fails.
+    pub async fn commit(mut self) -> Result<u64> {
         if self.failed {
             self.tx.rollback().await?;
             return Err(Error::Aborted(self.chart_name));
         }
+        recount_chart_layers(&mut self.tx, &self.chart_name).await?;
         self.tx.commit().await?;
         Ok(self.inserted)
     }
@@ -209,12 +263,13 @@ impl Db {
         })
     }
 
-    /// Inserts one feature on its own (autocommitted) and returns the rows written.
+    /// Inserts one feature on its own (autocommitted), rewrites the chart's
+    /// `chart_layer_counts` rows and returns the rows written.
     ///
     /// # Errors
     ///
     /// [`Error::Connection`] when no connection could be acquired, [`Error::Sql`] when the
-    /// insert fails.
+    /// insert or the recount fails.
     pub async fn insert_feature(
         &self,
         layer: &str,
@@ -223,15 +278,29 @@ impl Db {
         props: &JsonObject,
     ) -> Result<u64> {
         let mut conn = self.conn().await?;
-        insert_feature(&mut conn, layer, chart_name, wkb, props).await
+        let inserted = insert_feature(&mut conn, layer, chart_name, wkb, props).await?;
+        recount_chart_layers(&mut conn, chart_name).await?;
+        Ok(inserted)
     }
 
-    /// The next 5 features of `layer` after `start_id` (`GET /v1/feature/layer/{layer}`).
+    /// The next 5 features of `layer` after `start_id` (`GET /v1/feature/layer/{layer}`), and
+    /// the layer's two totals.
     ///
     /// Features with `id > start_id` are served in id order, at their centroid, with their
     /// chart's zoom. `last_id` is the largest id served (0 for an empty page). A TOPMAR gets
     /// `_PTFM` (`FLOATING` when anything references it, else `RIGID`) and `_ASOC` (the
     /// referencing layers) appended to its props, as the TOPMAR symbology does.
+    ///
+    /// The features of restricted charts are served only with `include_restricted`, and paging
+    /// passes over them otherwise. The totals do not depend on it: `total_unrestricted` and
+    /// `total_restricted` count the whole layer's features in unrestricted and in restricted
+    /// charts.
+    ///
+    /// Both come from `chart_layer_counts`, which holds each chart's count and id range in the
+    /// layer. The ranges are why a page costs the same wherever it starts: a layer is read only
+    /// inside the id ranges of the charts the request may see, so the features of other charts,
+    /// however many lie between two served features, are never read. A feature whose chart has no
+    /// current row there is not served; every write of features keeps the rows current.
     ///
     /// # Errors
     ///
@@ -241,19 +310,59 @@ impl Db {
         &self,
         layer: &str,
         start_id: i64,
+        include_restricted: bool,
     ) -> Result<LayerQueryResultPage> {
         let mut conn = self.conn().await?;
-        let rows = sqlx::query(
-            "SELECT features.id, ST_X(ST_Centroid(geom)), ST_Y(ST_Centroid(geom)),
-                    ST_GeometryType(geom), props, charts.name, charts.zoom
-             FROM features JOIN charts ON features.chart_name = charts.name
-             WHERE features.id > $1 AND features.layer = $2
-             ORDER BY features.id LIMIT 5;",
+        // One row per chart that has the layer: where its features are, and how many.
+        let charts = sqlx::query(
+            "SELECT charts.restricted, c.features, c.min_id, c.max_id
+             FROM chart_layer_counts c JOIN charts ON c.chart_name = charts.name
+             WHERE c.layer = $1;",
         )
-        .bind(start_id)
         .bind(layer)
         .fetch_all(&mut *conn)
         .await?;
+        let (mut total_unrestricted, mut total_restricted) = (0i64, 0i64);
+        let mut visible = Vec::new();
+        for chart in &charts {
+            let restricted: bool = chart.try_get(0)?;
+            let features: i64 = chart.try_get(1)?;
+            if restricted {
+                total_restricted += features;
+            } else {
+                total_unrestricted += features;
+            }
+            let (min_id, max_id): (i64, i64) = (chart.try_get(2)?, chart.try_get(3)?);
+            if (include_restricted || !restricted) && max_id > start_id {
+                visible.push((min_id, max_id));
+            }
+        }
+        // Read the layer in id order one window at a time. Between two windows lie only the
+        // features of charts this request may not see, which can be millions of rows; inside
+        // one, the filter on `charts.restricted` still decides every row.
+        let mut rows = Vec::new();
+        for (lo, hi) in id_windows(visible) {
+            let need = LAYER_PAGE_SIZE - rows.len();
+            if need == 0 {
+                break;
+            }
+            let found = sqlx::query(
+                "SELECT features.id, ST_X(ST_Centroid(geom)), ST_Y(ST_Centroid(geom)),
+                        ST_GeometryType(geom), props, charts.name, charts.zoom
+                 FROM features JOIN charts ON features.chart_name = charts.name
+                 WHERE features.layer = $1 AND features.id >= $2 AND features.id <= $3
+                   AND (NOT charts.restricted OR $4)
+                 ORDER BY features.id LIMIT $5;",
+            )
+            .bind(layer)
+            .bind(lo.max(start_id + 1))
+            .bind(hi)
+            .bind(include_restricted)
+            .bind(need as i64)
+            .fetch_all(&mut *conn)
+            .await?;
+            rows.extend(found);
+        }
         let mut last_id = 0;
         let mut items = Vec::with_capacity(rows.len());
         for row in rows {
@@ -288,7 +397,12 @@ impl Db {
                 geom_type: geom_type.replace("ST_", ""),
             });
         }
-        Ok(LayerQueryResultPage { last_id, items })
+        Ok(LayerQueryResultPage {
+            last_id,
+            items,
+            total_unrestricted,
+            total_restricted,
+        })
     }
 
     /// The distinct layers (sorted) of the features whose `lnam_refs` contain `lnam`.
@@ -306,7 +420,8 @@ impl Db {
 
     /// The feature with `props.LNAM = lnam` (`GET /v1/feature/lnam/{lnam}`).
     ///
-    /// When several charts carry the LNAM, the lowest id wins.
+    /// A restricted chart's feature is found only with `include_restricted`. When several of the
+    /// charts searched carry the LNAM, the lowest id wins.
     ///
     /// The zooms are swapped on the wire: `zoom_max` holds `z_min` and `zoom_min` holds `z_max`,
     /// as the golden `api_04_charts/feature_lnam` records (`"zoomMin": 32, "zoomMax": 13`) and
@@ -316,13 +431,20 @@ impl Db {
     ///
     /// [`Error::Connection`] when no connection could be acquired, [`Error::Sql`] when the query
     /// fails, and [`Error::Json`] when the row does not decode.
-    pub async fn find_feature(&self, lnam: &str) -> Result<Option<FeatureRecord>> {
+    pub async fn find_feature(
+        &self,
+        lnam: &str,
+        include_restricted: bool,
+    ) -> Result<Option<FeatureRecord>> {
         let mut conn = self.conn().await?;
         let row = sqlx::query(
-            "SELECT id, layer, ST_AsGeoJSON(geom), props, chart_name, z_min, z_max
-             FROM features WHERE props->>'LNAM' = $1 ORDER BY id LIMIT 1;",
+            "SELECT features.id, layer, ST_AsGeoJSON(geom), props, chart_name, z_min, z_max
+             FROM features JOIN charts ON features.chart_name = charts.name
+             WHERE props->>'LNAM' = $1 AND (NOT charts.restricted OR $2)
+             ORDER BY features.id LIMIT 1;",
         )
         .bind(lnam)
+        .bind(include_restricted)
         .fetch_optional(&mut *conn)
         .await?;
         let Some(row) = row else { return Ok(None) };
@@ -347,4 +469,25 @@ async fn associated_layer_names(conn: &mut PgConnection, lnam: &str) -> Result<V
     .bind(lnam)
     .fetch_all(&mut *conn)
     .await?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::id_windows;
+
+    #[test]
+    fn id_windows_are_the_union_of_the_ranges() {
+        assert!(id_windows(Vec::new()).is_empty());
+        assert_eq!(id_windows(vec![(5, 9)]), [(5, 9)]);
+        assert_eq!(
+            id_windows(vec![(20, 30), (1, 4), (3, 8), (8, 9), (25, 26), (40, 40)]),
+            [(1, 9), (20, 30), (40, 40)],
+            "overlapping and touching ranges merge; a range inside another adds nothing"
+        );
+        assert_eq!(
+            id_windows(vec![(1, 2), (3, 4)]),
+            [(1, 2), (3, 4)],
+            "adjacent ids are separate windows, which costs one more bounded scan"
+        );
+    }
 }

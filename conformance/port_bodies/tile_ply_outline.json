@@ -1,0 +1,283 @@
+{
+  "pins": "the body_patch of every api_03_tiles golden whose tile holds PLY (chart coverage outline) features, under decision D16: each outline carries the prop `restricted`, false for the NOAA fixture cells, where the recorded Kotlin tile has no props",
+  "decisions": [
+    "D16"
+  ],
+  "source": "one patch entry per PLY feature of each golden's recorded decoded tile, 2026-11-24",
+  "patches": {
+    "tile_0_0_0": [
+      {
+        "path": "/decoded/PLY/features/0/properties",
+        "value": {
+          "restricted": false
+        }
+      },
+      {
+        "path": "/decoded/PLY/features/1/properties",
+        "value": {
+          "restricted": false
+        }
+      },
+      {
+        "path": "/decoded/PLY/features/2/properties",
+        "value": {
+          "restricted": false
+        }
+      }
+    ],
+    "tile_10_162_360": [
+      {
+        "path": "/decoded/PLY/features/0/properties",
+        "value": {
+          "restricted": false
+        }
+      },
+      {
+        "path": "/decoded/PLY/features/1/properties",
+        "value": {
+          "restricted": false
+        }
+      }
+    ],
+    "tile_10_163_359": [
+      {
+        "path": "/decoded/PLY/features/0/properties",
+        "value": {
+          "restricted": false
+        }
+      }
+    ],
+    "tile_11_323_719": [
+      {
+        "path": "/decoded/PLY/features/0/properties",
+        "value": {
+          "restricted": false
+        }
+      }
+    ],
+    "tile_11_323_720": [
+      {
+        "path": "/decoded/PLY/features/0/properties",
+        "value": {
+          "restricted": false
+        }
+      },
+      {
+        "path": "/decoded/PLY/features/1/properties",
+        "value": {
+          "restricted": false
+        }
+      }
+    ],
+    "tile_11_324_720": [
+      {
+        "path": "/decoded/PLY/features/0/properties",
+        "value": {
+          "restricted": false
+        }
+      }
+    ],
+    "tile_12_646_1439": [
+      {
+        "path": "/decoded/PLY/features/0/properties",
+        "value": {
+          "restricted": false
+        }
+      }
+    ],
+    "tile_12_648_1440": [
+      {
+        "path": "/decoded/PLY/features/0/properties",
+        "value": {
+          "restricted": false
+        }
+      }
+    ],
+    "tile_12_650_1441": [
+      {
+        "path": "/decoded/PLY/features/0/properties",
+        "value": {
+          "restricted": false
+        }
+      }
+    ],
+    "tile_12_654_1436": [
+      {
+        "path": "/decoded/PLY/features/0/properties",
+        "value": {
+          "restricted": false
+        }
+      }
+    ],
+    "tile_14_2615_5746": [
+      {
+        "path": "/decoded/PLY/features/0/properties",
+        "value": {
+          "restricted": false
+        }
+      }
+    ],
+    "tile_14_2619_5741": [
+      {
+        "path": "/decoded/PLY/features/0/properties",
+        "value": {
+          "restricted": false
+        }
+      }
+    ],
+    "tile_14_2623_5741": [
+      {
+        "path": "/decoded/PLY/features/0/properties",
+        "value": {
+          "restricted": false
+        }
+      }
+    ],
+    "tile_15_5230_11493": [
+      {
+        "path": "/decoded/PLY/features/0/properties",
+        "value": {
+          "restricted": false
+        }
+      }
+    ],
+    "tile_15_5238_11482": [
+      {
+        "path": "/decoded/PLY/features/0/properties",
+        "value": {
+          "restricted": false
+        }
+      }
+    ],
+    "tile_15_5246_11482": [
+      {
+        "path": "/decoded/PLY/features/0/properties",
+        "value": {
+          "restricted": false
+        }
+      }
+    ],
+    "tile_16_10493_22965": [
+      {
+        "path": "/decoded/PLY/features/0/properties",
+        "value": {
+          "restricted": false
+        }
+      }
+    ],
+    "tile_1_0_0": [
+      {
+        "path": "/decoded/PLY/features/0/properties",
+        "value": {
+          "restricted": false
+        }
+      },
+      {
+        "path": "/decoded/PLY/features/1/properties",
+        "value": {
+          "restricted": false
+        }
+      },
+      {
+        "path": "/decoded/PLY/features/2/properties",
+        "value": {
+          "restricted": false
+        }
+      }
+    ],
+    "tile_2_0_1": [
+      {
+        "path": "/decoded/PLY/features/0/properties",
+        "value": {
+          "restricted": false
+        }
+      },
+      {
+        "path": "/decoded/PLY/features/1/properties",
+        "value": {
+          "restricted": false
+        }
+      },
+      {
+        "path": "/decoded/PLY/features/2/properties",
+        "value": {
+          "restricted": false
+        }
+      }
+    ],
+    "tile_3_1_2": [
+      {
+        "path": "/decoded/PLY/features/0/properties",
+        "value": {
+          "restricted": false
+        }
+      },
+      {
+        "path": "/decoded/PLY/features/1/properties",
+        "value": {
+          "restricted": false
+        }
+      },
+      {
+        "path": "/decoded/PLY/features/2/properties",
+        "value": {
+          "restricted": false
+        }
+      }
+    ],
+    "tile_4_2_5": [
+      {
+        "path": "/decoded/PLY/features/0/properties",
+        "value": {
+          "restricted": false
+        }
+      },
+      {
+        "path": "/decoded/PLY/features/1/properties",
+        "value": {
+          "restricted": false
+        }
+      },
+      {
+        "path": "/decoded/PLY/features/2/properties",
+        "value": {
+          "restricted": false
+        }
+      }
+    ],
+    "tile_6_10_22": [
+      {
+        "path": "/decoded/PLY/features/0/properties",
+        "value": {
+          "restricted": false
+        }
+      },
+      {
+        "path": "/decoded/PLY/features/1/properties",
+        "value": {
+          "restricted": false
+        }
+      },
+      {
+        "path": "/decoded/PLY/features/2/properties",
+        "value": {
+          "restricted": false
+        }
+      }
+    ],
+    "tile_8_40_89": [
+      {
+        "path": "/decoded/PLY/features/0/properties",
+        "value": {
+          "restricted": false
+        }
+      },
+      {
+        "path": "/decoded/PLY/features/1/properties",
+        "value": {
+          "restricted": false
+        }
+      }
+    ]
+  }
+}

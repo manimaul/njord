@@ -72,11 +72,23 @@ def find_web_dist() -> Path:
     return p
 
 
-def read_version() -> str:
-    """The [workspace.package] version in Cargo.toml."""
-    import tomllib
-    cargo = tomllib.loads((REPO_ROOT / "Cargo.toml").read_text())
-    return cargo["workspace"]["package"]["version"]
+def head_version() -> str:
+    """The version of a build made now of the checked-out commit: `<UTC date>-<short git hash>`.
+
+    The server derives the same value when it is built (`crates/njord-server/build.rs`), so the
+    package and the server in it report one version when both are built on the same UTC day.
+    Exits when git cannot name the commit, as in a container build without the repository:
+    `--version` gives the version there.
+    """
+    from datetime import datetime, timezone
+    result = subprocess.run(
+        ["git", "-C", str(REPO_ROOT), "rev-parse", "--short", "HEAD"],
+        capture_output=True, text=True, check=False,
+    )
+    git_hash = result.stdout.strip()
+    if result.returncode != 0 or not git_hash:
+        sys.exit("ERROR: git cannot name the commit to version the package by. Pass --version.")
+    return f"{datetime.now(timezone.utc):%Y-%m-%d}-{git_hash}"
 
 
 def build_package(version: str, architecture: str) -> None:
@@ -199,7 +211,7 @@ def main() -> None:
     parser.add_argument(
         "--version",
         default=None,
-        help="Override package version (default: read from Cargo.toml)",
+        help="Package version (default: <UTC date>-<short git hash> of the checked-out commit)",
     )
     parser.add_argument(
         "--architecture",
@@ -208,7 +220,7 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    version = args.version or read_version()
+    version = args.version or head_version()
     architecture = args.architecture or _host_architecture()
     print(f"Building {PACKAGE_NAME} {version} ({architecture}) …")
     build_package(version, architecture)

@@ -2,6 +2,98 @@
 
 ## Unreleased
 
+- **A build's version is its build date and commit**, `<UTC date>-<short git hash>`, as
+  `2026-11-29-8ac4942a`. It is the `version` of `GET /v1/about/version` and of the OpenAPI
+  document, in place of `2.0.0-rust`, and the tag of the container image, in place of
+  `2.0.0-<git hash>`: `cargo xtask build` gives the image's server its tag as its version.
+  `gitHash`, `gitBranch` and `buildDate` are unchanged. The conformance suite recognizes a Rust
+  server by either form of version. The Debian package carries the same version, and the
+  workspace's crates no longer declare one: `Cargo.toml` held `2.0.0`, which nothing reads now.
+- **A region says what it is sold as, and the manifest lists licensed regions only on request.**
+  Both are for the key issuer and its clients (`docs/CHART_ACCESS_CONTROL.md`, "The manifest:
+  `product`" and "The manifest: licensed regions on request").
+  - `regionExports[].product` is new and optional: a `title`, a `description` and `productIds`,
+    each a store product id (`key`) with its `ttlGraceDays`. `GET /v1/regions` reports it as
+    configured, and `null` for a region without one. Njord never acts on it. A product with no
+    `productIds`, an empty key or a key listed twice stops the server at startup.
+  - **`GET /v1/regions` now leaves licensed regions out.** `GET /v1/regions?includeRestricted=true`
+    lists every region. A deployment with no region flagged `restricted` answers as before. A
+    client that lists a licensed region today must add the parameter.
+  - The web UI asks with the parameter, and staging's `REGION_XX` is sold as
+    `region_xx`.
+- **Staging has a licensed region, `REGION_XX`**, over the restricted test cells it holds.
+  `cargo xtask` renders an environment's licensed regions after the public regions of
+  `chart_server.yaml`, and production has none. `cargo xtask secrets` now refuses to run for
+  staging without `NJORD_STAGING_REGION_KEY_MASTER`.
+- **Chart access control, stage 1: restricted charts are served to the admin alone.** A chart is
+  restricted unless its producer (`DSID_AGEN`) is listed in the new `unRestrictedProducers`
+  configuration key, which the shipped configurations set to `[550]`, NOAA. **A deployment with
+  its own `application.json` must add `"unRestrictedProducers": [550]` before it takes this
+  release**, or every NOAA chart becomes restricted and is served to nobody but the admin.
+  With the key set, every chart there today stays public and the release changes no data. The
+  design of all three stages is in `docs/CHART_ACCESS_CONTROL.md`.
+  - **`GET /v1/geojson` now needs an admin signature**, for every chart. Unsigned, it answers an
+    empty 401. This is the one change a client of a public deployment can be broken by.
+  - A restricted chart's features are left out of `/v1/tile` (and its `info=true`), of
+    `/v1/feature` and of every region archive. Its coverage outline is still drawn, in `CHRED`,
+    from the new `restricted` prop on each `PLY` feature. A request with a valid admin
+    `signature` query parameter gets the restricted charts too, with `Cache-Control: private`;
+    a signature that does not verify is ignored on these routes, never refused.
+  - `GET /v1/chart?name=` reports `restricted`. A page of `GET /v1/feature/layer/{layer}` reports
+    `totalUnrestricted` and `totalRestricted`, the layer's features in each kind of chart.
+  - The schema moves to version 6: `charts.restricted`, and `chart_layer_counts`, the feature
+    counts and id ranges per chart and layer that the totals are read from and that let a page
+    skip the features of charts it may not serve. The migration classifies and counts
+    what is already there; on a development database of 9.8 million features that took under 8
+    seconds. Deploy with no ingest running: an older image that writes features against a
+    migrated database leaves those counts stale (the rebuild statement is in the design
+    document). A chart whose `DSID_AGEN` is not an integer stops the server at startup.
+  - The tile cache keeps the tiles that draw restricted charts apart, under `tiles/restricted/`.
+    `GET /v1/cache` counts the public tiles alone, and `DELETE /v1/cache` clears both.
+  - A region flagged `regionExports[].restricted` stops the server at startup: an archive of
+    restricted charts must be encrypted, which is stage 2.
+  - The web UI's layer browser shows the two totals and says when features are left out; signed
+    in, it lists them, the map draws the restricted charts, and the chart page says whether a
+    chart is restricted.
+- **Chart access control, stage 2: licensed region archives are encrypted.** A region flagged
+  `regionExports[].restricted` is a licensed region. Its archive holds the restricted charts
+  within it, and every tile blob is sealed after it is gzipped: XChaCha20-Poly1305 under a key
+  derived (HKDF-SHA256) from the new `regionKeyMaster` secret and the archive's file name, in the
+  `MXT1` blob format. The archive declares `njord:schema_version` 2, `njord:encryption` and
+  `njord:key_id`. A public region's archive is unchanged, schema version 1, and holds no
+  restricted chart. Njord stores no key and has no route that returns one; the key issuer
+  derives the same key from the same master. `testdata/regions/mxt1_vectors.json` holds test
+  vectors for the readers, written with libsodium.
+  - `regionKeyMaster` is base64 of 32 bytes. A process that runs the region export worker
+    refuses to start when a region is flagged `restricted` and the master is absent or the wrong
+    size. `cargo xtask secrets` delivers it from `NJORD_<ENV>_REGION_KEY_MASTER`, optional.
+  - `GET /v1/regions` reports `restricted` for each region, and `producerCodes`: the IHO
+    producer codes of every chart drawn into the listed archive, `null` until the region is next
+    exported. They are kept beside the archive as `<archive>.producers`.
+  - A region's archives are the files named exactly `<region>_<timestamp>.mbtiles`. A region
+    whose name begins another's no longer lists or prunes that region's archives, and a file
+    with any other name in the region directory is no longer listed or pruned.
+- **Chart access control, stage 3: region tokens.** A client that bought a licensed region shows
+  the tile route a region token: an HS256 JWT in `Authorization: Bearer`, minted by the key
+  issuer and verified by njord with one of the new `chartAccessJwtSecrets`, with no call to the
+  issuer. Its `regions` claim names licensed regions, each with its own `exp`. A tile that
+  intersects the coverage of a region the token still grants is drawn with its restricted charts
+  and served with `Cache-Control: private`; every other tile is the public one. Njord mints no
+  token and has no route that returns one.
+  - **Every response of `/v1/tile` now carries `Vary: Authorization`**, the public tile included,
+    so a cache never serves it to a token holder or the reverse. Nothing else changes for a
+    deployment with no secret configured: no token is valid there.
+  - A token that does not verify (tampered, expired, another secret, an `alg` other than
+    `HS256`, a wrong `iss` when `chartAccessJwtIssuer` is set, malformed) is ignored, never
+    refused. An entry naming an unknown or public region, or one past its `exp`, is dropped and
+    the rest of the token still counts.
+  - A token opens the tile route alone. `GET /v1/geojson` stays signed, and `/v1/feature` answers
+    a token holder as it answers anyone.
+  - CORS is unchanged: a preflight asking for `Authorization` is still an empty 403, so a browser
+    client on another origin reaches njord through a proxy on its own origin.
+  - A region flagged `restricted` whose coverage is not WKT stops the server at startup.
+  - `cargo xtask secrets` delivers the secrets from `NJORD_<ENV>_CHART_ACCESS_JWT_SECRETS`,
+    comma-separated and optional, and refuses one shorter than 32 characters.
 - **`cargo xtask` deploys to staging by default.** The xtask now knows two environments, chosen
   with `--env staging|production` (default `staging`): namespace, host, database, role, relay
   port and NFS StorageClass come from the environment, and `NJORD_NAMESPACE`, `NJORD_DB`,

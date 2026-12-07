@@ -75,7 +75,7 @@ pub use chart::{
 };
 pub use colors::{Color, ColorLibrary, ColorTuple, Colors, CustomTheme, Depth, Theme, ThemeMode};
 pub use feature::{FeatureInsert, FeatureRecord, LayerQueryResult, LayerQueryResultPage, Pair};
-pub use region::RegionManifestEntry;
+pub use region::{RegionManifestEntry, RegionProduct, RegionProductId};
 pub use s57::{S57Attribute, S57ExpectedInput, S57ObjAcronyms, S57Object, S57Symbol};
 pub use sprite::{IconInfo, Sprite};
 pub use style::{Layer, Layout, Paint, Source, SourceType, Style};

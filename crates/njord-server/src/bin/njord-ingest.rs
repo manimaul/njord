@@ -8,8 +8,9 @@
 //!
 //! It takes the same configuration as `njord-server` (`<resources dir>/config/application.json`
 //! with `CHART_SERVER_OPTS` merged over it, see [`njord_server::ChartsConfig`]), migrates the
-//! database schema, and runs the workers ([`njord_server::spawn_ingest_workers`]) until SIGINT or
-//! SIGTERM. `enableIngestion` is not consulted; `enableRegionExport` still is. It runs as the
+//! database schema, classifies every chart as restricted or not from `unRestrictedProducers`
+//! ([`njord_server::reconcile_restricted`]; a failure stops the process before a worker starts),
+//! and runs the workers ([`njord_server::spawn_ingest_workers`]) until SIGINT or SIGTERM. `enableIngestion` is not consulted; `enableRegionExport` still is. It runs as the
 //! `njord-ingest-rs` pod beside server pods that have `enableIngestion: false`. Logging follows
 //! `RUST_LOG` (default `info`).
 //!
@@ -21,7 +22,8 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use njord_server::{
-    AppState, ChartsConfig, connect, migrate, shutdown_signal, spawn_ingest_workers,
+    AppState, ChartsConfig, connect, migrate, reconcile_restricted, shutdown_signal,
+    spawn_ingest_workers,
 };
 use tracing_subscriber::EnvFilter;
 
@@ -56,7 +58,8 @@ async fn ingest(resources: PathBuf) -> Result<(), Box<dyn std::error::Error>> {
     let version = migrate(&db).await?;
     tracing::info!("database schema version {version}");
     let state = AppState::new(config, &resources, db)?;
-    let _workers = spawn_ingest_workers(&state);
+    reconcile_restricted(&state).await?;
+    let _workers = spawn_ingest_workers(&state)?;
     shutdown_signal().await;
     tracing::info!("Shutting down ingest...");
     Ok(())

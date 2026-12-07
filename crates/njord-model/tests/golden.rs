@@ -103,6 +103,50 @@ fn unmask(v: &mut Value, member: &str) {
     }
 }
 
+/// Adds the fields the Rust server serves and the recorded Kotlin bodies lack, each at the end
+/// of its object, where the wire type declares it.
+///
+/// The goldens are frozen, and a wire type with a new required field no longer round-trips to
+/// the recorded JSON. These are the fields of decision D16 (`docs/CHART_ACCESS_CONTROL.md`):
+/// `Chart.restricted`, the layer page's `totalUnrestricted` and `totalRestricted`, and a manifest
+/// entry's `restricted`, `producerCodes` and `product`. The values are placeholders; the round trip checks the shape, and the conformance suite the values.
+fn add_port_fields(type_name: &str, body: &mut Value) {
+    let add = |object: &mut Value, fields: &[(&str, Value)]| {
+        if let Value::Object(map) = object {
+            for (name, value) in fields {
+                map.entry(*name).or_insert_with(|| value.clone());
+            }
+        }
+    };
+    match type_name {
+        "Chart" => add(body, &[("restricted", false.into())]),
+        "Pair<Int, FeatureInsert>" => add(
+            &mut body["second"]["chart"],
+            &[("restricted", false.into())],
+        ),
+        "LayerQueryResultPage" => add(
+            body,
+            &[
+                ("totalUnrestricted", 0.into()),
+                ("totalRestricted", 0.into()),
+            ],
+        ),
+        "RegionManifestEntry list" => {
+            for entry in body.as_array_mut().into_iter().flatten() {
+                add(
+                    entry,
+                    &[
+                        ("restricted", false.into()),
+                        ("producerCodes", Value::Null),
+                        ("product", Value::Null),
+                    ],
+                );
+            }
+        }
+        _ => {}
+    }
+}
+
 fn goldens() -> Vec<(String, Value)> {
     let root = golden_dir();
     let mut out = Vec::new();
@@ -153,6 +197,7 @@ fn response_bodies() {
         };
         let mut body = body.clone();
         unmask(&mut body, "");
+        add_port_fields(type_name, &mut body);
         checked += 1;
         failures.check(format!("{label} ({type_name})"), check(&body));
     }

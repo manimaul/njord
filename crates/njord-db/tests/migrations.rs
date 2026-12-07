@@ -2,8 +2,11 @@
 //!
 //! An empty database is provisioned at the current version and matches `db/schema.json`; a version-1 database (surrogate `charts.id`,
 //! `features.chart_id`, no `ingested_at`, no `region_export_state`, no `change_events`,
-//! `lnam_refs` never written) migrates in order with its data kept and ends with the same
-//! schema; re-running and racing runners are no-ops.
+//! `lnam_refs` never written, no `charts.restricted`, no `chart_layer_counts`) migrates in order
+//! with its data kept and ends with the same schema; re-running and racing runners are no-ops.
+//! Migration 5 classifies the charts already there by the handle's unrestricted producers, and
+//! migration 6 counts their features per layer with the id range they span
+//! (`docs/CHART_ACCESS_CONTROL.md`).
 //!
 //! `NJORD_SCHEMA_DUMP=1` prints the fresh database's schema as the fixture's `cases`, to paste
 //! into `db/schema.json` after a schema change.
@@ -16,13 +19,14 @@ use njord_testdata::{Failures, cases, first_difference, strip_nulls};
 use serde_json::{Value, json};
 use sqlx::Row;
 
-const TABLES: [&str; 6] = [
+const TABLES: [&str; 7] = [
     "meta_data",
     "charts",
     "features",
     "base_features",
     "region_export_state",
     "change_events",
+    "chart_layer_counts",
 ];
 
 /// The columns (udt, nullability, default), `pg_indexes` definitions and
@@ -107,12 +111,12 @@ async fn empty_database_is_provisioned_at_the_current_version() {
     );
     migrate(&db).await;
     assert_eq!(db.db_version().await.unwrap(), CURRENT_VERSION);
-    assert_eq!(CURRENT_VERSION, 4, "bump together with db/schema.json");
+    assert_eq!(CURRENT_VERSION, 6, "bump together with db/schema.json");
     let value: String = sqlx::query_scalar("SELECT value FROM meta_data WHERE key = 'version';")
         .fetch_one(db.pool())
         .await
         .unwrap();
-    assert_eq!(value, "4", "the schema version row other deployments read");
+    assert_eq!(value, "6", "the schema version row other deployments read");
 
     let mut failures = Failures::default();
     let checked = check_schema(&db, "fresh", &mut failures).await;
@@ -174,7 +178,114 @@ async fn version_1_database_migrates_with_its_data() {
         ingested, 2,
         "ingested_at defaults to now() for existing rows"
     );
+    assert_eq!(
+        restricted_by_chart(&db).await,
+        [("A.000".into(), false), ("B.000".into(), true)],
+        "migration 5 classifies the rows already there: producer 550 is listed, no producer is not"
+    );
+    assert_eq!(
+        db.reconcile_restricted().await.unwrap(),
+        0,
+        "nothing is left for the startup reconcile to change"
+    );
+    assert_eq!(
+        layer_counts(&db).await,
+        [
+            ("A.000".into(), "BOYLAT".into(), 1),
+            ("A.000".into(), "TOPMAR".into(), 1),
+            ("B.000".into(), "LIGHTS".into(), 1),
+        ],
+        "migration 6 counts the features already there, per chart and layer"
+    );
+    let stale: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM (
+             (SELECT chart_name, layer, features, min_id, max_id FROM chart_layer_counts
+              EXCEPT
+              SELECT chart_name, layer, count(*), min(id), max(id) FROM features GROUP BY 1, 2)
+         ) AS differing;",
+    )
+    .fetch_one(db.pool())
+    .await
+    .unwrap();
+    assert_eq!(
+        stale, 0,
+        "with the id range of each chart's features in the layer"
+    );
     failures.assert_none(checked);
+    drop_database(db).await;
+}
+
+/// `charts.restricted` by chart name.
+async fn restricted_by_chart(db: &Db) -> Vec<(String, bool)> {
+    sqlx::query("SELECT name, restricted FROM charts ORDER BY name;")
+        .fetch_all(db.pool())
+        .await
+        .unwrap()
+        .iter()
+        .map(|r| (r.get(0), r.get(1)))
+        .collect()
+}
+
+/// Every `chart_layer_counts` row, by chart and layer.
+async fn layer_counts(db: &Db) -> Vec<(String, String, i64)> {
+    sqlx::query("SELECT chart_name, layer, features FROM chart_layer_counts ORDER BY 1, 2;")
+        .fetch_all(db.pool())
+        .await
+        .unwrap()
+        .iter()
+        .map(|r| (r.get(0), r.get(1), r.get(2)))
+        .collect()
+}
+
+#[tokio::test]
+async fn migrating_with_no_unrestricted_producer_restricts_every_chart() {
+    let db = fresh_db("mig_v1_closed")
+        .await
+        .with_unrestricted_producers(&[]);
+    exec(&db, VERSION_1_SCHEMA).await;
+    exec(&db, VERSION_1_DATA).await;
+    migrate(&db).await;
+    assert_eq!(
+        restricted_by_chart(&db).await,
+        [("A.000".into(), true), ("B.000".into(), true)],
+        "with nothing listed, no chart is unrestricted"
+    );
+    assert_eq!(layer_counts(&db).await.len(), 3);
+    drop_database(db).await;
+}
+
+#[tokio::test]
+async fn a_chart_whose_producer_is_not_an_integer_cannot_be_classified() {
+    let db = fresh_db("mig_v1_bad_agen").await;
+    exec(&db, VERSION_1_SCHEMA).await;
+    exec(&db, VERSION_1_DATA).await;
+    exec(
+        &db,
+        r#"UPDATE charts SET dsid_props = '{"DSID_AGEN":"NOAA"}' WHERE name = 'B.000';"#,
+    )
+    .await;
+    let lock = AdvisoryLock::new(db.pool().clone(), AdvisoryLock::MIGRATION_KEY);
+    assert_eq!(
+        db.migrate(&lock).await.unwrap(),
+        4,
+        "migration 5 is not stamped while its classification fails"
+    );
+    assert!(
+        db.reconcile_restricted().await.is_err(),
+        "and the startup reconcile fails on the same row, which stops the server"
+    );
+    assert_eq!(
+        restricted_by_chart(&db).await,
+        [("A.000".into(), true), ("B.000".into(), true)],
+        "every row keeps the column default, restricted"
+    );
+    exec(
+        &db,
+        "DELETE FROM features WHERE chart_name = 'B.000'; DELETE FROM charts WHERE name = 'B.000';",
+    )
+    .await;
+    assert_eq!(db.migrate(&lock).await.unwrap(), CURRENT_VERSION);
+    assert_eq!(restricted_by_chart(&db).await, [("A.000".into(), false)]);
     drop_database(db).await;
 }
 
@@ -250,7 +361,7 @@ CREATE INDEX base_features_scale_idx ON base_features (scale);
 /// Rows in the version-1 schema, to be kept by the migrations.
 const VERSION_1_DATA: &str = r#"
 INSERT INTO charts (name, scale, file_name, updated, issued, zoom, covr, dsid_props, chart_txt) VALUES
- ('A.000', 10000, 'A.000', '20240101', '20240101', 14, ST_GeomFromText('POLYGON((-1 -1, -1 1, 1 1, 1 -1, -1 -1))', 4326), '{"DSID_UPDN":"1"}', '{}'),
+ ('A.000', 10000, 'A.000', '20240101', '20240101', 14, ST_GeomFromText('POLYGON((-1 -1, -1 1, 1 1, 1 -1, -1 -1))', 4326), '{"DSID_UPDN":"1","DSID_AGEN":550}', '{}'),
  ('B.000', 20000, 'B.000', '20240101', '20240101', 13, ST_GeomFromText('POLYGON((10 10, 10 11, 11 11, 11 10, 10 10))', 4326), '{"DSID_UPDN":"2"}', '{}');
 INSERT INTO features (layer, geom, props, chart_id, z_min, z_max) VALUES
  ('BOYLAT', ST_GeomFromText('POINT(0 0)', 4326), '{"LNAM":"L1","LNAM_REFS":["R1","R2"]}', (SELECT id FROM charts WHERE name = 'A.000'), 0, 22),

@@ -278,7 +278,11 @@ async fn chart_and_feature_routes_on_the_real_cell() {
     );
     assert!(db.find_chart("nope.000").await.unwrap().is_none());
 
-    let light = db.find_feature("022600019FEA0001").await.unwrap().unwrap();
+    let light = db
+        .find_feature("022600019FEA0001", false)
+        .await
+        .unwrap()
+        .unwrap();
     assert_eq!(
         (light.layer.as_str(), light.chart_name.as_str()),
         ("LIGHTS", WA)
@@ -288,9 +292,12 @@ async fn chart_and_feature_routes_on_the_real_cell() {
         (32, 13),
         "zooms swapped on the wire, as the golden records"
     );
-    assert!(db.find_feature("nope").await.unwrap().is_none());
+    assert!(db.find_feature("nope", false).await.unwrap().is_none());
 
-    let page = db.find_layer_positions_page("BOYLAT", 0).await.unwrap();
+    let page = db
+        .find_layer_positions_page("BOYLAT", 0, false)
+        .await
+        .unwrap();
     assert_eq!(page.items.len(), 5);
     assert_eq!(page.last_id, page.items.last().unwrap().id);
     assert!(page.items.windows(2).all(|w| w[0].id < w[1].id));
@@ -300,11 +307,14 @@ async fn chart_and_feature_routes_on_the_real_cell() {
             .all(|i| i.geom_type == "Point" && i.zoom > 0.0)
     );
     let next = db
-        .find_layer_positions_page("BOYLAT", page.last_id)
+        .find_layer_positions_page("BOYLAT", page.last_id, false)
         .await
         .unwrap();
     assert!(next.items.iter().all(|i| i.id > page.last_id));
-    let none = db.find_layer_positions_page("NOSUCH", 0).await.unwrap();
+    let none = db
+        .find_layer_positions_page("NOSUCH", 0, false)
+        .await
+        .unwrap();
     assert_eq!((none.last_id, none.items.len()), (0, 0));
 
     let info = db
@@ -330,7 +340,7 @@ async fn chart_and_feature_routes_on_the_real_cell() {
 async fn region_reads_on_the_real_cell() {
     let db = seeded().await;
     let coverage = "POLYGON((-123.3 46.8, -122.3 46.8, -122.3 47.4, -123.3 47.4, -123.3 46.8))";
-    let charts = db.find_charts_in_region(coverage).await.unwrap();
+    let charts = db.find_charts_in_region(coverage, false).await.unwrap();
     assert_eq!(
         charts.iter().map(|c| c.name.as_str()).collect::<Vec<_>>(),
         [OUTER, WA, INNER]

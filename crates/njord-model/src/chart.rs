@@ -28,6 +28,10 @@ pub struct Chart {
     #[serde(rename = "chart_txt")]
     pub chart_txt: IndexMap<String, String>,
     pub feature_count: i32,
+    /// Whether the chart is license-encumbered: its producer (`DSID_AGEN`) is not one of the
+    /// server's unrestricted producers. A restricted chart's features are served only to a
+    /// request that is entitled to them; this metadata is public.
+    pub restricted: bool,
 }
 
 /// Body of `POST /v1/chart`, and the chart row ingest writes.

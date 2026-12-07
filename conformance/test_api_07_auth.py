@@ -66,6 +66,36 @@ def test_malformed_signature(checker, signature):
     ))
 
 
+@pytest.mark.signed
+@pytest.mark.port_only
+def test_get_geojson_is_the_admins(client, signature):
+    # D16 (docs/CHART_ACCESS_CONTROL.md): on the port `GET /v1/geojson` is signed like the mutating
+    # routes, whatever the chart, and the signature is checked before the parameters. It has no
+    # golden here because the Kotlin server serves the route unsigned; the unsigned goldens of
+    # api_04_charts carry the 401 as their `port` expectation.
+    path = "/v1/geojson?chart_name=NOPE.000&layer_name=BOYLAT"
+    for unsigned in (path, f"{path}&signature={WRONG_HMAC}", "/v1/geojson"):
+        r = client.get(unsigned)
+        assert (r.status_code, r.content) == (401, b""), (unsigned, r.status_code, r.text)
+    r = client.get(path, signature=signature)
+    assert r.status_code == 200, (r.status_code, r.text)
+
+
+@pytest.mark.signed
+@pytest.mark.port_only
+def test_a_signature_that_does_not_verify_gets_the_public_answer(client):
+    # D16: the tile and feature routes are public, so a wrong or malformed signature is ignored
+    # there, never refused.
+    for path in ("/v1/tile/4/2/5", "/v1/feature/layer/BOYLAT?start_id=0"):
+        plain = client.get(path)
+        assert plain.status_code == 200, (path, plain.status_code)
+        for bad in (WRONG_HMAC, "bogus"):
+            sep = "&" if "?" in path else "?"
+            r = client.get(f"{path}{sep}signature={bad}")
+            assert r.status_code == 200, (path, bad, r.status_code)
+            assert "private" not in r.headers.get("Cache-Control", ""), (path, bad)
+
+
 def test_websocket_without_signature_is_closed(client):
     with connect(client.ws_base + "/v1/ws/enc_process", open_timeout=10) as ws:
         try:

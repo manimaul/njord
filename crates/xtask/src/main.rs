@@ -14,7 +14,7 @@
 //! or the local image store is changed unless `--execute` is passed. A dry run may read from the
 //! cluster (which image a Deployment runs) to show what it would apply.
 //!
-//! BUILD ONCE, PROMOTE: `deploy` builds an image tagged `<version>-<git hash>`, which names that
+//! BUILD ONCE, PROMOTE: `deploy` builds an image tagged `<date>-<git hash>`, which names that
 //! one build for good, and gives it to staging. `promote` gives production the image staging
 //! runs. No other task changes which image an environment runs.
 //!
@@ -99,6 +99,66 @@ struct Environment {
     /// The manifest of the objects that cap the environment, its PriorityClass and
     /// ResourceQuota, or `None` for an environment that has neither.
     quota_manifest: Option<&'static str>,
+    /// The environment's licensed regions: the `regionExports` entries flagged `restricted`,
+    /// whose archives hold the restricted charts and are encrypted
+    /// (`docs/CHART_ACCESS_CONTROL.md`). They follow the public regions, which
+    /// `chart_server.yaml` lists for every environment. An environment with one needs
+    /// `<prefix>_REGION_KEY_MASTER`.
+    licensed_regions: &'static [LicensedRegion],
+}
+
+/// A licensed region of one environment: a `regionExports` entry that is always flagged
+/// `restricted`.
+#[derive(Debug)]
+struct LicensedRegion {
+    /// The region's name, which its archive files and a region token name it by.
+    name: &'static str,
+    /// The description the region manifest (`GET /v1/regions`) lists it with.
+    description: &'static str,
+    /// The region's coverage as WKT, in WGS 84 longitude and latitude.
+    coverage: &'static str,
+    /// The store products the region is sold as, which the region manifest reports and the key
+    /// issuer requires a purchase of.
+    product: LicensedProduct,
+}
+
+/// The `product` of a licensed region's `regionExports` entry.
+#[derive(Debug)]
+struct LicensedProduct {
+    /// What a client shows as the name of the purchase.
+    title: &'static str,
+    /// What a client shows to describe the purchase.
+    description: &'static str,
+    /// Each store product id that opens the region, with its `ttlGraceDays`: how many days
+    /// after a subscription period ends an installed copy of the region stays usable.
+    product_ids: &'static [(&'static str, u32)],
+}
+
+impl LicensedRegion {
+    /// The region as a `regionExports` entry, led by the comma that separates it from the entry
+    /// before it and indented as the entries of `chart_server.yaml` are.
+    fn export_entry(&self) -> String {
+        let string = |s: &str| serde_json::Value::from(s).to_string();
+        let product_ids: Vec<serde_json::Value> = self
+            .product
+            .product_ids
+            .iter()
+            .map(|(key, ttl_grace_days)| {
+                serde_json::json!({ "key": key, "ttlGraceDays": ttl_grace_days })
+            })
+            .collect();
+        let product = serde_json::json!({
+            "title": self.product.title,
+            "description": self.product.description,
+            "productIds": product_ids,
+        });
+        format!(
+            "        ,{{\n          \"name\": {},\n          \"description\": {},\n          \"coverage\": {},\n          \"restricted\": true,\n          \"product\": {product}\n        }}",
+            string(self.name),
+            string(self.description),
+            string(self.coverage)
+        )
+    }
 }
 
 const STAGING: Environment = Environment {
@@ -121,6 +181,26 @@ const STAGING: Environment = Environment {
     walk_schedule: "0 5 * * *",
     priority_class: Some("njord-staging"),
     quota_manifest: Some("staging.yaml"),
+    licensed_regions: &[STAGING_TEST_REGION],
+};
+
+/// Staging's licensed region: one polygon over each group of the restricted test cells staging
+/// holds, none of which overlaps a public region's chart.
+const STAGING_TEST_REGION: LicensedRegion = LicensedRegion {
+    name: "REGION_XX",
+    description: "Restricted Test Charts",
+    coverage: "MULTIPOLYGON (\
+        ((59.9 -32.7,61.6 -32.7,61.6 -30.3,59.9 -30.3,59.9 -32.7)),\
+        ((-105.6 39.1,-104.1 39.1,-104.1 40.2,-105.6 40.2,-105.6 39.1)),\
+        ((9.8 9.9,10.4 9.9,10.4 10.2,9.8 10.2,9.8 9.9)),\
+        ((9.8 54.4,10.1 54.4,10.1 54.6,9.8 54.6,9.8 54.4)),\
+        ((-180 85,5 85,5 76,40 76,40 85,180 85,180 90,-180 90,-180 85)))",
+    product: LicensedProduct {
+        title: "Sample Region XX Download, Update & Use Pass",
+        description: "Subscription to the sample region xx allows you to download, update and \
+            use the region until the subscription expires.",
+        product_ids: &[("region_xx", 21)],
+    },
 };
 
 const PRODUCTION: Environment = Environment {
@@ -143,6 +223,7 @@ const PRODUCTION: Environment = Environment {
     walk_schedule: "0 3 * * *",
     priority_class: None,
     quota_manifest: None,
+    licensed_regions: &[],
 };
 
 const ENVIRONMENTS: [&Environment; 2] = [&STAGING, &PRODUCTION];
@@ -193,7 +274,19 @@ impl Environment {
                 "${NJORD_PRIORITY_CLASS}",
                 self.priority_class.map(str::to_string),
             ),
+            ("${NJORD_LICENSED_REGIONS}", self.licensed_region_entries()),
         ]
+    }
+
+    /// The environment's licensed regions as `regionExports` entries, one after the other, or
+    /// `None` for an environment that has none.
+    fn licensed_region_entries(&self) -> Option<String> {
+        let entries: Vec<String> = self
+            .licensed_regions
+            .iter()
+            .map(LicensedRegion::export_entry)
+            .collect();
+        (!entries.is_empty()).then(|| entries.join("\n").trim_start().to_owned())
     }
 
     /// The environment's rendered quota manifest, or `None` when it has none. It names no image,
@@ -282,11 +375,12 @@ enum Task {
     Secrets,
     /// Install the environment's NFS provisioner (Helm) and its StorageClass.
     Nfs,
-    /// Build the image <repo>:<version>-<git hash> from Containerfile and print its name.
+    /// Build the image <repo>:<date>-<git hash> from Containerfile and print its name.
     Build,
-    /// Push the image built from this commit; needs `podman login ghcr.io`.
+    /// Push the image built from this commit today; needs `podman login ghcr.io`.
     Push {
-        /// The tag to push, as `build` printed it. Needed when the working tree is dirty.
+        /// The tag to push, as `build` printed it. Needed when the working tree is dirty, or
+        /// when the image was built on an earlier UTC day.
         #[arg(long)]
         tag: Option<String>,
     },
@@ -620,9 +714,12 @@ impl Xtask {
         ))
     }
 
-    /// The image name for a build of the checked-out commit: `<version>-<git hash>`, and for a
-    /// working tree with uncommitted changes also `-dirty-<UTC timestamp>`, so that two builds of
-    /// different sources never share a tag.
+    /// The image name for a build made now of the checked-out commit: `<UTC date>-<git hash>`,
+    /// and for a working tree with uncommitted changes also `-dirty-<UTC timestamp>`, so that two
+    /// builds of different sources never share a tag.
+    ///
+    /// The tag is the version the image's server reports, so a commit built again on a later day
+    /// is a new version.
     ///
     /// # Errors
     ///
@@ -640,7 +737,8 @@ impl Xtask {
             .quiet()
             .read()?
             .is_empty();
-        let mut tag = format!("{}-{hash}", env!("CARGO_PKG_VERSION"));
+        let date = cmd!(sh, "date -u +%Y-%m-%d").quiet().read()?;
+        let mut tag = format!("{date}-{hash}");
         if dirty {
             let stamp = cmd!(sh, "date -u +%Y%m%d%H%M%S").quiet().read()?;
             tag.push_str(&format!("{DIRTY_MARK}{stamp}"));
@@ -648,7 +746,9 @@ impl Xtask {
         Image::new(image_repo()?, tag)
     }
 
-    /// The image `push` sends: the named tag, or the one `build` gives this commit.
+    /// The image `push` sends: the named tag, or the one `build` gives this commit today.
+    ///
+    /// An image built on an earlier UTC day is pushed by naming its tag.
     ///
     /// # Errors
     ///
@@ -671,7 +771,8 @@ impl Xtask {
     /// Builds `image` and, when executing, checks that it really is for `NJORD_PLATFORM`.
     ///
     /// The build stage has no `.git`, so the git hash, branch and dirty count go in as the `GIT_*`
-    /// build arguments (`unknown` when git cannot tell). The server reports them at
+    /// build arguments (`unknown` when git cannot tell), and the image's tag as `BUILD_VERSION`.
+    /// The server reports the tag as its version, and the hash and branch beside it, at
     /// `/v1/about/version`.
     fn build(&self, image: &Image) -> Result<()> {
         let platform = var("NJORD_PLATFORM", Some(PLATFORM))?;
@@ -696,6 +797,8 @@ impl Xtask {
             format!("GIT_BRANCH={branch}"),
             "--build-arg".to_string(),
             format!("GIT_DIRTY={dirty}"),
+            "--build-arg".to_string(),
+            format!("BUILD_VERSION={}", image.tag),
         ];
         let image = image.to_string();
         self.run(cmd!(
@@ -1070,8 +1173,10 @@ const DIRTY_MARK: &str = "-dirty-";
 /// A container image reference, `<repo>:<tag>`. Every workload (chart, ingest, enc-download) of an
 /// environment runs the same one.
 ///
-/// A tag built by `cargo xtask` is `<version>-<git hash>`, optionally followed by
-/// `-dirty-<UTC timestamp>`, and is never pushed twice with different contents.
+/// A tag built by `cargo xtask` is `<UTC date of the build>-<git hash>`, as
+/// `2026-11-29-8ac4942a`, optionally followed by `-dirty-<UTC timestamp>`, and is never pushed
+/// twice with different contents. Tags built before 2026-11-29 carry the version
+/// the workspace had then in place of the date, as `2.0.0-7442cf7e`.
 #[derive(Clone, Debug, PartialEq)]
 struct Image {
     repo: String,
@@ -1114,7 +1219,7 @@ impl Image {
     }
 
     /// The short git hash the tag was built from, or `None` for a tag that names no commit (the
-    /// bare `<version>` tags pushed before tags carried one).
+    /// bare `2.0.0` tags pushed before tags carried one).
     fn git_hash(&self) -> Option<&str> {
         let committed = self.tag.split(DIRTY_MARK).next()?;
         let (_, hash) = committed.rsplit_once('-')?;
@@ -1337,6 +1442,26 @@ struct Secrets {
     admin_key: String,
     admin_user: String,
     admin_pass: String,
+    /// `regionKeyMaster`, the master secret the keys of licensed region archives are derived
+    /// from (`docs/CHART_ACCESS_CONTROL.md`). `None` when `<prefix>_REGION_KEY_MASTER` is unset,
+    /// which only an environment with no licensed region may leave it.
+    region_key_master: Option<String>,
+    /// `chartAccessJwtSecrets`, the HS256 secrets region tokens are verified with
+    /// (`docs/CHART_ACCESS_CONTROL.md`), from the comma-separated
+    /// `<prefix>_CHART_ACCESS_JWT_SECRETS`. Empty when it is unset: the server then honors no
+    /// token. More than one only while a secret is being replaced.
+    chart_access_jwt_secrets: Vec<String>,
+}
+
+/// Whether `s` is the base64 of exactly 32 bytes: 43 characters of the standard alphabet and one
+/// `=`.
+fn is_base64_of_32_bytes(s: &str) -> bool {
+    let b = s.as_bytes();
+    b.len() == 44
+        && b[43] == b'='
+        && b[..43]
+            .iter()
+            .all(|c| c.is_ascii_alphanumeric() || *c == b'+' || *c == b'/')
 }
 
 impl Secrets {
@@ -1373,6 +1498,37 @@ impl Secrets {
             admin_key: secret("ADMIN_KEY")?,
             admin_user: secret("ADMIN_USER")?,
             admin_pass: secret("ADMIN_PASS")?,
+            region_key_master: {
+                let name = format!("{}_REGION_KEY_MASTER", env.var_prefix);
+                match optional(&name) {
+                    // The servers that export refuse to start without it, so the secrets
+                    // manifest is refused here first.
+                    master if master.is_empty() && !env.licensed_regions.is_empty() => bail!(
+                        "{name} is unset, and {} has the licensed region {}",
+                        env.name,
+                        env.licensed_regions[0].name
+                    ),
+                    master if master.is_empty() => None,
+                    master if is_base64_of_32_bytes(&master) => Some(master),
+                    _ => bail!("{name} must be the base64 of 32 bytes (44 characters)"),
+                }
+            },
+            chart_access_jwt_secrets: {
+                let name = format!("{}_CHART_ACCESS_JWT_SECRETS", env.var_prefix);
+                let secrets: Vec<String> = optional(&name)
+                    .split(',')
+                    .map(|secret| secret.trim().to_owned())
+                    .filter(|secret| !secret.is_empty())
+                    .collect();
+                // HS256 is only as strong as its key; RFC 7518 asks for at least 256 bits.
+                if let Some(short) = secrets.iter().find(|secret| secret.len() < 32) {
+                    bail!(
+                        "{name}: a secret of {} characters is too short (32 at least)",
+                        short.len()
+                    );
+                }
+                secrets
+            },
         })
     }
 
@@ -1405,6 +1561,24 @@ impl Secrets {
         let json = |s: &str| s.replace('\\', "\\\\").replace('"', "\\\"");
         let (json_key, json_user, json_pass) =
             (json(&admin_key), json(admin_user), json(&admin_pass));
+        // Only when the environment has a master: the key is absent from the configuration
+        // otherwise, which the server reads as "no licensed region can be exported".
+        let region_key_master = self
+            .region_key_master
+            .as_deref()
+            .map(|master| format!("    \"regionKeyMaster\": \"{}\",\n", masked(master)))
+            .unwrap_or_default();
+        // Likewise only when the environment has any: absent, the server honors no region token.
+        let chart_access_jwt_secrets = if self.chart_access_jwt_secrets.is_empty() {
+            String::new()
+        } else {
+            let list: Vec<String> = self
+                .chart_access_jwt_secrets
+                .iter()
+                .map(|secret| format!("\"{}\"", json(&masked(secret))))
+                .collect();
+            format!("    \"chartAccessJwtSecrets\": [{}],\n", list.join(", "))
+        };
         // The pods connect to their own namespace's njord-db-relay Service (port 6432, whatever
         // the relay's host port), not the database directly - see the DaemonSet in
         // chart_server.yaml. sqlx pools in each process (MAX_DB_CONNECTIONS), so there is no
@@ -1436,7 +1610,7 @@ stringData:
     "adminKey": "{json_key}",
     "adminUser": "{json_user}",
     "adminPass": "{json_pass}",
-    "pgConnectionInfo": "{url}"
+{region_key_master}{chart_access_jwt_secrets}    "pgConnectionInfo": "{url}"
     }}
 ---
 # Basic credentials for njord-enc-download's orphan deletes.
@@ -1532,6 +1706,66 @@ mod tests {
         assert!(line_is(&cron, "schedule", "\"0 2 * * *\""));
         assert!(line_is(&cron, "schedule", "\"0 3 * * *\""));
         assert!(PRODUCTION.quota().unwrap().is_none());
+    }
+
+    /// The `application.json` of the rendered `njord-config` ConfigMap, parsed.
+    fn application_json(env: &'static Environment) -> serde_json::Value {
+        let chart = manifests(env).chart().unwrap();
+        let start = chart.find("  application.json: |\n").unwrap();
+        let json = chart[start..].split_once('\n').unwrap().1;
+        let end = json.find("\n---\n").unwrap();
+        serde_json::from_str(&json[..end]).unwrap()
+    }
+
+    #[test]
+    fn only_staging_has_a_licensed_region() {
+        let regions = |env| -> Vec<(String, bool, String)> {
+            application_json(env)["regionExports"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|region| {
+                    (
+                        region["name"].as_str().unwrap().to_owned(),
+                        region["restricted"].as_bool().unwrap_or(false),
+                        region["coverage"].as_str().unwrap().to_owned(),
+                    )
+                })
+                .collect()
+        };
+        let staging = regions(&STAGING);
+        let production = regions(&PRODUCTION);
+        // The public regions are the same list everywhere, and none is flagged.
+        assert_eq!(production.len(), 10);
+        assert!(production.iter().all(|(_, restricted, _)| !restricted));
+        assert_eq!(staging[..10], production[..]);
+        let [(name, restricted, coverage)] = &staging[10..] else {
+            panic!("staging has one region more than production");
+        };
+        assert_eq!(name, "REGION_XX");
+        assert!(restricted);
+        // One line of WKT: the source's line breaks are not part of it.
+        assert!(coverage.starts_with("MULTIPOLYGON (((59.9 -32.7,") && !coverage.contains("  "));
+        // The licensed region is sold as one product, and no public region as any.
+        let products = |env| -> Vec<serde_json::Value> {
+            application_json(env)["regionExports"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|region| region["product"].clone())
+                .collect()
+        };
+        assert!(products(&PRODUCTION).iter().all(|p| p.is_null()));
+        let staging = products(&STAGING);
+        assert!(staging[..10].iter().all(|p| p.is_null()));
+        assert_eq!(
+            staging[10]["productIds"],
+            serde_json::json!([{ "key": "region_xx", "ttlGraceDays": 21 }])
+        );
+        assert!(
+            !staging[10]["description"].as_str().unwrap().contains("  "),
+            "one line: the source's line break is not part of it"
+        );
     }
 
     #[test]
@@ -1695,18 +1929,29 @@ mod tests {
 
     #[test]
     fn an_image_tag_names_its_commit() {
-        let built = image("2.0.0-44dfc867");
-        assert_eq!(built.to_string(), "ghcr.io/manimaul/njord:2.0.0-44dfc867");
-        assert_eq!(built.git_hash(), Some("44dfc867"));
+        let built = image("2026-11-29-8ac4942a");
+        assert_eq!(
+            built.to_string(),
+            "ghcr.io/manimaul/njord:2026-11-29-8ac4942a"
+        );
+        assert_eq!(built.git_hash(), Some("8ac4942a"));
         assert!(!built.is_dirty());
 
-        let dirty = image("2.0.0-44dfc867-dirty-20261122101500");
-        assert_eq!(dirty.git_hash(), Some("44dfc867"));
+        let dirty = image("2026-11-29-8ac4942a-dirty-20261129101500");
+        assert_eq!(dirty.git_hash(), Some("8ac4942a"));
         assert!(dirty.is_dirty());
 
-        // A pre-release version keeps its own hyphen; the hash is the last part.
+        // The hash is the last part, whatever precedes it: a hash of digits alone, and the tags
+        // built before 2026-11-29, which carry a semantic version in place of the date.
+        assert_eq!(image("2026-11-29-1234567").git_hash(), Some("1234567"));
+        assert_eq!(image("2.0.0-44dfc867").git_hash(), Some("44dfc867"));
+        assert_eq!(
+            image("2.0.0-44dfc867-dirty-20261122101500").git_hash(),
+            Some("44dfc867")
+        );
         assert_eq!(image("2.1.0-rc.1-0a1b2c3").git_hash(), Some("0a1b2c3"));
-        // The tags pushed before tags carried a hash.
+        // Tags that name no commit: a date alone, and those pushed before tags carried a hash.
+        assert_eq!(image("2026-11-29").git_hash(), None);
         assert_eq!(image("2.0.0").git_hash(), None);
         assert_eq!(image("2.0.0-rust").git_hash(), None);
     }
@@ -1727,9 +1972,10 @@ mod tests {
 
     #[test]
     fn the_served_hash_is_read_from_the_version_response() {
-        let body = r#"{"version":"2.0.0-rust","gdalVersion":"3.10.3","gitHash":"44dfc867","gitBranch":"master"}"#;
-        assert_eq!(served_hash(body).as_deref(), Some("44dfc867"));
-        assert_eq!(served_hash(r#"{"version":"2.0.0"}"#), None);
+        let body = r#"{"version":"2026-11-29-8ac4942a","gdalVersion":"3.10.3","gitHash":"8ac4942a","gitBranch":"master"}"#;
+        assert_eq!(served_hash(body).as_deref(), Some("8ac4942a"));
+        // The hash is never taken from the version.
+        assert_eq!(served_hash(r#"{"version":"2026-11-29-8ac4942a"}"#), None);
         assert_eq!(served_hash("<html>503</html>"), None);
     }
 
@@ -1743,8 +1989,14 @@ mod tests {
             admin_key: r#"k\"#.into(),
             admin_user: "admin".into(),
             admin_pass: "secret".into(),
+            region_key_master: None,
+            chart_access_jwt_secrets: Vec::new(),
         };
         let real = secrets.yaml(false).unwrap();
+        assert!(
+            !real.contains("regionKeyMaster") && !real.contains("chartAccessJwtSecrets"),
+            "an environment without a master or token secrets configures neither"
+        );
         let url =
             "postgresql://njord_staging:p%22w@njord-db-relay:6432/njord_staging?sslmode=require";
         assert!(real.contains(&format!(r#""pgConnectionInfo": "{url}""#)));
@@ -1754,5 +2006,53 @@ mod tests {
         assert!(!masked.contains("secret\n") && !masked.contains("p%22w"));
         assert!(masked.contains("postgresql://njord_staging:<redacted>@njord-db-relay"));
         assert!(masked.contains(r#""adminPass": "<redacted>""#));
+
+        let master = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=";
+        let with_master = Secrets {
+            region_key_master: Some(master.into()),
+            ..secrets
+        };
+        let real = with_master.yaml(false).unwrap();
+        assert!(real.contains(&format!(
+            "    \"regionKeyMaster\": \"{master}\",\n    \"pgConnectionInfo\""
+        )));
+        let masked = with_master.yaml(true).unwrap();
+        assert!(!masked.contains(master));
+        assert!(masked.contains(r#""regionKeyMaster": "<redacted>","#));
+
+        let (old, new) = (
+            "an old secret of thirty-two bytes or more",
+            r#"a new "quoted" secret of thirty-two bytes"#,
+        );
+        let with_tokens = Secrets {
+            chart_access_jwt_secrets: vec![old.into(), new.into()],
+            ..with_master
+        };
+        let real = with_tokens.yaml(false).unwrap();
+        assert!(real.contains(&format!(
+            "    \"chartAccessJwtSecrets\": [\"{old}\", \"a new \\\"quoted\\\" secret of thirty-two bytes\"],\n    \"pgConnectionInfo\""
+        )));
+        let masked = with_tokens.yaml(true).unwrap();
+        assert!(!masked.contains(old) && !masked.contains("quoted"));
+        assert!(
+            masked.contains(r#""chartAccessJwtSecrets": ["<redacted>", "<redacted>"],"#),
+            "one mask per secret, so a dry run shows how many are configured"
+        );
+    }
+
+    #[test]
+    fn a_region_key_master_is_the_base64_of_32_bytes() {
+        assert!(is_base64_of_32_bytes(
+            "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+        ));
+        for wrong in [
+            "",
+            "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+            "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHg==",
+            "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gIQ==",
+            "not base64 not base64 not base64 not base64=",
+        ] {
+            assert!(!is_base64_of_32_bytes(wrong), "{wrong}");
+        }
     }
 }

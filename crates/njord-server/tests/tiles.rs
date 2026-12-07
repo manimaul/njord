@@ -214,7 +214,7 @@ async fn p_te_5_golden_tiles() {
         let label = path.file_stem().unwrap().to_str().unwrap().to_owned();
         checked += 1;
         if info {
-            let infos = tile_encoder::info(&state.db, state.symbology.clone(), t)
+            let infos = tile_encoder::info(&state.db, state.symbology.clone(), t, false)
                 .await
                 .unwrap();
             let mut actual = canonical_info(&serde_json::to_value(&infos).unwrap());
@@ -259,7 +259,7 @@ async fn p_te_5_golden_tiles() {
         } else {
             let mut views = Vec::new();
             for _ in 0..ENCODES {
-                let bytes = tile_encoder::tile(&state.db, state.symbology.clone(), t, false)
+                let bytes = tile_encoder::tile(&state.db, state.symbology.clone(), t, false, false)
                     .await
                     .unwrap();
                 views.push(canonical_tile(&decode_to_json(&bytes).unwrap()));

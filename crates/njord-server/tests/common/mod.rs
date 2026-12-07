@@ -25,6 +25,10 @@ use tokio::sync::OnceCell;
 
 pub const DEFAULT_PG: &str = "postgresql://admin:mysecretpassword@localhost:6432";
 pub const DATABASE: &str = "njord_rust_server_test";
+/// The unrestricted producers every test database handle classifies charts by, as the shipped
+/// configuration lists them: NOAA's 550, which the three fixture cells carry. A chart from any
+/// other producer, or with no `DSID_AGEN`, is restricted.
+pub const UNRESTRICTED_PRODUCERS: [i32; 1] = [550];
 const SEED_LOCK: i64 = 0x6e6a_6f72_6473_7276;
 
 pub const CELLS: [&str; 3] = [
@@ -51,7 +55,7 @@ static SEEDED: OnceCell<()> = OnceCell::const_new();
 /// The seeded database, created on first use.
 pub async fn seeded_db() -> Db {
     SEEDED.get_or_init(seed).await;
-    Db::connect_lazy(&url(DATABASE), 8).unwrap()
+    connect(DATABASE, 8)
 }
 
 /// Server state on the seeded database, with its own `chartTempData` (tile cache off, as in
@@ -63,8 +67,16 @@ pub async fn state(name: &str) -> Arc<AppState> {
 
 /// Server state on a lazy pool to the test database that the test never queries.
 pub fn offline_state(name: &str) -> Arc<AppState> {
-    let db = Db::connect_lazy(&url(DATABASE), 1).unwrap();
+    let db = connect(DATABASE, 1);
     state_with(name, db, "{}")
+}
+
+/// A lazy pool of `max_connections` to `database`, classifying charts by
+/// [`UNRESTRICTED_PRODUCERS`] as the server's own handle does.
+pub fn connect(database: &str, max_connections: u32) -> Db {
+    Db::connect_lazy(&url(database), max_connections)
+        .unwrap()
+        .with_unrestricted_producers(&UNRESTRICTED_PRODUCERS)
 }
 
 pub fn state_with(name: &str, db: Db, overrides: &str) -> Arc<AppState> {
@@ -72,6 +84,42 @@ pub fn state_with(name: &str, db: Db, overrides: &str) -> Arc<AppState> {
     let mut config = ChartsConfig::load(&resources(), Some(overrides)).unwrap();
     config.chart_temp_data = temp;
     AppState::new(config, &resources(), db).unwrap()
+}
+
+/// A region token as the key issuer mints one: an HS256 JWT signed with `secret`, issued by
+/// `issuer`, whose `regions` claim holds one entry per element of `regions`, a region name and
+/// the seconds from now at which that entry expires (negative for one already expired). The
+/// token's own `exp` is the latest entry's, and at least a minute away, so an expired entry is
+/// refused as an entry and not with the whole token (`docs/CHART_ACCESS_CONTROL.md`, "The online
+/// token").
+pub fn region_token(secret: &str, issuer: &str, regions: &[(&str, i64)]) -> String {
+    use base64::Engine;
+    use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+    use serde_json::{Value, json};
+    let now = jiff::Timestamp::now().as_second();
+    let entries: Vec<Value> = regions
+        .iter()
+        .map(|(name, seconds)| json!({ "name": name, "exp": now + seconds }))
+        .collect();
+    let latest = regions
+        .iter()
+        .map(|(_, s)| *s)
+        .max()
+        .unwrap_or(3600)
+        .max(60);
+    let payload = json!({
+        "sub": "user_8f3a1c", "iss": issuer, "iat": now, "exp": now + latest, "regions": entries,
+    });
+    let part = |v: &Value| URL_SAFE_NO_PAD.encode(serde_json::to_vec(v).unwrap());
+    let (header, payload) = (
+        part(&json!({ "alg": "HS256", "typ": "JWT" })),
+        part(&payload),
+    );
+    let signature = URL_SAFE_NO_PAD.encode(njord_server::signature::hmac(
+        secret,
+        &[&header, ".", &payload],
+    ));
+    format!("{header}.{payload}.{signature}")
 }
 
 /// A fresh, empty directory under `target/njord-server-tests/<name>`.
@@ -82,6 +130,37 @@ pub fn temp_dir(name: &str) -> PathBuf {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
+}
+
+/// Drops and recreates `database` (a name starting `njord_rust_server_test_`) with PostGIS and
+/// the current schema, for a suite whose data would disturb the shared seeded database.
+pub async fn fresh_database(database: &str) -> Db {
+    assert!(
+        database.starts_with("njord_rust_server_test_"),
+        "{database}"
+    );
+    let admin = PgPoolOptions::new()
+        .max_connections(1)
+        .connect(&url("postgres"))
+        .await
+        .unwrap_or_else(|e| panic!("cannot connect to {}: {e} (start chart_server_db)", pg()));
+    for sql in [
+        format!("DROP DATABASE IF EXISTS {database} WITH (FORCE);"),
+        format!("CREATE DATABASE {database};"),
+    ] {
+        sqlx::raw_sql(sqlx::AssertSqlSafe(sql))
+            .execute(&admin)
+            .await
+            .unwrap();
+    }
+    admin.close().await;
+    let db = connect(database, 8);
+    sqlx::query("CREATE EXTENSION IF NOT EXISTS postgis;")
+        .execute(db.pool())
+        .await
+        .unwrap();
+    njord_server::migrate(&db).await.expect("migrate");
+    db
 }
 
 async fn seed() {
@@ -122,7 +201,9 @@ async fn seed() {
         .unwrap();
 }
 
-/// The three charts with features and the coastline are present.
+/// The three charts with features and the coastline are present, in the current schema. A
+/// database seeded by an older build is reseeded rather than migrated, so the shared database is
+/// always what a fresh seed gives.
 async fn complete() -> bool {
     let Ok(pool) = PgPoolOptions::new()
         .max_connections(1)
@@ -142,8 +223,15 @@ async fn complete() -> bool {
         .fetch_one(&pool)
         .await
         .unwrap_or(0);
+    let version: i32 = sqlx::query_scalar("SELECT value FROM meta_data WHERE key = 'version';")
+        .fetch_optional(&pool)
+        .await
+        .ok()
+        .flatten()
+        .and_then(|v: String| v.parse().ok())
+        .unwrap_or(0);
     pool.close().await;
-    charts == 3 && base > 0
+    charts == 3 && base > 0 && version == njord_db::CURRENT_VERSION
 }
 
 async fn populate() {
@@ -156,7 +244,7 @@ async fn populate() {
         .execute(&pool)
         .await
         .unwrap();
-    let db = Db::new(pool);
+    let db = Db::new(pool).with_unrestricted_producers(&UNRESTRICTED_PRODUCERS);
     njord_server::migrate(&db).await.expect("migrate");
     for cell in CELLS {
         ingest_cell(&db, &testdata().join(cell)).await;
@@ -171,7 +259,7 @@ async fn populate() {
 
 /// `TestIngest.ingestCharts` for one cell: insert with overwrite, then every feature of the
 /// inserted layers with a geometry, repaired with GDAL's `makeValid`, in one transaction.
-async fn ingest_cell(db: &Db, path: &Path) {
+pub async fn ingest_cell(db: &Db, path: &Path) {
     let cell = GdalCell::open(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     let insert = cell.chart_insert().unwrap();
     let mut rows: Vec<(String, JsonObject, Vec<u8>)> = Vec::new();

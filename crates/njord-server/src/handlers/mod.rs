@@ -111,19 +111,50 @@ impl FromRequestParts<Arc<AppState>> for Signed {
         parts: &mut Parts,
         state: &Arc<AppState>,
     ) -> Result<Self, StatusCode> {
-        let query = Query::<Vec<(String, String)>>::try_from_uri(&parts.uri)
-            .map(|q| q.0)
-            .unwrap_or_default();
-        let base_url = Origin::of(&parts.headers, &parts.uri).base_url();
-        let valid = query_param(&query, "signature").is_some_and(|s| {
-            state
-                .verifier
-                .verify_query(s, &base_url, jiff::Timestamp::now())
-        });
-        if valid {
+        if has_admin_signature(parts, state) {
             Ok(Signed)
         } else {
             Err(StatusCode::UNAUTHORIZED)
         }
     }
+}
+
+/// Whether the request carries a valid admin signature: its `signature` query parameter
+/// verifies against the external base URL ([`crate::signature`]) and has not expired.
+///
+/// A missing or malformed signature is `false`, never an error. [`Signed`] turns `false` into a
+/// 401; [`crate::chart_access::ChartAccess`] turns it into a request with no entitlement.
+pub fn has_admin_signature(parts: &Parts, state: &AppState) -> bool {
+    let query = Query::<Vec<(String, String)>>::try_from_uri(&parts.uri)
+        .map(|q| q.0)
+        .unwrap_or_default();
+    let base_url = Origin::of(&parts.headers, &parts.uri).base_url();
+    query_param(&query, "signature").is_some_and(|s| {
+        state
+            .verifier
+            .verify_query(s, &base_url, jiff::Timestamp::now())
+    })
+}
+
+/// Marks a response as depending on the request's `Authorization` header: `Vary: Authorization`.
+///
+/// Set on every response of the tile route. A region token is a header, so the public tile and
+/// a token holder's tile have the same URL, and a cache holding either must not serve it to a
+/// request with a different token or none.
+pub fn vary_authorization(mut response: Response) -> Response {
+    response
+        .headers_mut()
+        .insert(header::VARY, HeaderValue::from_static("Authorization"));
+    response
+}
+
+/// Marks a response as made for one requester: `Cache-Control: private`.
+///
+/// Set on every response that holds a restricted chart's data, so a cache between the server and
+/// the client never stores it for another request.
+pub fn private(mut response: Response) -> Response {
+    response
+        .headers_mut()
+        .insert(header::CACHE_CONTROL, HeaderValue::from_static("private"));
+    response
 }

@@ -1,7 +1,8 @@
 {
   "pins": "RegionManifestEntry per configured region: nulls until rendered; newest archive by stem with size, sha256 from the sidecar when it holds 64 hex chars (not verified against the file) else recomputed and the sidecar rewritten; createdAt is the stem in TZ=America/Los_Angeles; coverageGeo and labelPoint from the coverage WKT",
   "decisions": [
-    "RE-2"
+    "RE-2",
+    "D16"
   ],
   "generator": "RegionExportTest.P-RE-5",
   "cases": [
@@ -46,7 +47,8 @@
             47.5
           ],
           "type": "Point"
-        }
+        },
+        "restricted": false
       }
     },
     {
@@ -94,7 +96,8 @@
         "archive": "MANIFEST_TEST_2026-02-03T04-05-06.mbtiles",
         "archiveSize": 20,
         "archiveSha256": "0000000000000000000000000000000000000000000000000000000000000000",
-        "createdAt": "2026-02-03T12:05:06Z"
+        "createdAt": "2026-02-03T12:05:06Z",
+        "restricted": false
       }
     },
     {
@@ -142,7 +145,8 @@
         "archive": "MANIFEST_TEST_2026-02-03T04-05-06.mbtiles",
         "archiveSize": 20,
         "archiveSha256": "cc2941c518faab85d5f6a591ac98031b122ca6c85690408ec299a4428eefd5f4",
-        "createdAt": "2026-02-03T12:05:06Z"
+        "createdAt": "2026-02-03T12:05:06Z",
+        "restricted": false
       }
     },
     {
@@ -190,7 +194,8 @@
         "archive": "MANIFEST_TEST_2026-02-03T04-05-06.mbtiles",
         "archiveSize": 20,
         "archiveSha256": "cc2941c518faab85d5f6a591ac98031b122ca6c85690408ec299a4428eefd5f4",
-        "createdAt": "2026-02-03T12:05:06Z"
+        "createdAt": "2026-02-03T12:05:06Z",
+        "restricted": false
       }
     }
   ]

@@ -31,7 +31,10 @@ fn chart(name: &str, scale: i32, geometry_json: Option<&str>) -> ChartInsert {
             properties: Some(JsonObject::new()),
             ..Default::default()
         },
-        dsid_props: json!({ "DSID_UPDN": "1" }).as_object().unwrap().clone(),
+        dsid_props: json!({ "DSID_UPDN": "1", "DSID_AGEN": 550 })
+            .as_object()
+            .unwrap()
+            .clone(),
         chart_txt: IndexMap::new(),
     }
 }
@@ -277,7 +280,10 @@ async fn topmar_association() {
         );
     }
 
-    let page = db.find_layer_positions_page("TOPMAR", 0).await.unwrap();
+    let page = db
+        .find_layer_positions_page("TOPMAR", 0, false)
+        .await
+        .unwrap();
     let item = |l: &str| page.items.iter().find(|i| i.props["LNAM"] == l).unwrap();
     assert_eq!(item("T1").props["_PTFM"], "FLOATING");
     assert_eq!(

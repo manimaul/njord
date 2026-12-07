@@ -1,7 +1,6 @@
 [package]
 name = "njord-model"
 description = "Njord wire types: the HTTP/WebSocket API contract shared by the server and the web UI"
-version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true

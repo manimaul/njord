@@ -136,9 +136,13 @@ spec:
           # the node's public interface. Kubernetes expands $(...) in args, so no shell is
           # needed, and for a hostNetwork pod status.podIP == status.hostIP, which is also the
           # address kube-proxy sends Service traffic to.
+          #
+          # nodelay on both addresses turns off Nagle's algorithm, one for each direction. With
+          # it on, a query or an answer that spans two packets waits about 40 ms for the other
+          # side's delayed acknowledgment.
           args:
-            - TCP4-LISTEN:${NJORD_RELAY_PORT},bind=$(HOST_IP),fork,reuseaddr
-            - TCP6:$(DB_HOST):$(DB_PORT)
+            - TCP4-LISTEN:${NJORD_RELAY_PORT},bind=$(HOST_IP),fork,reuseaddr,nodelay
+            - TCP6:$(DB_HOST):$(DB_PORT),nodelay
           ports:
             - containerPort: ${NJORD_RELAY_PORT}
               name: postgres
@@ -155,10 +159,13 @@ spec:
               command: ["sh", "-c", "grep -q ':${NJORD_RELAY_PORT_HEX}' /proc/net/tcp"]
             initialDelaySeconds: 5
             periodSeconds: 20
+          # The limits are what a busy relay needs, far above its requests: at a limit of 100m the
+          # kernel paused it in the middle of queries, and each connection is a process of about
+          # 0.8 MB.
           resources:
             limits:
-              cpu: 100m
-              memory: 32Mi
+              cpu: 500m
+              memory: 64Mi
             requests:
               cpu: 25m
               memory: 16Mi

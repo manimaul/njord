@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **The database relay forwards without delay and has room to work.** Both `socat` addresses of
+  `njord-db-relay` set `nodelay`, so a query or an answer that spans two packets no longer waits
+  about 40 ms for a delayed acknowledgment, and the relay's limits are 500m of CPU and 64Mi (100m
+  and 32Mi before). Applying it replaces the relay pods one node at a time, which drops the
+  database connections open through each: njord's, regatta's and mxmariner.com's.
 - **A build's version is its build date and commit**, `<UTC date>-<short git hash>`, as
   `2026-11-29-8ac4942a`. It is the `version` of `GET /v1/about/version` and of the OpenAPI
   document, in place of `2.0.0-rust`, and the tag of the container image, in place of

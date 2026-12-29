@@ -1791,14 +1791,14 @@ mod tests {
     #[test]
     fn each_environment_has_its_own_relay_port_database_and_volume() {
         let production = manifests(&PRODUCTION).chart().unwrap();
-        assert!(production.contains("- TCP4-LISTEN:6433,bind=$(HOST_IP),fork,reuseaddr\n"));
+        assert!(production.contains("- TCP4-LISTEN:6433,bind=$(HOST_IP),fork,reuseaddr,nodelay\n"));
         assert!(production.contains("targetPort: 6433\n"));
         assert!(production.contains("grep -q ':1921' /proc/net/tcp"));
         assert!(production.contains("postgresql://njord@njord-db-relay:6432/njord?sslmode"));
         assert!(production.contains("storageClassName: njord-nfs\n"));
 
         let staging = manifests(&STAGING).chart().unwrap();
-        assert!(staging.contains("- TCP4-LISTEN:6434,bind=$(HOST_IP),fork,reuseaddr\n"));
+        assert!(staging.contains("- TCP4-LISTEN:6434,bind=$(HOST_IP),fork,reuseaddr,nodelay\n"));
         assert!(staging.contains("targetPort: 6434\n"));
         assert!(staging.contains("grep -q ':1922' /proc/net/tcp"));
         assert!(

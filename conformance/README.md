@@ -64,15 +64,16 @@ A golden holds the request, its masking list, the comparison policy and the mask
 `--server-impl` is (or auto-detects as) `rust`, and every field the port answers differently must
 be in it (an empty response is `"content_type": ""`, and a `text` body that is empty is `""`, not
 `null`). A `port` block may instead carry `body_patch`, a list of
-`{"path": <JSON pointer>, "value": <JSON>}` that each set or add one member of the recorded body:
-the form for a large body of which the port changes a member or two, such as a style whose one
-layer differs. The blocks are defined in the test modules, so a re-record keeps them. A port body
+`{"path": <JSON pointer>, "value": <JSON>}` that each set or add one member of the recorded body,
+or `{"path": <JSON pointer>, "remove": true}` that each take one out, applied in order: the form
+for a large body of which the port changes a few members, such as a style whose one layer differs. The blocks are defined in the test modules, so a re-record keeps them. A port body
 too large to write inline lives in `port_bodies/`, with its own header saying how it was built
 (D14's `geojson_existing_layer.json` comes from the seeded database through Kotlin's own query,
 not from the Rust server), and so do the patches that are one per golden
-(`style_ply_outline.json`, `tile_ply_outline.json`).
+(`style_ply_outline.json`, `style_name_labels.json`, `tile_ply_outline.json`).
 
-D16 is the one `port` decision that is not a Kotlin defect. It is the port's chart access control
+Two `port` decisions are not Kotlin defects. D17 takes the names of buoys, light floats, beacons,
+daymarks and control points off the chart, so the port's style lacks their label layers. D16 is the port's chart access control
 (`docs/CHART_ACCESS_CONTROL.md`), which the Kotlin server never had: a chart carries
 `restricted`, a layer page its two totals, a `PLY` outline the prop `restricted` and a
 conditional color in the style, and `GET /v1/geojson` is signed. The recorded Kotlin answers

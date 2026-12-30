@@ -25,8 +25,15 @@ STYLE_FIXTURES = Path(__file__).resolve().parents[1] / "testdata" / "symbology" 
 PLY_OUTLINE = json.loads((Path(__file__).parent / "port_bodies" / "style_ply_outline.json").read_text())["patches"]
 
 
-def ply_outline_port(case):
-    return {"decision": "D16", "body_patch": PLY_OUTLINE[case]}
+# D17 (docs/TEST_COVERAGE_AUDIT.md): the port draws no name on buoys, light floats, beacons, daymarks
+# and control points, so those label layers are removed from the recorded style.
+NAME_LABELS = json.loads((Path(__file__).parent / "port_bodies" / "style_name_labels.json").read_text())["patches"]
+
+
+def style_port(case):
+    # The outline first: its pointer is an index into the recorded layers, which the removals shift.
+    return {"decision": "D16, D17", "body_patch": PLY_OUTLINE[case] + NAME_LABELS[case]}
+
 
 COMBOS = [(d, t, c) for d in DEPTHS for t in THEMES for c in CUSTOM]
 
@@ -45,15 +52,15 @@ def test_style_is_exact(checker, depth, theme, custom):
     # the Kotlin server renumbers them on every request; see lib/mask.normalize_style.
     name = golden_name(depth, theme, custom)
     checker.check(name, Spec(
-        style_path(depth, theme, custom), kind="style", port=ply_outline_port(name.removeprefix(f"{G}/")),
-        note="D16: the PLY outline's line-color is a case expression on the port",
+        style_path(depth, theme, custom), kind="style", port=style_port(name.removeprefix(f"{G}/")),
+        note="D16: the PLY outline's line-color is a case expression on the port; D17: no names on buoys, beacons and control points",
     ))
 
 
 def test_unknown_custom_theme_falls_back_to_the_base_theme(checker, client):
     checker.check(f"{G}/meters_day_unknown_custom", Spec(
-        "/v1/style/meters/day?c=nope", kind="style", port=ply_outline_port("meters_day_unknown_custom"),
-        note="D16: the PLY outline's line-color is a case expression on the port",
+        "/v1/style/meters/day?c=nope", kind="style", port=style_port("meters_day_unknown_custom"),
+        note="D16: the PLY outline's line-color is a case expression on the port; D17: no names on buoys, beacons and control points",
     ))
     base = masklib.normalize_style(client.get("/v1/style/meters/day").json())
     assert masklib.normalize_style(client.get("/v1/style/meters/day?c=nope").json()) == base

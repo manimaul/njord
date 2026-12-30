@@ -1,11 +1,14 @@
-//! S-52 text group 21, "names for position reporting" - `TE('by %s','OBJNAM',...)`
-//! on buoys, `TE('bn %s','OBJNAM',...)` on beacons and daymarks, `LtV`, `Prod` and `Plt` on light
-//! vessels, offshore platforms and pilot boarding places, and a plain `TX(OBJNAM,...)` /
-//! `TX(INFORM,...)` on bridges and distance marks.
+//! S-52 text group 21, "names for position reporting" - `LtV`, `Prod` and `Plt` with the
+//! `OBJNAM` of light vessels, offshore platforms and pilot boarding places, and a plain
+//! `TX(OBJNAM,...)` / `TX(INFORM,...)` on bridges and distance marks.
+//!
+//! Buoys, light floats, beacons and daymarks are left out to keep the chart uncluttered, although
+//! their S-52 lookups carry `TE('by %s','OBJNAM',...)` or `TE('bn %s','OBJNAM',...)`. S-52 makes
+//! group 21 "Other text", which a mariner may turn off (PresLib 4.0 Part I §14.4 and §14.5). Their
+//! `OBJNAM` is still in the tile, so a chart query shows it.
 //!
 //! Split out of the object-class layerables (as `ClearanceLabel` is) so the names can be
-//! registered once, after every mark symbol, rather than threading a label layer through each buoy
-//! and beacon class and its subclasses. Registered under the key `<CLASS>_NAME`.
+//! registered once, after every mark symbol. Registered under the key `<CLASS>_NAME`.
 //!
 //! Like `ClearanceLabel`, the text is composed by a style expression off the raw attribute, so
 //! nothing is added to the tile, and the layer is unfiltered by geometry type and point placed, so
@@ -39,36 +42,16 @@ impl NameLabel {
 
     /// Registered after all of the mark symbols, see `StandardLayers`.
     pub fn all() -> Vec<NameLabel> {
-        let mut labels = Vec::new();
-        for class in [
-            "BOYCAR", "BOYINB", "BOYISD", "BOYLAT", "BOYSAW", "BOYSPP", "LITFLT",
-        ] {
-            labels.push(NameLabel::new(class, Some("by"), NamePlacement::UpperLeft));
-        }
-        for class in ["BCNCAR", "BCNISD", "BCNLAT", "BCNSAW", "BCNSPP", "DAYMAR"] {
-            labels.push(NameLabel::new(class, Some("bn"), NamePlacement::UpperLeft));
-        }
-        labels.push(NameLabel::new(
-            "LITVES",
-            Some("LtV"),
-            NamePlacement::UpperLeft,
-        ));
-        labels.push(NameLabel::new(
-            "OFSPLF",
-            Some("Prod"),
-            NamePlacement::UpperRight,
-        ));
-        labels.push(NameLabel::new(
-            "PILBOP",
-            Some("Plt"),
-            NamePlacement::UpperRight,
-        ));
-        labels.push(NameLabel::new("BRIDGE", None, NamePlacement::Left));
-        labels.push(NameLabel {
-            attribute: "INFORM".to_owned(),
-            ..NameLabel::new("DISMAR", None, NamePlacement::DistanceMark)
-        });
-        labels
+        vec![
+            NameLabel::new("LITVES", Some("LtV"), NamePlacement::UpperLeft),
+            NameLabel::new("OFSPLF", Some("Prod"), NamePlacement::UpperRight),
+            NameLabel::new("PILBOP", Some("Plt"), NamePlacement::UpperRight),
+            NameLabel::new("BRIDGE", None, NamePlacement::Left),
+            NameLabel {
+                attribute: "INFORM".to_owned(),
+                ..NameLabel::new("DISMAR", None, NamePlacement::DistanceMark)
+            },
+        ]
     }
 
     fn text(&self) -> Value {
@@ -117,7 +100,7 @@ impl Layerable for NameLabel {
 /// units (positive y is down, as in MapLibre). One body is taken as 1.2 em, as in `ClearanceLabel`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum NamePlacement {
-    /// `HJUST=2 (right), VJUST=1 (bottom), XOFFS=-1, YOFFS=-1` - buoys, beacons, daymarks, LITFLT, LITVES.
+    /// `HJUST=2 (right), VJUST=1 (bottom), XOFFS=-1, YOFFS=-1` - LITVES.
     UpperLeft,
     /// `HJUST=3 (left), VJUST=1 (bottom), XOFFS=1, YOFFS=-1` - OFSPLF, PILBOP.
     UpperRight,

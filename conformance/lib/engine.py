@@ -158,8 +158,9 @@ def expected_for(golden: dict, impl: str) -> dict:
 
     A `port` block replaces the recorded `status`, `content_type`, `headers` and `body` it names.
     Its `body_patch` instead edits the recorded body in place: a list of
-    `{"path": <JSON pointer>, "value": <JSON>}` that each set (or add) one member, for a large body
-    of which the port changes a member or two.
+    `{"path": <JSON pointer>, "value": <JSON>}` that each set (or add) one member, or
+    `{"path": <JSON pointer>, "remove": true}` that each take one out, for a large body of which
+    the port changes a few members. Steps apply in order, each to the body the last one left.
     """
     expected = dict(golden["expected"])
     port = golden.get("port")
@@ -173,16 +174,16 @@ def expected_for(golden: dict, impl: str) -> dict:
 
 
 def patched(body: Any, patch: list[dict]) -> Any:
-    """`body` with every `{"path", "value"}` of `patch` applied; `body` itself is not changed."""
+    """`body` with every step of `patch` applied (see `expected_for`); `body` itself is not changed."""
     body = json.loads(json.dumps(body))
     for step in patch:
         tokens = [t.replace("~1", "/").replace("~0", "~") for t in step["path"].split("/")[1:]]
         node = body
         for token in tokens[:-1]:
             node = node[int(token)] if isinstance(node, list) else node[token]
-        last = tokens[-1]
-        if isinstance(node, list):
-            node[int(last)] = step["value"]
+        last = int(tokens[-1]) if isinstance(node, list) else tokens[-1]
+        if step.get("remove"):
+            del node[last]
         else:
             node[last] = step["value"]
     return body

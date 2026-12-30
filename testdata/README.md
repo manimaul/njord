@@ -53,8 +53,10 @@ where the two legitimately differ keeps the Kotlin value in `expected` and adds
 the header's `decisions`. The Rust tests assert `port.expected` when present. Conformance cases
 that only pass on the port are tagged `port_only` and skipped against a Kotlin server.
 
-D16 is different in kind: it is not a Kotlin defect but the port's chart access control
-(`docs/CHART_ACCESS_CONTROL.md`), a deliberate behavior change. The fixtures it touches
+D16 and D17 are different in kind: neither is a Kotlin defect. D17 is a deliberate change to the
+style, which no longer labels buoys, light floats, beacons, daymarks and control points with their
+names (`symbology/style/*`, edited in place). D16 is the port's chart access control
+(`docs/CHART_ACCESS_CONTROL.md`), also a deliberate behavior change. The fixtures it touches
 (`db/schema.json`, the `PLY` outline in `symbology/style/*` and in `geo/tiles/*`,
 `regions/manifest.json` and `regions/timestamps.json`) had their expected values edited in place,
 as [Verify](#verify) describes, and name `D16` in their `decisions`. `regions/mxt1_vectors.json`

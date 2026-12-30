@@ -290,7 +290,12 @@ fn expected(golden: &Value) -> Map<String, Value> {
         if let Some(patch) = port.get("body_patch").and_then(Value::as_array) {
             let body = expected.entry("body").or_insert(Value::Null);
             for step in patch {
-                set_at(body, step["path"].as_str().unwrap(), step["value"].clone());
+                let path = step["path"].as_str().unwrap();
+                if step["remove"] == true {
+                    remove_at(body, path);
+                } else {
+                    set_at(body, path, step["value"].clone());
+                }
             }
         }
     }
@@ -305,23 +310,50 @@ fn expected(golden: &Value) -> Map<String, Value> {
 /// Panics when `path` does not lead through `body`: a golden's patch that names no member of
 /// its own recorded body is a broken golden.
 fn set_at(body: &mut Value, path: &str, value: Value) {
-    let tokens: Vec<String> = path
+    let (node, last) = parent_of(body, path);
+    match node {
+        Value::Array(items) => items[last.parse::<usize>().unwrap()] = value,
+        other => other[last.as_str()] = value,
+    }
+}
+
+/// `engine.patched` for one `remove` step: takes the member that the JSON pointer `path` names out
+/// of `body`.
+///
+/// # Panics
+///
+/// Panics when `body` has no such member: a golden's patch that names no member of its own
+/// recorded body is a broken golden.
+fn remove_at(body: &mut Value, path: &str) {
+    let (node, last) = parent_of(body, path);
+    match node {
+        Value::Array(items) => {
+            items.remove(last.parse::<usize>().unwrap());
+        }
+        other => {
+            let removed = other.as_object_mut().unwrap().remove(&last);
+            assert!(removed.is_some(), "{path} names no member");
+        }
+    }
+}
+
+/// The node of `body` that holds the member the JSON pointer `path` names, and that member's key
+/// or index.
+fn parent_of<'a>(body: &'a mut Value, path: &str) -> (&'a mut Value, String) {
+    let mut tokens: Vec<String> = path
         .split('/')
         .skip(1)
         .map(|t| t.replace("~1", "/").replace("~0", "~"))
         .collect();
-    let (last, parents) = tokens.split_last().expect("a non-empty JSON pointer");
+    let last = tokens.pop().expect("a non-empty JSON pointer");
     let mut node = body;
-    for token in parents {
+    for token in &tokens {
         node = match node {
             Value::Array(items) => &mut items[token.parse::<usize>().unwrap()],
             other => &mut other[token.as_str()],
         };
     }
-    match node {
-        Value::Array(items) => items[last.parse::<usize>().unwrap()] = value,
-        other => other[last.as_str()] = value,
-    }
+    (node, last)
 }
 
 fn compare(golden: &Value, actual: &Captured) -> Result<(), String> {

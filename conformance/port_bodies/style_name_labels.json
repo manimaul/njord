@@ -1,0 +1,1633 @@
+{
+  "pins": "what decision D17 takes out of every api_02_style golden: the OBJNAM label layers of the buoys, light floats, beacons, daymarks and control points, which the recorded Kotlin style has",
+  "decisions": [
+    "D17"
+  ],
+  "source": "the index of each golden's recorded <CLASS>_NAME and CTRPNT_label layers, last first so that no removal moves the next, 2026-12-30",
+  "patches": {
+    "fathoms_day": [
+      {
+        "path": "/layers/312",
+        "remove": true
+      },
+      {
+        "path": "/layers/311",
+        "remove": true
+      },
+      {
+        "path": "/layers/310",
+        "remove": true
+      },
+      {
+        "path": "/layers/309",
+        "remove": true
+      },
+      {
+        "path": "/layers/308",
+        "remove": true
+      },
+      {
+        "path": "/layers/307",
+        "remove": true
+      },
+      {
+        "path": "/layers/306",
+        "remove": true
+      },
+      {
+        "path": "/layers/305",
+        "remove": true
+      },
+      {
+        "path": "/layers/304",
+        "remove": true
+      },
+      {
+        "path": "/layers/303",
+        "remove": true
+      },
+      {
+        "path": "/layers/302",
+        "remove": true
+      },
+      {
+        "path": "/layers/301",
+        "remove": true
+      },
+      {
+        "path": "/layers/300",
+        "remove": true
+      },
+      {
+        "path": "/layers/75",
+        "remove": true
+      }
+    ],
+    "fathoms_day_shom": [
+      {
+        "path": "/layers/312",
+        "remove": true
+      },
+      {
+        "path": "/layers/311",
+        "remove": true
+      },
+      {
+        "path": "/layers/310",
+        "remove": true
+      },
+      {
+        "path": "/layers/309",
+        "remove": true
+      },
+      {
+        "path": "/layers/308",
+        "remove": true
+      },
+      {
+        "path": "/layers/307",
+        "remove": true
+      },
+      {
+        "path": "/layers/306",
+        "remove": true
+      },
+      {
+        "path": "/layers/305",
+        "remove": true
+      },
+      {
+        "path": "/layers/304",
+        "remove": true
+      },
+      {
+        "path": "/layers/303",
+        "remove": true
+      },
+      {
+        "path": "/layers/302",
+        "remove": true
+      },
+      {
+        "path": "/layers/301",
+        "remove": true
+      },
+      {
+        "path": "/layers/300",
+        "remove": true
+      },
+      {
+        "path": "/layers/75",
+        "remove": true
+      }
+    ],
+    "fathoms_day_sweden": [
+      {
+        "path": "/layers/312",
+        "remove": true
+      },
+      {
+        "path": "/layers/311",
+        "remove": true
+      },
+      {
+        "path": "/layers/310",
+        "remove": true
+      },
+      {
+        "path": "/layers/309",
+        "remove": true
+      },
+      {
+        "path": "/layers/308",
+        "remove": true
+      },
+      {
+        "path": "/layers/307",
+        "remove": true
+      },
+      {
+        "path": "/layers/306",
+        "remove": true
+      },
+      {
+        "path": "/layers/305",
+        "remove": true
+      },
+      {
+        "path": "/layers/304",
+        "remove": true
+      },
+      {
+        "path": "/layers/303",
+        "remove": true
+      },
+      {
+        "path": "/layers/302",
+        "remove": true
+      },
+      {
+        "path": "/layers/301",
+        "remove": true
+      },
+      {
+        "path": "/layers/300",
+        "remove": true
+      },
+      {
+        "path": "/layers/75",
+        "remove": true
+      }
+    ],
+    "fathoms_dusk": [
+      {
+        "path": "/layers/312",
+        "remove": true
+      },
+      {
+        "path": "/layers/311",
+        "remove": true
+      },
+      {
+        "path": "/layers/310",
+        "remove": true
+      },
+      {
+        "path": "/layers/309",
+        "remove": true
+      },
+      {
+        "path": "/layers/308",
+        "remove": true
+      },
+      {
+        "path": "/layers/307",
+        "remove": true
+      },
+      {
+        "path": "/layers/306",
+        "remove": true
+      },
+      {
+        "path": "/layers/305",
+        "remove": true
+      },
+      {
+        "path": "/layers/304",
+        "remove": true
+      },
+      {
+        "path": "/layers/303",
+        "remove": true
+      },
+      {
+        "path": "/layers/302",
+        "remove": true
+      },
+      {
+        "path": "/layers/301",
+        "remove": true
+      },
+      {
+        "path": "/layers/300",
+        "remove": true
+      },
+      {
+        "path": "/layers/75",
+        "remove": true
+      }
+    ],
+    "fathoms_dusk_shom": [
+      {
+        "path": "/layers/312",
+        "remove": true
+      },
+      {
+        "path": "/layers/311",
+        "remove": true
+      },
+      {
+        "path": "/layers/310",
+        "remove": true
+      },
+      {
+        "path": "/layers/309",
+        "remove": true
+      },
+      {
+        "path": "/layers/308",
+        "remove": true
+      },
+      {
+        "path": "/layers/307",
+        "remove": true
+      },
+      {
+        "path": "/layers/306",
+        "remove": true
+      },
+      {
+        "path": "/layers/305",
+        "remove": true
+      },
+      {
+        "path": "/layers/304",
+        "remove": true
+      },
+      {
+        "path": "/layers/303",
+        "remove": true
+      },
+      {
+        "path": "/layers/302",
+        "remove": true
+      },
+      {
+        "path": "/layers/301",
+        "remove": true
+      },
+      {
+        "path": "/layers/300",
+        "remove": true
+      },
+      {
+        "path": "/layers/75",
+        "remove": true
+      }
+    ],
+    "fathoms_dusk_sweden": [
+      {
+        "path": "/layers/312",
+        "remove": true
+      },
+      {
+        "path": "/layers/311",
+        "remove": true
+      },
+      {
+        "path": "/layers/310",
+        "remove": true
+      },
+      {
+        "path": "/layers/309",
+        "remove": true
+      },
+      {
+        "path": "/layers/308",
+        "remove": true
+      },
+      {
+        "path": "/layers/307",
+        "remove": true
+      },
+      {
+        "path": "/layers/306",
+        "remove": true
+      },
+      {
+        "path": "/layers/305",
+        "remove": true
+      },
+      {
+        "path": "/layers/304",
+        "remove": true
+      },
+      {
+        "path": "/layers/303",
+        "remove": true
+      },
+      {
+        "path": "/layers/302",
+        "remove": true
+      },
+      {
+        "path": "/layers/301",
+        "remove": true
+      },
+      {
+        "path": "/layers/300",
+        "remove": true
+      },
+      {
+        "path": "/layers/75",
+        "remove": true
+      }
+    ],
+    "fathoms_night": [
+      {
+        "path": "/layers/312",
+        "remove": true
+      },
+      {
+        "path": "/layers/311",
+        "remove": true
+      },
+      {
+        "path": "/layers/310",
+        "remove": true
+      },
+      {
+        "path": "/layers/309",
+        "remove": true
+      },
+      {
+        "path": "/layers/308",
+        "remove": true
+      },
+      {
+        "path": "/layers/307",
+        "remove": true
+      },
+      {
+        "path": "/layers/306",
+        "remove": true
+      },
+      {
+        "path": "/layers/305",
+        "remove": true
+      },
+      {
+        "path": "/layers/304",
+        "remove": true
+      },
+      {
+        "path": "/layers/303",
+        "remove": true
+      },
+      {
+        "path": "/layers/302",
+        "remove": true
+      },
+      {
+        "path": "/layers/301",
+        "remove": true
+      },
+      {
+        "path": "/layers/300",
+        "remove": true
+      },
+      {
+        "path": "/layers/75",
+        "remove": true
+      }
+    ],
+    "fathoms_night_shom": [
+      {
+        "path": "/layers/312",
+        "remove": true
+      },
+      {
+        "path": "/layers/311",
+        "remove": true
+      },
+      {
+        "path": "/layers/310",
+        "remove": true
+      },
+      {
+        "path": "/layers/309",
+        "remove": true
+      },
+      {
+        "path": "/layers/308",
+        "remove": true
+      },
+      {
+        "path": "/layers/307",
+        "remove": true
+      },
+      {
+        "path": "/layers/306",
+        "remove": true
+      },
+      {
+        "path": "/layers/305",
+        "remove": true
+      },
+      {
+        "path": "/layers/304",
+        "remove": true
+      },
+      {
+        "path": "/layers/303",
+        "remove": true
+      },
+      {
+        "path": "/layers/302",
+        "remove": true
+      },
+      {
+        "path": "/layers/301",
+        "remove": true
+      },
+      {
+        "path": "/layers/300",
+        "remove": true
+      },
+      {
+        "path": "/layers/75",
+        "remove": true
+      }
+    ],
+    "fathoms_night_sweden": [
+      {
+        "path": "/layers/312",
+        "remove": true
+      },
+      {
+        "path": "/layers/311",
+        "remove": true
+      },
+      {
+        "path": "/layers/310",
+        "remove": true
+      },
+      {
+        "path": "/layers/309",
+        "remove": true
+      },
+      {
+        "path": "/layers/308",
+        "remove": true
+      },
+      {
+        "path": "/layers/307",
+        "remove": true
+      },
+      {
+        "path": "/layers/306",
+        "remove": true
+      },
+      {
+        "path": "/layers/305",
+        "remove": true
+      },
+      {
+        "path": "/layers/304",
+        "remove": true
+      },
+      {
+        "path": "/layers/303",
+        "remove": true
+      },
+      {
+        "path": "/layers/302",
+        "remove": true
+      },
+      {
+        "path": "/layers/301",
+        "remove": true
+      },
+      {
+        "path": "/layers/300",
+        "remove": true
+      },
+      {
+        "path": "/layers/75",
+        "remove": true
+      }
+    ],
+    "feet_day": [
+      {
+        "path": "/layers/308",
+        "remove": true
+      },
+      {
+        "path": "/layers/307",
+        "remove": true
+      },
+      {
+        "path": "/layers/306",
+        "remove": true
+      },
+      {
+        "path": "/layers/305",
+        "remove": true
+      },
+      {
+        "path": "/layers/304",
+        "remove": true
+      },
+      {
+        "path": "/layers/303",
+        "remove": true
+      },
+      {
+        "path": "/layers/302",
+        "remove": true
+      },
+      {
+        "path": "/layers/301",
+        "remove": true
+      },
+      {
+        "path": "/layers/300",
+        "remove": true
+      },
+      {
+        "path": "/layers/299",
+        "remove": true
+      },
+      {
+        "path": "/layers/298",
+        "remove": true
+      },
+      {
+        "path": "/layers/297",
+        "remove": true
+      },
+      {
+        "path": "/layers/296",
+        "remove": true
+      },
+      {
+        "path": "/layers/75",
+        "remove": true
+      }
+    ],
+    "feet_day_shom": [
+      {
+        "path": "/layers/308",
+        "remove": true
+      },
+      {
+        "path": "/layers/307",
+        "remove": true
+      },
+      {
+        "path": "/layers/306",
+        "remove": true
+      },
+      {
+        "path": "/layers/305",
+        "remove": true
+      },
+      {
+        "path": "/layers/304",
+        "remove": true
+      },
+      {
+        "path": "/layers/303",
+        "remove": true
+      },
+      {
+        "path": "/layers/302",
+        "remove": true
+      },
+      {
+        "path": "/layers/301",
+        "remove": true
+      },
+      {
+        "path": "/layers/300",
+        "remove": true
+      },
+      {
+        "path": "/layers/299",
+        "remove": true
+      },
+      {
+        "path": "/layers/298",
+        "remove": true
+      },
+      {
+        "path": "/layers/297",
+        "remove": true
+      },
+      {
+        "path": "/layers/296",
+        "remove": true
+      },
+      {
+        "path": "/layers/75",
+        "remove": true
+      }
+    ],
+    "feet_day_sweden": [
+      {
+        "path": "/layers/308",
+        "remove": true
+      },
+      {
+        "path": "/layers/307",
+        "remove": true
+      },
+      {
+        "path": "/layers/306",
+        "remove": true
+      },
+      {
+        "path": "/layers/305",
+        "remove": true
+      },
+      {
+        "path": "/layers/304",
+        "remove": true
+      },
+      {
+        "path": "/layers/303",
+        "remove": true
+      },
+      {
+        "path": "/layers/302",
+        "remove": true
+      },
+      {
+        "path": "/layers/301",
+        "remove": true
+      },
+      {
+        "path": "/layers/300",
+        "remove": true
+      },
+      {
+        "path": "/layers/299",
+        "remove": true
+      },
+      {
+        "path": "/layers/298",
+        "remove": true
+      },
+      {
+        "path": "/layers/297",
+        "remove": true
+      },
+      {
+        "path": "/layers/296",
+        "remove": true
+      },
+      {
+        "path": "/layers/75",
+        "remove": true
+      }
+    ],
+    "feet_dusk": [
+      {
+        "path": "/layers/308",
+        "remove": true
+      },
+      {
+        "path": "/layers/307",
+        "remove": true
+      },
+      {
+        "path": "/layers/306",
+        "remove": true
+      },
+      {
+        "path": "/layers/305",
+        "remove": true
+      },
+      {
+        "path": "/layers/304",
+        "remove": true
+      },
+      {
+        "path": "/layers/303",
+        "remove": true
+      },
+      {
+        "path": "/layers/302",
+        "remove": true
+      },
+      {
+        "path": "/layers/301",
+        "remove": true
+      },
+      {
+        "path": "/layers/300",
+        "remove": true
+      },
+      {
+        "path": "/layers/299",
+        "remove": true
+      },
+      {
+        "path": "/layers/298",
+        "remove": true
+      },
+      {
+        "path": "/layers/297",
+        "remove": true
+      },
+      {
+        "path": "/layers/296",
+        "remove": true
+      },
+      {
+        "path": "/layers/75",
+        "remove": true
+      }
+    ],
+    "feet_dusk_shom": [
+      {
+        "path": "/layers/308",
+        "remove": true
+      },
+      {
+        "path": "/layers/307",
+        "remove": true
+      },
+      {
+        "path": "/layers/306",
+        "remove": true
+      },
+      {
+        "path": "/layers/305",
+        "remove": true
+      },
+      {
+        "path": "/layers/304",
+        "remove": true
+      },
+      {
+        "path": "/layers/303",
+        "remove": true
+      },
+      {
+        "path": "/layers/302",
+        "remove": true
+      },
+      {
+        "path": "/layers/301",
+        "remove": true
+      },
+      {
+        "path": "/layers/300",
+        "remove": true
+      },
+      {
+        "path": "/layers/299",
+        "remove": true
+      },
+      {
+        "path": "/layers/298",
+        "remove": true
+      },
+      {
+        "path": "/layers/297",
+        "remove": true
+      },
+      {
+        "path": "/layers/296",
+        "remove": true
+      },
+      {
+        "path": "/layers/75",
+        "remove": true
+      }
+    ],
+    "feet_dusk_sweden": [
+      {
+        "path": "/layers/308",
+        "remove": true
+      },
+      {
+        "path": "/layers/307",
+        "remove": true
+      },
+      {
+        "path": "/layers/306",
+        "remove": true
+      },
+      {
+        "path": "/layers/305",
+        "remove": true
+      },
+      {
+        "path": "/layers/304",
+        "remove": true
+      },
+      {
+        "path": "/layers/303",
+        "remove": true
+      },
+      {
+        "path": "/layers/302",
+        "remove": true
+      },
+      {
+        "path": "/layers/301",
+        "remove": true
+      },
+      {
+        "path": "/layers/300",
+        "remove": true
+      },
+      {
+        "path": "/layers/299",
+        "remove": true
+      },
+      {
+        "path": "/layers/298",
+        "remove": true
+      },
+      {
+        "path": "/layers/297",
+        "remove": true
+      },
+      {
+        "path": "/layers/296",
+        "remove": true
+      },
+      {
+        "path": "/layers/75",
+        "remove": true
+      }
+    ],
+    "feet_night": [
+      {
+        "path": "/layers/308",
+        "remove": true
+      },
+      {
+        "path": "/layers/307",
+        "remove": true
+      },
+      {
+        "path": "/layers/306",
+        "remove": true
+      },
+      {
+        "path": "/layers/305",
+        "remove": true
+      },
+      {
+        "path": "/layers/304",
+        "remove": true
+      },
+      {
+        "path": "/layers/303",
+        "remove": true
+      },
+      {
+        "path": "/layers/302",
+        "remove": true
+      },
+      {
+        "path": "/layers/301",
+        "remove": true
+      },
+      {
+        "path": "/layers/300",
+        "remove": true
+      },
+      {
+        "path": "/layers/299",
+        "remove": true
+      },
+      {
+        "path": "/layers/298",
+        "remove": true
+      },
+      {
+        "path": "/layers/297",
+        "remove": true
+      },
+      {
+        "path": "/layers/296",
+        "remove": true
+      },
+      {
+        "path": "/layers/75",
+        "remove": true
+      }
+    ],
+    "feet_night_shom": [
+      {
+        "path": "/layers/308",
+        "remove": true
+      },
+      {
+        "path": "/layers/307",
+        "remove": true
+      },
+      {
+        "path": "/layers/306",
+        "remove": true
+      },
+      {
+        "path": "/layers/305",
+        "remove": true
+      },
+      {
+        "path": "/layers/304",
+        "remove": true
+      },
+      {
+        "path": "/layers/303",
+        "remove": true
+      },
+      {
+        "path": "/layers/302",
+        "remove": true
+      },
+      {
+        "path": "/layers/301",
+        "remove": true
+      },
+      {
+        "path": "/layers/300",
+        "remove": true
+      },
+      {
+        "path": "/layers/299",
+        "remove": true
+      },
+      {
+        "path": "/layers/298",
+        "remove": true
+      },
+      {
+        "path": "/layers/297",
+        "remove": true
+      },
+      {
+        "path": "/layers/296",
+        "remove": true
+      },
+      {
+        "path": "/layers/75",
+        "remove": true
+      }
+    ],
+    "feet_night_sweden": [
+      {
+        "path": "/layers/308",
+        "remove": true
+      },
+      {
+        "path": "/layers/307",
+        "remove": true
+      },
+      {
+        "path": "/layers/306",
+        "remove": true
+      },
+      {
+        "path": "/layers/305",
+        "remove": true
+      },
+      {
+        "path": "/layers/304",
+        "remove": true
+      },
+      {
+        "path": "/layers/303",
+        "remove": true
+      },
+      {
+        "path": "/layers/302",
+        "remove": true
+      },
+      {
+        "path": "/layers/301",
+        "remove": true
+      },
+      {
+        "path": "/layers/300",
+        "remove": true
+      },
+      {
+        "path": "/layers/299",
+        "remove": true
+      },
+      {
+        "path": "/layers/298",
+        "remove": true
+      },
+      {
+        "path": "/layers/297",
+        "remove": true
+      },
+      {
+        "path": "/layers/296",
+        "remove": true
+      },
+      {
+        "path": "/layers/75",
+        "remove": true
+      }
+    ],
+    "meters_day": [
+      {
+        "path": "/layers/312",
+        "remove": true
+      },
+      {
+        "path": "/layers/311",
+        "remove": true
+      },
+      {
+        "path": "/layers/310",
+        "remove": true
+      },
+      {
+        "path": "/layers/309",
+        "remove": true
+      },
+      {
+        "path": "/layers/308",
+        "remove": true
+      },
+      {
+        "path": "/layers/307",
+        "remove": true
+      },
+      {
+        "path": "/layers/306",
+        "remove": true
+      },
+      {
+        "path": "/layers/305",
+        "remove": true
+      },
+      {
+        "path": "/layers/304",
+        "remove": true
+      },
+      {
+        "path": "/layers/303",
+        "remove": true
+      },
+      {
+        "path": "/layers/302",
+        "remove": true
+      },
+      {
+        "path": "/layers/301",
+        "remove": true
+      },
+      {
+        "path": "/layers/300",
+        "remove": true
+      },
+      {
+        "path": "/layers/75",
+        "remove": true
+      }
+    ],
+    "meters_day_shom": [
+      {
+        "path": "/layers/312",
+        "remove": true
+      },
+      {
+        "path": "/layers/311",
+        "remove": true
+      },
+      {
+        "path": "/layers/310",
+        "remove": true
+      },
+      {
+        "path": "/layers/309",
+        "remove": true
+      },
+      {
+        "path": "/layers/308",
+        "remove": true
+      },
+      {
+        "path": "/layers/307",
+        "remove": true
+      },
+      {
+        "path": "/layers/306",
+        "remove": true
+      },
+      {
+        "path": "/layers/305",
+        "remove": true
+      },
+      {
+        "path": "/layers/304",
+        "remove": true
+      },
+      {
+        "path": "/layers/303",
+        "remove": true
+      },
+      {
+        "path": "/layers/302",
+        "remove": true
+      },
+      {
+        "path": "/layers/301",
+        "remove": true
+      },
+      {
+        "path": "/layers/300",
+        "remove": true
+      },
+      {
+        "path": "/layers/75",
+        "remove": true
+      }
+    ],
+    "meters_day_sweden": [
+      {
+        "path": "/layers/312",
+        "remove": true
+      },
+      {
+        "path": "/layers/311",
+        "remove": true
+      },
+      {
+        "path": "/layers/310",
+        "remove": true
+      },
+      {
+        "path": "/layers/309",
+        "remove": true
+      },
+      {
+        "path": "/layers/308",
+        "remove": true
+      },
+      {
+        "path": "/layers/307",
+        "remove": true
+      },
+      {
+        "path": "/layers/306",
+        "remove": true
+      },
+      {
+        "path": "/layers/305",
+        "remove": true
+      },
+      {
+        "path": "/layers/304",
+        "remove": true
+      },
+      {
+        "path": "/layers/303",
+        "remove": true
+      },
+      {
+        "path": "/layers/302",
+        "remove": true
+      },
+      {
+        "path": "/layers/301",
+        "remove": true
+      },
+      {
+        "path": "/layers/300",
+        "remove": true
+      },
+      {
+        "path": "/layers/75",
+        "remove": true
+      }
+    ],
+    "meters_day_unknown_custom": [
+      {
+        "path": "/layers/312",
+        "remove": true
+      },
+      {
+        "path": "/layers/311",
+        "remove": true
+      },
+      {
+        "path": "/layers/310",
+        "remove": true
+      },
+      {
+        "path": "/layers/309",
+        "remove": true
+      },
+      {
+        "path": "/layers/308",
+        "remove": true
+      },
+      {
+        "path": "/layers/307",
+        "remove": true
+      },
+      {
+        "path": "/layers/306",
+        "remove": true
+      },
+      {
+        "path": "/layers/305",
+        "remove": true
+      },
+      {
+        "path": "/layers/304",
+        "remove": true
+      },
+      {
+        "path": "/layers/303",
+        "remove": true
+      },
+      {
+        "path": "/layers/302",
+        "remove": true
+      },
+      {
+        "path": "/layers/301",
+        "remove": true
+      },
+      {
+        "path": "/layers/300",
+        "remove": true
+      },
+      {
+        "path": "/layers/75",
+        "remove": true
+      }
+    ],
+    "meters_dusk": [
+      {
+        "path": "/layers/312",
+        "remove": true
+      },
+      {
+        "path": "/layers/311",
+        "remove": true
+      },
+      {
+        "path": "/layers/310",
+        "remove": true
+      },
+      {
+        "path": "/layers/309",
+        "remove": true
+      },
+      {
+        "path": "/layers/308",
+        "remove": true
+      },
+      {
+        "path": "/layers/307",
+        "remove": true
+      },
+      {
+        "path": "/layers/306",
+        "remove": true
+      },
+      {
+        "path": "/layers/305",
+        "remove": true
+      },
+      {
+        "path": "/layers/304",
+        "remove": true
+      },
+      {
+        "path": "/layers/303",
+        "remove": true
+      },
+      {
+        "path": "/layers/302",
+        "remove": true
+      },
+      {
+        "path": "/layers/301",
+        "remove": true
+      },
+      {
+        "path": "/layers/300",
+        "remove": true
+      },
+      {
+        "path": "/layers/75",
+        "remove": true
+      }
+    ],
+    "meters_dusk_shom": [
+      {
+        "path": "/layers/312",
+        "remove": true
+      },
+      {
+        "path": "/layers/311",
+        "remove": true
+      },
+      {
+        "path": "/layers/310",
+        "remove": true
+      },
+      {
+        "path": "/layers/309",
+        "remove": true
+      },
+      {
+        "path": "/layers/308",
+        "remove": true
+      },
+      {
+        "path": "/layers/307",
+        "remove": true
+      },
+      {
+        "path": "/layers/306",
+        "remove": true
+      },
+      {
+        "path": "/layers/305",
+        "remove": true
+      },
+      {
+        "path": "/layers/304",
+        "remove": true
+      },
+      {
+        "path": "/layers/303",
+        "remove": true
+      },
+      {
+        "path": "/layers/302",
+        "remove": true
+      },
+      {
+        "path": "/layers/301",
+        "remove": true
+      },
+      {
+        "path": "/layers/300",
+        "remove": true
+      },
+      {
+        "path": "/layers/75",
+        "remove": true
+      }
+    ],
+    "meters_dusk_sweden": [
+      {
+        "path": "/layers/312",
+        "remove": true
+      },
+      {
+        "path": "/layers/311",
+        "remove": true
+      },
+      {
+        "path": "/layers/310",
+        "remove": true
+      },
+      {
+        "path": "/layers/309",
+        "remove": true
+      },
+      {
+        "path": "/layers/308",
+        "remove": true
+      },
+      {
+        "path": "/layers/307",
+        "remove": true
+      },
+      {
+        "path": "/layers/306",
+        "remove": true
+      },
+      {
+        "path": "/layers/305",
+        "remove": true
+      },
+      {
+        "path": "/layers/304",
+        "remove": true
+      },
+      {
+        "path": "/layers/303",
+        "remove": true
+      },
+      {
+        "path": "/layers/302",
+        "remove": true
+      },
+      {
+        "path": "/layers/301",
+        "remove": true
+      },
+      {
+        "path": "/layers/300",
+        "remove": true
+      },
+      {
+        "path": "/layers/75",
+        "remove": true
+      }
+    ],
+    "meters_night": [
+      {
+        "path": "/layers/312",
+        "remove": true
+      },
+      {
+        "path": "/layers/311",
+        "remove": true
+      },
+      {
+        "path": "/layers/310",
+        "remove": true
+      },
+      {
+        "path": "/layers/309",
+        "remove": true
+      },
+      {
+        "path": "/layers/308",
+        "remove": true
+      },
+      {
+        "path": "/layers/307",
+        "remove": true
+      },
+      {
+        "path": "/layers/306",
+        "remove": true
+      },
+      {
+        "path": "/layers/305",
+        "remove": true
+      },
+      {
+        "path": "/layers/304",
+        "remove": true
+      },
+      {
+        "path": "/layers/303",
+        "remove": true
+      },
+      {
+        "path": "/layers/302",
+        "remove": true
+      },
+      {
+        "path": "/layers/301",
+        "remove": true
+      },
+      {
+        "path": "/layers/300",
+        "remove": true
+      },
+      {
+        "path": "/layers/75",
+        "remove": true
+      }
+    ],
+    "meters_night_shom": [
+      {
+        "path": "/layers/312",
+        "remove": true
+      },
+      {
+        "path": "/layers/311",
+        "remove": true
+      },
+      {
+        "path": "/layers/310",
+        "remove": true
+      },
+      {
+        "path": "/layers/309",
+        "remove": true
+      },
+      {
+        "path": "/layers/308",
+        "remove": true
+      },
+      {
+        "path": "/layers/307",
+        "remove": true
+      },
+      {
+        "path": "/layers/306",
+        "remove": true
+      },
+      {
+        "path": "/layers/305",
+        "remove": true
+      },
+      {
+        "path": "/layers/304",
+        "remove": true
+      },
+      {
+        "path": "/layers/303",
+        "remove": true
+      },
+      {
+        "path": "/layers/302",
+        "remove": true
+      },
+      {
+        "path": "/layers/301",
+        "remove": true
+      },
+      {
+        "path": "/layers/300",
+        "remove": true
+      },
+      {
+        "path": "/layers/75",
+        "remove": true
+      }
+    ],
+    "meters_night_sweden": [
+      {
+        "path": "/layers/312",
+        "remove": true
+      },
+      {
+        "path": "/layers/311",
+        "remove": true
+      },
+      {
+        "path": "/layers/310",
+        "remove": true
+      },
+      {
+        "path": "/layers/309",
+        "remove": true
+      },
+      {
+        "path": "/layers/308",
+        "remove": true
+      },
+      {
+        "path": "/layers/307",
+        "remove": true
+      },
+      {
+        "path": "/layers/306",
+        "remove": true
+      },
+      {
+        "path": "/layers/305",
+        "remove": true
+      },
+      {
+        "path": "/layers/304",
+        "remove": true
+      },
+      {
+        "path": "/layers/303",
+        "remove": true
+      },
+      {
+        "path": "/layers/302",
+        "remove": true
+      },
+      {
+        "path": "/layers/301",
+        "remove": true
+      },
+      {
+        "path": "/layers/300",
+        "remove": true
+      },
+      {
+        "path": "/layers/75",
+        "remove": true
+      }
+    ]
+  }
+}

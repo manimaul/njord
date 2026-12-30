@@ -366,3 +366,98 @@ fn diff(expected: &Value, actual: &Value) -> Result<(), String> {
         Some(d) => Err(d),
     }
 }
+
+/// Whether a legacy `["all", …]` filter of comparisons on METERS passes for a point of that depth.
+fn passes(filter: &Value, meters: f64) -> bool {
+    filter.as_array().unwrap()[1..].iter().all(|f| {
+        if f[1] == "$type" {
+            return f == &json!(["==", "$type", "Point"]);
+        }
+        assert_eq!(f[1], "METERS", "{f}");
+        let limit = f[2].as_f64().unwrap();
+        match f[0].as_str().unwrap() {
+            "<" => meters < limit,
+            "<=" => meters <= limit,
+            ">" => meters > limit,
+            ">=" => meters >= limit,
+            other => panic!("unexpected operator {other}"),
+        }
+    })
+}
+
+/// Every depth of SOUNDG and OBSTRN is drawn by exactly one layer, a depth at or below the safety
+/// depth by the shallow one, in every unit and also when the deep depth is configured below the
+/// safety depth.
+#[test]
+fn each_depth_is_in_one_band() {
+    for (safety_depth, deep_depth) in [(6.0, 9.0), (9.0, 6.0), (2.4, 2.4)] {
+        let config = SymbologyConfig {
+            safety_depth,
+            deep_depth,
+            ..Default::default()
+        };
+        let factory = LayerFactory::new(config, colors());
+        for depth in [Depth::Meters, Depth::Feet, Depth::Fathoms] {
+            let layers = factory.layers(depth, &Theme::Mode(ThemeMode::Day));
+            for class in ["SOUNDG", "OBSTRN"] {
+                let labels: Vec<_> = layers
+                    .iter()
+                    .filter(|l| l.source_layer.as_deref() == Some(class))
+                    .filter(|l| l.layout.as_ref().is_some_and(|l| l.text_field.is_some()))
+                    .collect();
+                assert_eq!(labels.len(), 3, "{class}");
+                for tenths in -50..1000 {
+                    let meters = f64::from(tenths) / 10.0;
+                    let ids: Vec<_> = labels
+                        .iter()
+                        .filter(|l| passes(l.filter.as_ref().unwrap(), meters))
+                        .map(|l| l.id.as_str())
+                        .collect();
+                    assert_eq!(ids.len(), 1, "{class} {meters} m: {ids:?}");
+                    let shallow = meters <= f64::from(safety_depth) + 1e-6;
+                    assert_eq!(ids[0].ends_with("_shallow"), shallow, "{class} {meters} m");
+                }
+            }
+        }
+    }
+}
+
+/// MapLibre places the last layer's labels first: a shallow sounding gives way to clearances alone,
+/// and deeper bands to shallower ones. No depth label may overlap.
+#[test]
+fn shallow_depths_win_placement() {
+    let layers = factory().layers(Depth::Meters, &Theme::Mode(ThemeMode::Day));
+    let at = |id: &str| layers.iter().position(|l| l.id == id).expect(id);
+    let order = [
+        "SOUNDG_meters_deep",
+        "SOUNDG_meters_medium",
+        "LIGHTS_description",
+        "BRIDGE_NAME",
+        "OBSTRN_meters_shallow",
+        "SOUNDG_meters_shallow",
+        "BRIDGE_CLEARANCE_vertical",
+    ];
+    assert!(order.is_sorted_by_key(|id| at(id)), "{order:?}");
+    for id in order.iter().filter(|id| id.contains("_meters_")) {
+        let layout = layers[at(id)].layout.as_ref().unwrap();
+        assert_eq!(layout.text_allow_overlap, Some(false), "{id}");
+        assert_eq!(
+            layout.symbol_sort_key,
+            Some(json!(["get", "METERS"])),
+            "{id}"
+        );
+    }
+}
+
+/// The font holds the lowered digits the tenths are drawn with; without them 5.4 m reads as 5.
+#[test]
+fn the_font_has_the_subscript_digits() {
+    let path = njord_testdata::repo_root()
+        .join("crates/njord-server/resources/www/fonts/Roboto Bold/8192-8447.pbf");
+    let font = std::fs::read(path).unwrap();
+    for digit in 0..10u8 {
+        // Field 1 (the glyph's id) as a varint: U+2080 + digit.
+        let id = [0x08, 0x80 | digit, 0x41];
+        assert!(font.windows(3).any(|w| w == id), "no U+208{digit}");
+    }
+}

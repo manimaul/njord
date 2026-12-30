@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **Fewer depth labels, and the shallower depth always wins.** The design is in
+  `docs/SOUNDING_DECLUTTER.md`.
+  - Depths deeper than `safetyDepth` keep more space around them, so fewer show until the user zooms in.
+    A depth at or below it gives way only to a shallower sounding or a clearance label, and is placed
+    before light descriptions and names. No depth label overlaps another.
+  - A depth is one label. Its tenths (or feet, after fathoms) were a label of their own, so a crowded
+    chart could show half a depth.
+  - The conspicuous color now ends at `safetyDepth`, as S-52 has it, and not at `deepDepth`.
+  - A light description that would collide tries other spots beside its light before it is hidden.
+  - **The style needs the new `Roboto Bold/8192-8447.pbf`**, which holds the lowered digits. A client
+    that bundles the style must fetch the style and that file together, or it draws 5.4 m as 5. The
+    tiles are unchanged.
 - **Buoys, light floats, beacons, daymarks and control points are no longer labeled with their
   names**, to declutter the chart. The style has no label layer for `BOYCAR`, `BOYINB`, `BOYISD`,
   `BOYLAT`, `BOYSAW`, `BOYSPP`, `LITFLT`, `BCNCAR`, `BCNISD`, `BCNLAT`, `BCNSAW`, `BCNSPP`, `DAYMAR`

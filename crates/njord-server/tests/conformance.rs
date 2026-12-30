@@ -293,6 +293,11 @@ fn expected(golden: &Value) -> Map<String, Value> {
                 let path = step["path"].as_str().unwrap();
                 if step["remove"] == true {
                     remove_at(body, path);
+                } else if step["insert"] == true {
+                    insert_at(body, path, step["value"].clone());
+                } else if let Some(from) = step["from"].as_str() {
+                    let moved = remove_at(body, from);
+                    insert_at(body, path, moved);
                 } else {
                     set_at(body, path, step["value"].clone());
                 }
@@ -318,23 +323,35 @@ fn set_at(body: &mut Value, path: &str, value: Value) {
 }
 
 /// `engine.patched` for one `remove` step: takes the member that the JSON pointer `path` names out
-/// of `body`.
+/// of `body` and returns it.
 ///
 /// # Panics
 ///
 /// Panics when `body` has no such member: a golden's patch that names no member of its own
 /// recorded body is a broken golden.
-fn remove_at(body: &mut Value, path: &str) {
+fn remove_at(body: &mut Value, path: &str) -> Value {
     let (node, last) = parent_of(body, path);
     match node {
-        Value::Array(items) => {
-            items.remove(last.parse::<usize>().unwrap());
-        }
-        other => {
-            let removed = other.as_object_mut().unwrap().remove(&last);
-            assert!(removed.is_some(), "{path} names no member");
-        }
+        Value::Array(items) => items.remove(last.parse::<usize>().unwrap()),
+        other => other
+            .as_object_mut()
+            .unwrap()
+            .remove(&last)
+            .unwrap_or_else(|| panic!("{path} names no member")),
     }
+}
+
+/// `engine.patched` for one `insert` step: puts `value` in a list of `body`, before the member that
+/// the JSON pointer `path` names.
+///
+/// # Panics
+///
+/// Panics when `path` does not lead to a place in a list.
+fn insert_at(body: &mut Value, path: &str, value: Value) {
+    let (node, last) = parent_of(body, path);
+    node.as_array_mut()
+        .unwrap()
+        .insert(last.parse::<usize>().unwrap(), value);
 }
 
 /// The node of `body` that holds the member the JSON pointer `path` names, and that member's key

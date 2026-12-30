@@ -16,17 +16,32 @@
 //! Distinction:
 //! depth area; wreck; underwater/awash rock; obstruction;
 //!
-//! Drying heights (S-52 PresLib SNDFRM04): the depth parts in the tile are negative, so every text
-//! field renders `abs` of its part - the digits are drawn positive, never with a minus sign - the
-//! shallow colour applies (a negative value is always under the safety depth) and the layers that
-//! draw the whole number carry the SOUNDSA1 underline, fitted to the digits with icon-text-fit.
+//! S-52 PresLib `SNDFRM03` draws a depth at or below the safety depth in the conspicuous SNDG2 and
+//! a deeper one in grey SNDG1. The labels come in three bands ([`DepthBand`]) that also decide which
+//! labels a crowded chart keeps: labels never overlap, and the shallower depth wins. S-52's own
+//! thinning is SCAMIN, which the tiles already honor; the rest is njord's, and hides only labels, never
+//! data (`docs/SOUNDING_DECLUTTER.md`).
+//!
+//! Drying heights: the depth parts in the tile are negative, so every text field renders `abs` of its
+//! part - the digits are drawn positive, never with a minus sign - in the shallow band, with the
+//! SOUNDSA1 underline fitted to the label with icon-text-fit.
 //!
 //! The text layers here are `pub` because [`obstrn`](crate::layers::obstrn) reuses them.
 
+use crate::SymbologyConfig;
 use crate::layers::prelude::*;
 
 const TEXT_SIZE: f32 = 16.0;
 
+/// The size of the tenths (or feet, after fathoms) relative to the whole number.
+const SUBSCRIPT_SCALE: f64 = 0.75;
+
+/// The digits 0 to 9 lowered: glyphs `fonts/subscript_digits.py` adds to Roboto Bold. They are the
+/// font's work because MapLibre Native can shrink part of a label but not lower it, and "5.4" with
+/// both digits on one line reads as 54.
+const SUBSCRIPT_DIGITS: [&str; 10] = ["₀", "₁", "₂", "₃", "₄", "₅", "₆", "₇", "₈", "₉"];
+
+/// The soundings deeper than the safety depth. [`SoundgShallow`] draws the others.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Soundg;
 
@@ -37,32 +52,134 @@ impl Layerable for Soundg {
         }
     }
 
+    /// MapLibre places the last layer's labels first, so medium depths win over deep ones.
     fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {
-        text_layers(b)
+        vec![
+            text_layer(b, DepthBand::Deep, Some(16.0)),
+            text_layer(b, DepthBand::Medium, Some(8.0)),
+        ]
     }
 }
 
-/// The depth text layers for the builder's depth unit.
-pub fn text_layers(b: &LayerBuilder) -> Vec<Layer> {
-    let key = b.key;
-    match b.depth {
-        Depth::Fathoms => vec![
-            single_text(b, format!("{key}_fathoms"), "FATHOMS", Some("FATHOMS_FT")),
-            primary_text_layer(b, format!("{key}_fathoms_offset"), "FATHOMS", "FATHOMS_FT"),
-            sub_text_layer(b, format!("{key}_fathoms_feet_offset"), "FATHOMS_FT"),
-        ],
-        Depth::Meters => vec![
-            single_text(b, format!("{key}_meters"), "METERS_W", Some("METERS_T")),
-            primary_text_layer(b, format!("{key}_meters_offset"), "METERS_W", "METERS_T"),
-            sub_text_layer(b, format!("{key}_meters_tenths_offset"), "METERS_T"),
-        ],
-        Depth::Feet => vec![single_text(b, format!("{key}_feet"), "FEET", None)],
+/// The soundings at or below the safety depth, registered apart from [`Soundg`] and late, so that
+/// their labels are placed before light descriptions, names and every deeper depth. Only a shallower
+/// sounding or a clearance label can hide one.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct SoundgShallow;
+
+impl Layerable for SoundgShallow {
+    fn source_layer(&self) -> Option<&str> {
+        Some("SOUNDG")
+    }
+
+    fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {
+        vec![text_layer(b, DepthBand::Shallow, None)]
     }
 }
 
-/// Ascending METERS gives shallower (more safety-critical) soundings priority when labels collide.
-fn sort_key_by_depth() -> Value {
-    json!(["get", "METERS"])
+/// Which depths a label layer draws. Every depth is in exactly one band.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DepthBand {
+    /// At or below the safety depth, drying heights included.
+    Shallow,
+    /// Deeper than the safety depth and shallower than the deep depth.
+    Medium,
+    /// The deep depth and deeper, drawn as a whole number.
+    Deep,
+}
+
+impl DepthBand {
+    /// The band's depths, as a filter on the METERS prop. A feature without one is in no band.
+    fn filter(self, config: &SymbologyConfig) -> Value {
+        let safety = float_json(config.safety_depth);
+        // A deep depth configured below the safety depth must not claim a dangerous sounding.
+        let deep = float_json(config.deep_depth.max(config.safety_depth));
+        match self {
+            DepthBand::Shallow => json!([
+                filters::ALL,
+                filters::eq_type_point(),
+                ["<=", "METERS", safety]
+            ]),
+            DepthBand::Medium => json!([
+                filters::ALL,
+                filters::eq_type_point(),
+                [">", "METERS", safety],
+                ["<", "METERS", deep]
+            ]),
+            DepthBand::Deep => json!([
+                filters::ALL,
+                filters::eq_type_point(),
+                [">", "METERS", safety],
+                [">=", "METERS", deep]
+            ]),
+        }
+    }
+
+    fn id(self) -> &'static str {
+        match self {
+            DepthBand::Shallow => "shallow",
+            DepthBand::Medium => "medium",
+            DepthBand::Deep => "deep",
+        }
+    }
+
+    fn color(self) -> Color {
+        match self {
+            DepthBand::Shallow => Color::SNDG2,
+            DepthBand::Medium | DepthBand::Deep => Color::SNDG1,
+        }
+    }
+}
+
+/// One band's depth labels in the builder's depth unit, `<class>_<unit>_<band>`.
+///
+/// Labels are placed in ascending METERS, across tiles too, so within the band the shallower of two
+/// that collide is the one that shows. `padding` is the clear space in pixels a label keeps around
+/// it (MapLibre's default of 2 when `None`): the wider, the fewer labels.
+///
+/// The whole number and its fraction are one label, so that collisions can neither hide half a depth
+/// nor let the fraction of a deeper one win.
+pub fn text_layer(b: &LayerBuilder, band: DepthBand, padding: Option<f32>) -> Layer {
+    let (unit, whole, fraction) = match b.depth {
+        Depth::Fathoms => ("fathoms", "FATHOMS", Some("FATHOMS_FT")),
+        Depth::Meters => ("meters", "METERS_W", Some("METERS_T")),
+        Depth::Feet => ("feet", "FEET", None),
+    };
+    let text = match fraction.filter(|_| band != DepthBand::Deep) {
+        Some(fraction) => json!([
+            "format",
+            abs_text(whole),
+            {},
+            subscript_text(fraction),
+            {"font-scale": SUBSCRIPT_SCALE},
+        ]),
+        None => abs_text(whole),
+    };
+    let layout = Layout {
+        text_font: Some(vec![Font::RobotoBold]),
+        text_anchor: Some(Anchor::Center),
+        text_justify: Some(TextJustify::Center),
+        text_field: Some(text),
+        text_allow_overlap: Some(false),
+        text_ignore_placement: Some(false),
+        text_size: Some(TEXT_SIZE),
+        text_padding: padding,
+        symbol_placement: Some(Placement::Point),
+        symbol_sort_key: Some(json!(["get", "METERS"])),
+        ..Default::default()
+    };
+    Layer {
+        filter: Some(band.filter(b.config())),
+        layout: Some(match band {
+            DepthBand::Shallow => drying_underline(layout),
+            DepthBand::Medium | DepthBand::Deep => layout,
+        }),
+        paint: Some(b.label_paint(band.color(), Color::DEPDW)),
+        ..b.layer(
+            format!("{}_{unit}_{}", b.source_layer, band.id()),
+            LayerType::Symbol,
+        )
+    }
 }
 
 /// The magnitude of a depth part - drying heights are stored negative and drawn without a sign.
@@ -70,14 +187,23 @@ fn abs_text(key: &str) -> Value {
     json!(["to-string", ["abs", ["get", key]]])
 }
 
+/// The magnitude of a one-digit depth part as a lowered digit, nothing for 0.
+fn subscript_text(key: &str) -> Value {
+    json!([
+        "case",
+        ["==", ["get", key], 0],
+        "",
+        ["at", ["abs", ["get", key]], ["literal", SUBSCRIPT_DIGITS]],
+    ])
+}
+
 /// S-52 SOUNDSA1, the drying-height underline, only for negative soundings. An empty image name
 /// resolves to no icon. The sprite is stretchable (see sprites/create_sheet.py) and fitted to the
 /// text box with `icon-text-fit`; the bottom padding keeps the line clear of the text halo.
 ///
 /// The icon takes no part in collision detection (`icon-allow-overlap` and
-/// `icon-ignore-placement`): its fitted box reaches into the subscript digit's box, which is
-/// placed first, and MapLibre would then drop the whole leading-digit symbol. With the icon
-/// exempt, the symbol places on its text alone and the underline shows exactly when the digits do.
+/// `icon-ignore-placement`), so the symbol places on its text alone and the underline shows exactly
+/// when the digits do.
 fn drying_underline(layout: Layout) -> Layout {
     Layout {
         icon_image: Some(json!([
@@ -92,118 +218,4 @@ fn drying_underline(layout: Layout) -> Layout {
         icon_ignore_placement: Some(true),
         ..layout
     }
-}
-
-fn paint(b: &LayerBuilder) -> Paint {
-    Paint {
-        text_color: Some(text_color(b)),
-        text_halo_color: Some(b.color(Color::DEPDW)),
-        text_halo_width: Some(2.5),
-        ..Default::default()
-    }
-}
-
-fn deep_depth(b: &LayerBuilder) -> Value {
-    float_json(b.config().deep_depth)
-}
-
-fn single_text(b: &LayerBuilder, id: String, text_key: &str, sub_text_key: Option<&str>) -> Layer {
-    Layer {
-        filter: Some(match sub_text_key {
-            Some(sub) => json!([
-                filters::ALL,
-                filters::eq_type_point(),
-                [
-                    filters::ANY,
-                    [">=", "METERS", deep_depth(b)],
-                    ["==", sub, 0]
-                ],
-            ]),
-            None => filters::eq_type_point(),
-        }),
-        layout: Some(drying_underline(Layout {
-            text_font: Some(vec![Font::RobotoBold]),
-            text_anchor: Some(Anchor::Center),
-            text_justify: Some(TextJustify::Center),
-            text_field: Some(abs_text(text_key)),
-            text_allow_overlap: Some(false),
-            text_ignore_placement: Some(false),
-            text_size: Some(TEXT_SIZE),
-            symbol_placement: Some(Placement::Point),
-            symbol_sort_key: Some(sort_key_by_depth()),
-            ..Default::default()
-        })),
-        paint: Some(paint(b)),
-        ..b.layer(id, LayerType::Symbol)
-    }
-}
-
-/// Whole-number depth, anchored so it sits up-and-left of the feature point (its own
-/// bottom-right corner offset down from the point) — paired with [`sub_text_layer`], whose
-/// top-left anchor sits just right of the same point, so the smaller fractional digit tucks
-/// in below and to the right of this number regardless of how many digits it has.
-fn primary_text_layer(b: &LayerBuilder, id: String, text_key: &str, sub_text_key: &str) -> Layer {
-    Layer {
-        filter: Some(json!([
-            filters::ALL,
-            filters::eq_type_point(),
-            ["!=", sub_text_key, 0],
-            ["<", "METERS", deep_depth(b)],
-        ])),
-        layout: Some(drying_underline(Layout {
-            text_font: Some(vec![Font::RobotoBold]),
-            text_anchor: Some(Anchor::BottomRight),
-            text_offset: Some(json!([float_json(0.0), float_json(0.6)])),
-            text_justify: Some(TextJustify::Center),
-            text_field: Some(abs_text(text_key)),
-            text_allow_overlap: Some(false),
-            text_ignore_placement: Some(false),
-            text_size: Some(TEXT_SIZE),
-            // Zeroed so the default 2px collision buffer doesn't bridge the intentional ~1-2px
-            // gap to sub_text_layer's box and flag this pair as colliding with each other.
-            text_padding: Some(0.0),
-            symbol_placement: Some(Placement::Point),
-            symbol_sort_key: Some(sort_key_by_depth()),
-            ..Default::default()
-        })),
-        paint: Some(paint(b)),
-        ..b.layer(id, LayerType::Symbol)
-    }
-}
-
-/// The fractional digit. SOUNDSA1 underlines only the leading digits, so no icon here.
-fn sub_text_layer(b: &LayerBuilder, id: String, text_key: &str) -> Layer {
-    Layer {
-        filter: Some(json!([
-            filters::ALL,
-            filters::eq_type_point(),
-            ["!=", text_key, 0],
-            ["<", "METERS", deep_depth(b)],
-        ])),
-        layout: Some(Layout {
-            text_font: Some(vec![Font::RobotoBold]),
-            text_anchor: Some(Anchor::TopLeft),
-            text_offset: Some(json!([float_json(0.1), float_json(0.0)])),
-            text_justify: Some(TextJustify::Center),
-            text_field: Some(abs_text(text_key)),
-            text_allow_overlap: Some(false),
-            text_ignore_placement: Some(false),
-            text_size: Some(TEXT_SIZE - 4.0),
-            text_padding: Some(0.0),
-            symbol_placement: Some(Placement::Point),
-            symbol_sort_key: Some(sort_key_by_depth()),
-            ..Default::default()
-        }),
-        paint: Some(paint(b)),
-        ..b.layer(id, LayerType::Symbol)
-    }
-}
-
-fn text_color(b: &LayerBuilder) -> Value {
-    json!([
-        "case",
-        ["<=", ["get", "METERS"], deep_depth(b)],
-        b.color(Color::SNDG2),
-        b.color(Color::SNDG1),
-    ])
 }

@@ -4,7 +4,8 @@
     "API-2",
     "SY-13",
     "D16",
-    "D17"
+    "D17",
+    "D18"
   ],
   "generator": "StyleFixtureTest.everyStyle",
   "source": "StyleHandler.styleString with the shipped config/application.json thresholds and resources/colors.json",
@@ -5135,21 +5136,9 @@
             }
           },
           {
-            "id": "OBSTRN_feet",
+            "id": "OBSTRN_feet_deep",
             "paint": {
-              "text-color": [
-                "case",
-                [
-                  "<=",
-                  [
-                    "get",
-                    "METERS"
-                  ],
-                  9.0
-                ],
-                "#364147",
-                "#181E21"
-              ],
+              "text-color": "#181E21",
               "text-halo-color": "#000000",
               "text-halo-width": 2.5
             },
@@ -5157,33 +5146,78 @@
             "source": "src_senc",
             "source-layer": "OBSTRN",
             "filter": [
-              "==",
-              "$type",
-              "Point"
+              "all",
+              [
+                "==",
+                "$type",
+                "Point"
+              ],
+              [
+                ">",
+                "METERS",
+                6.0
+              ],
+              [
+                ">=",
+                "METERS",
+                9.0
+              ]
             ],
             "layout": {
-              "icon-image": [
-                "case",
+              "text-font": [
+                "Roboto Bold"
+              ],
+              "text-anchor": "center",
+              "text-justify": "center",
+              "text-field": [
+                "to-string",
                 [
-                  "<",
+                  "abs",
                   [
                     "get",
-                    "METERS"
-                  ],
-                  0
-                ],
-                "SOUNDSA1",
-                ""
+                    "FEET"
+                  ]
+                ]
               ],
-              "icon-text-fit": "both",
-              "icon-text-fit-padding": [
-                0.0,
-                0.0,
-                3.0,
-                0.0
+              "text-allow-overlap": false,
+              "text-ignore-placement": false,
+              "text-size": 16.0,
+              "symbol-placement": "point",
+              "symbol-sort-key": [
+                "get",
+                "METERS"
+              ]
+            }
+          },
+          {
+            "id": "OBSTRN_feet_medium",
+            "paint": {
+              "text-color": "#181E21",
+              "text-halo-color": "#000000",
+              "text-halo-width": 2.5
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "OBSTRN",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Point"
               ],
-              "icon-allow-overlap": true,
-              "icon-ignore-placement": true,
+              [
+                ">",
+                "METERS",
+                6.0
+              ],
+              [
+                "<",
+                "METERS",
+                9.0
+              ]
+            ],
+            "layout": {
               "text-font": [
                 "Roboto Bold"
               ],
@@ -5940,21 +5974,9 @@
             }
           },
           {
-            "id": "SOUNDG_feet",
+            "id": "SOUNDG_feet_deep",
             "paint": {
-              "text-color": [
-                "case",
-                [
-                  "<=",
-                  [
-                    "get",
-                    "METERS"
-                  ],
-                  9.0
-                ],
-                "#364147",
-                "#181E21"
-              ],
+              "text-color": "#181E21",
               "text-halo-color": "#000000",
               "text-halo-width": 2.5
             },
@@ -5962,9 +5984,752 @@
             "source": "src_senc",
             "source-layer": "SOUNDG",
             "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Point"
+              ],
+              [
+                ">",
+                "METERS",
+                6.0
+              ],
+              [
+                ">=",
+                "METERS",
+                9.0
+              ]
+            ],
+            "layout": {
+              "text-font": [
+                "Roboto Bold"
+              ],
+              "text-anchor": "center",
+              "text-justify": "center",
+              "text-field": [
+                "to-string",
+                [
+                  "abs",
+                  [
+                    "get",
+                    "FEET"
+                  ]
+                ]
+              ],
+              "text-allow-overlap": false,
+              "text-ignore-placement": false,
+              "text-size": 16.0,
+              "text-padding": 16.0,
+              "symbol-placement": "point",
+              "symbol-sort-key": [
+                "get",
+                "METERS"
+              ]
+            }
+          },
+          {
+            "id": "SOUNDG_feet_medium",
+            "paint": {
+              "text-color": "#181E21",
+              "text-halo-color": "#000000",
+              "text-halo-width": 2.5
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "SOUNDG",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Point"
+              ],
+              [
+                ">",
+                "METERS",
+                6.0
+              ],
+              [
+                "<",
+                "METERS",
+                9.0
+              ]
+            ],
+            "layout": {
+              "text-font": [
+                "Roboto Bold"
+              ],
+              "text-anchor": "center",
+              "text-justify": "center",
+              "text-field": [
+                "to-string",
+                [
+                  "abs",
+                  [
+                    "get",
+                    "FEET"
+                  ]
+                ]
+              ],
+              "text-allow-overlap": false,
+              "text-ignore-placement": false,
+              "text-size": 16.0,
+              "text-padding": 8.0,
+              "symbol-placement": "point",
+              "symbol-sort-key": [
+                "get",
+                "METERS"
+              ]
+            }
+          },
+          {
+            "id": "CURENT_point_1",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "CURENT",
+            "filter": [
+              "any",
+              [
+                "==",
+                "$type",
+                "Point"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "SY"
+              ],
+              "icon-anchor": "bottom",
+              "icon-allow-overlap": true,
+              "icon-rotate": [
+                "get",
+                "ORIENT"
+              ],
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "CURENT_label_2",
+            "paint": {
+              "text-color": "#364147",
+              "text-halo-color": "#000000",
+              "text-halo-width": 2.5
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "CURENT",
+            "filter": [
               "==",
               "$type",
               "Point"
+            ],
+            "layout": {
+              "text-font": [
+                "Roboto Bold"
+              ],
+              "text-anchor": "bottom-left",
+              "text-justify": "left",
+              "text-field": [
+                "get",
+                "INFORM"
+              ],
+              "text-offset": [
+                2.0,
+                0.0
+              ],
+              "text-size": 14.0,
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "CURENT_label_3",
+            "paint": {
+              "text-color": "#364147",
+              "text-halo-color": "#000000",
+              "text-halo-width": 2.5
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "CURENT",
+            "filter": [
+              "==",
+              "$type",
+              "Point"
+            ],
+            "layout": {
+              "text-font": [
+                "Roboto Bold"
+              ],
+              "text-anchor": "bottom-right",
+              "text-justify": "right",
+              "text-field": [
+                "get",
+                "_PL"
+              ],
+              "text-offset": [
+                -2.0,
+                0.0
+              ],
+              "text-size": 14.0,
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "LITFLT_point_1",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "LITFLT",
+            "filter": [
+              "any",
+              [
+                "==",
+                "$type",
+                "Point"
+              ]
+            ],
+            "layout": {
+              "icon-image": "LITFLT02",
+              "icon-anchor": "bottom",
+              "icon-allow-overlap": true,
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "LITVES_point_1",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "LITVES",
+            "filter": [
+              "any",
+              [
+                "==",
+                "$type",
+                "Point"
+              ]
+            ],
+            "layout": {
+              "icon-image": "LITVES02",
+              "icon-anchor": "bottom",
+              "icon-allow-overlap": true,
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "LIGHTS_point_1",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "LIGHTS",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "SI"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "SY"
+              ],
+              "icon-anchor": "bottom",
+              "icon-allow-overlap": true,
+              "icon-rotate": 135.0,
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "LIGHTS_sector",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "LIGHTS",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Point"
+              ],
+              [
+                "has",
+                "SI"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "SI"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
+              "icon-size": 1.0,
+              "icon-rotation-alignment": "map",
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "LIGHTS_description",
+            "paint": {
+              "text-color": "#364147",
+              "text-halo-color": "#000000",
+              "text-halo-width": 2.5
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "LIGHTS",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Point"
+              ],
+              [
+                "has",
+                "_LDH"
+              ]
+            ],
+            "layout": {
+              "text-font": [
+                "Roboto Bold"
+              ],
+              "text-variable-anchor": [
+                "left",
+                "top-left",
+                "bottom-left",
+                "right",
+                "top-right",
+                "bottom-right"
+              ],
+              "text-justify": "auto",
+              "text-field": [
+                "concat",
+                [
+                  "get",
+                  "_LDH"
+                ],
+                [
+                  "case",
+                  [
+                    "all",
+                    [
+                      "has",
+                      "HEIGHT"
+                    ],
+                    [
+                      ">",
+                      [
+                        "get",
+                        "HEIGHT"
+                      ],
+                      0
+                    ]
+                  ],
+                  [
+                    "concat",
+                    [
+                      "to-string",
+                      [
+                        "round",
+                        [
+                          "*",
+                          [
+                            "get",
+                            "HEIGHT"
+                          ],
+                          3.28084
+                        ]
+                      ]
+                    ],
+                    "ft"
+                  ],
+                  ""
+                ],
+                [
+                  "get",
+                  "_LDT"
+                ]
+              ],
+              "text-offset": [
+                2.0,
+                0.0
+              ],
+              "text-size": 14.0,
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "PRDARE_point_1",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "PRDARE",
+            "filter": [
+              "any",
+              [
+                "==",
+                "$type",
+                "Point"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "SY"
+              ],
+              "icon-anchor": "bottom",
+              "icon-allow-overlap": true,
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "PRDARE_line_2",
+            "paint": {
+              "line-color": [
+                "case",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHBLK"
+                ],
+                "#252D31",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "LANDF"
+                ],
+                "#2F1F0A",
+                "rgba(255, 255, 255, 0)"
+              ],
+              "line-width": 2.0,
+              "line-dasharray": [
+                1.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "PRDARE",
+            "filter": [
+              "!=",
+              "$type",
+              "Point"
+            ],
+            "layout": {
+              "line-join": "round",
+              "line-cap": "round"
+            }
+          },
+          {
+            "id": "PRDARE_line_symbol_3",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "PRDARE",
+            "filter": [
+              "!=",
+              "$type",
+              "Point"
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "LP"
+              ],
+              "icon-anchor": "center",
+              "icon-keep-upright": false,
+              "symbol-placement": "line"
+            }
+          },
+          {
+            "id": "LITVES_NAME",
+            "paint": {
+              "text-color": "#364147",
+              "text-halo-color": "#000000",
+              "text-halo-width": 2.5
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "LITVES",
+            "layout": {
+              "text-font": [
+                "Roboto Bold"
+              ],
+              "text-anchor": "bottom-right",
+              "text-justify": "right",
+              "text-field": [
+                "case",
+                [
+                  "has",
+                  "OBJNAM"
+                ],
+                [
+                  "concat",
+                  "LtV ",
+                  [
+                    "to-string",
+                    [
+                      "get",
+                      "OBJNAM"
+                    ]
+                  ]
+                ],
+                ""
+              ],
+              "text-offset": [
+                -1.2,
+                -1.2
+              ],
+              "text-size": 14.0,
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "OFSPLF_NAME",
+            "paint": {
+              "text-color": "#364147",
+              "text-halo-color": "#000000",
+              "text-halo-width": 2.5
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "OFSPLF",
+            "layout": {
+              "text-font": [
+                "Roboto Bold"
+              ],
+              "text-anchor": "bottom-left",
+              "text-justify": "left",
+              "text-field": [
+                "case",
+                [
+                  "has",
+                  "OBJNAM"
+                ],
+                [
+                  "concat",
+                  "Prod ",
+                  [
+                    "to-string",
+                    [
+                      "get",
+                      "OBJNAM"
+                    ]
+                  ]
+                ],
+                ""
+              ],
+              "text-offset": [
+                1.2,
+                -1.2
+              ],
+              "text-size": 14.0,
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "PILBOP_NAME",
+            "paint": {
+              "text-color": "#364147",
+              "text-halo-color": "#000000",
+              "text-halo-width": 2.5
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "PILBOP",
+            "layout": {
+              "text-font": [
+                "Roboto Bold"
+              ],
+              "text-anchor": "bottom-left",
+              "text-justify": "left",
+              "text-field": [
+                "case",
+                [
+                  "has",
+                  "OBJNAM"
+                ],
+                [
+                  "concat",
+                  "Plt ",
+                  [
+                    "to-string",
+                    [
+                      "get",
+                      "OBJNAM"
+                    ]
+                  ]
+                ],
+                ""
+              ],
+              "text-offset": [
+                1.2,
+                -1.2
+              ],
+              "text-size": 14.0,
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "BRIDGE_NAME",
+            "paint": {
+              "text-color": "#364147",
+              "text-halo-color": "#000000",
+              "text-halo-width": 2.5
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "BRIDGE",
+            "layout": {
+              "text-font": [
+                "Roboto Bold"
+              ],
+              "text-anchor": "right",
+              "text-justify": "right",
+              "text-field": [
+                "get",
+                "OBJNAM"
+              ],
+              "text-offset": [
+                -1.2,
+                0.0
+              ],
+              "text-size": 14.0,
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "DISMAR_NAME",
+            "paint": {
+              "text-color": "#364147",
+              "text-halo-color": "#000000",
+              "text-halo-width": 2.5
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "DISMAR",
+            "layout": {
+              "text-font": [
+                "Roboto Bold"
+              ],
+              "text-anchor": "bottom-right",
+              "text-justify": "right",
+              "text-field": [
+                "get",
+                "INFORM"
+              ],
+              "text-offset": [
+                2.4,
+                0.0
+              ],
+              "text-size": 14.0,
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "OBSTRN_feet_shallow",
+            "paint": {
+              "text-color": "#364147",
+              "text-halo-color": "#000000",
+              "text-halo-width": 2.5
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "OBSTRN",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Point"
+              ],
+              [
+                "<=",
+                "METERS",
+                6.0
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "case",
+                [
+                  "<",
+                  [
+                    "get",
+                    "METERS"
+                  ],
+                  0
+                ],
+                "SOUNDSA1",
+                ""
+              ],
+              "icon-text-fit": "both",
+              "icon-text-fit-padding": [
+                0.0,
+                0.0,
+                3.0,
+                0.0
+              ],
+              "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
+              "text-font": [
+                "Roboto Bold"
+              ],
+              "text-anchor": "center",
+              "text-justify": "center",
+              "text-field": [
+                "to-string",
+                [
+                  "abs",
+                  [
+                    "get",
+                    "FEET"
+                  ]
+                ]
+              ],
+              "text-allow-overlap": false,
+              "text-ignore-placement": false,
+              "text-size": 16.0,
+              "symbol-placement": "point",
+              "symbol-sort-key": [
+                "get",
+                "METERS"
+              ]
+            }
+          },
+          {
+            "id": "SOUNDG_feet_shallow",
+            "paint": {
+              "text-color": "#364147",
+              "text-halo-color": "#000000",
+              "text-halo-width": 2.5
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "SOUNDG",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Point"
+              ],
+              [
+                "<=",
+                "METERS",
+                6.0
+              ]
             ],
             "layout": {
               "icon-image": [
@@ -8477,553 +9242,6 @@
               ],
               "text-size": 14.0,
               "text-padding": 0.0,
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "CURENT_point_1",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "CURENT",
-            "filter": [
-              "any",
-              [
-                "==",
-                "$type",
-                "Point"
-              ]
-            ],
-            "layout": {
-              "icon-image": [
-                "get",
-                "SY"
-              ],
-              "icon-anchor": "bottom",
-              "icon-allow-overlap": true,
-              "icon-rotate": [
-                "get",
-                "ORIENT"
-              ],
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "CURENT_label_2",
-            "paint": {
-              "text-color": "#364147",
-              "text-halo-color": "#000000",
-              "text-halo-width": 2.5
-            },
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "CURENT",
-            "filter": [
-              "==",
-              "$type",
-              "Point"
-            ],
-            "layout": {
-              "text-font": [
-                "Roboto Bold"
-              ],
-              "text-anchor": "bottom-left",
-              "text-justify": "left",
-              "text-field": [
-                "get",
-                "INFORM"
-              ],
-              "text-offset": [
-                2.0,
-                0.0
-              ],
-              "text-size": 14.0,
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "CURENT_label_3",
-            "paint": {
-              "text-color": "#364147",
-              "text-halo-color": "#000000",
-              "text-halo-width": 2.5
-            },
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "CURENT",
-            "filter": [
-              "==",
-              "$type",
-              "Point"
-            ],
-            "layout": {
-              "text-font": [
-                "Roboto Bold"
-              ],
-              "text-anchor": "bottom-right",
-              "text-justify": "right",
-              "text-field": [
-                "get",
-                "_PL"
-              ],
-              "text-offset": [
-                -2.0,
-                0.0
-              ],
-              "text-size": 14.0,
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "LITFLT_point_1",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "LITFLT",
-            "filter": [
-              "any",
-              [
-                "==",
-                "$type",
-                "Point"
-              ]
-            ],
-            "layout": {
-              "icon-image": "LITFLT02",
-              "icon-anchor": "bottom",
-              "icon-allow-overlap": true,
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "LITVES_point_1",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "LITVES",
-            "filter": [
-              "any",
-              [
-                "==",
-                "$type",
-                "Point"
-              ]
-            ],
-            "layout": {
-              "icon-image": "LITVES02",
-              "icon-anchor": "bottom",
-              "icon-allow-overlap": true,
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "LIGHTS_point_1",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "LIGHTS",
-            "filter": [
-              "all",
-              [
-                "==",
-                "$type",
-                "Point"
-              ],
-              [
-                "!has",
-                "SI"
-              ]
-            ],
-            "layout": {
-              "icon-image": [
-                "get",
-                "SY"
-              ],
-              "icon-anchor": "bottom",
-              "icon-allow-overlap": true,
-              "icon-rotate": 135.0,
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "LIGHTS_sector",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "LIGHTS",
-            "filter": [
-              "all",
-              [
-                "==",
-                "$type",
-                "Point"
-              ],
-              [
-                "has",
-                "SI"
-              ]
-            ],
-            "layout": {
-              "icon-image": [
-                "get",
-                "SI"
-              ],
-              "icon-anchor": "center",
-              "icon-allow-overlap": true,
-              "icon-ignore-placement": true,
-              "icon-size": 1.0,
-              "icon-rotation-alignment": "map",
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "LIGHTS_description",
-            "paint": {
-              "text-color": "#364147",
-              "text-halo-color": "#000000",
-              "text-halo-width": 2.5
-            },
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "LIGHTS",
-            "filter": [
-              "all",
-              [
-                "==",
-                "$type",
-                "Point"
-              ],
-              [
-                "has",
-                "_LDH"
-              ]
-            ],
-            "layout": {
-              "text-font": [
-                "Roboto Bold"
-              ],
-              "text-anchor": "left",
-              "text-justify": "left",
-              "text-field": [
-                "concat",
-                [
-                  "get",
-                  "_LDH"
-                ],
-                [
-                  "case",
-                  [
-                    "all",
-                    [
-                      "has",
-                      "HEIGHT"
-                    ],
-                    [
-                      ">",
-                      [
-                        "get",
-                        "HEIGHT"
-                      ],
-                      0
-                    ]
-                  ],
-                  [
-                    "concat",
-                    [
-                      "to-string",
-                      [
-                        "round",
-                        [
-                          "*",
-                          [
-                            "get",
-                            "HEIGHT"
-                          ],
-                          3.28084
-                        ]
-                      ]
-                    ],
-                    "ft"
-                  ],
-                  ""
-                ],
-                [
-                  "get",
-                  "_LDT"
-                ]
-              ],
-              "text-offset": [
-                2.0,
-                0.0
-              ],
-              "text-size": 14.0,
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "PRDARE_point_1",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "PRDARE",
-            "filter": [
-              "any",
-              [
-                "==",
-                "$type",
-                "Point"
-              ]
-            ],
-            "layout": {
-              "icon-image": [
-                "get",
-                "SY"
-              ],
-              "icon-anchor": "bottom",
-              "icon-allow-overlap": true,
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "PRDARE_line_2",
-            "paint": {
-              "line-color": [
-                "case",
-                [
-                  "==",
-                  [
-                    "get",
-                    "LC"
-                  ],
-                  "CHBLK"
-                ],
-                "#252D31",
-                [
-                  "==",
-                  [
-                    "get",
-                    "LC"
-                  ],
-                  "LANDF"
-                ],
-                "#2F1F0A",
-                "rgba(255, 255, 255, 0)"
-              ],
-              "line-width": 2.0,
-              "line-dasharray": [
-                1.0,
-                2.0
-              ]
-            },
-            "type": "line",
-            "source": "src_senc",
-            "source-layer": "PRDARE",
-            "filter": [
-              "!=",
-              "$type",
-              "Point"
-            ],
-            "layout": {
-              "line-join": "round",
-              "line-cap": "round"
-            }
-          },
-          {
-            "id": "PRDARE_line_symbol_3",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "PRDARE",
-            "filter": [
-              "!=",
-              "$type",
-              "Point"
-            ],
-            "layout": {
-              "icon-image": [
-                "get",
-                "LP"
-              ],
-              "icon-anchor": "center",
-              "icon-keep-upright": false,
-              "symbol-placement": "line"
-            }
-          },
-          {
-            "id": "LITVES_NAME",
-            "paint": {
-              "text-color": "#364147",
-              "text-halo-color": "#000000",
-              "text-halo-width": 2.5
-            },
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "LITVES",
-            "layout": {
-              "text-font": [
-                "Roboto Bold"
-              ],
-              "text-anchor": "bottom-right",
-              "text-justify": "right",
-              "text-field": [
-                "case",
-                [
-                  "has",
-                  "OBJNAM"
-                ],
-                [
-                  "concat",
-                  "LtV ",
-                  [
-                    "to-string",
-                    [
-                      "get",
-                      "OBJNAM"
-                    ]
-                  ]
-                ],
-                ""
-              ],
-              "text-offset": [
-                -1.2,
-                -1.2
-              ],
-              "text-size": 14.0,
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "OFSPLF_NAME",
-            "paint": {
-              "text-color": "#364147",
-              "text-halo-color": "#000000",
-              "text-halo-width": 2.5
-            },
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "OFSPLF",
-            "layout": {
-              "text-font": [
-                "Roboto Bold"
-              ],
-              "text-anchor": "bottom-left",
-              "text-justify": "left",
-              "text-field": [
-                "case",
-                [
-                  "has",
-                  "OBJNAM"
-                ],
-                [
-                  "concat",
-                  "Prod ",
-                  [
-                    "to-string",
-                    [
-                      "get",
-                      "OBJNAM"
-                    ]
-                  ]
-                ],
-                ""
-              ],
-              "text-offset": [
-                1.2,
-                -1.2
-              ],
-              "text-size": 14.0,
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "PILBOP_NAME",
-            "paint": {
-              "text-color": "#364147",
-              "text-halo-color": "#000000",
-              "text-halo-width": 2.5
-            },
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "PILBOP",
-            "layout": {
-              "text-font": [
-                "Roboto Bold"
-              ],
-              "text-anchor": "bottom-left",
-              "text-justify": "left",
-              "text-field": [
-                "case",
-                [
-                  "has",
-                  "OBJNAM"
-                ],
-                [
-                  "concat",
-                  "Plt ",
-                  [
-                    "to-string",
-                    [
-                      "get",
-                      "OBJNAM"
-                    ]
-                  ]
-                ],
-                ""
-              ],
-              "text-offset": [
-                1.2,
-                -1.2
-              ],
-              "text-size": 14.0,
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "BRIDGE_NAME",
-            "paint": {
-              "text-color": "#364147",
-              "text-halo-color": "#000000",
-              "text-halo-width": 2.5
-            },
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "BRIDGE",
-            "layout": {
-              "text-font": [
-                "Roboto Bold"
-              ],
-              "text-anchor": "right",
-              "text-justify": "right",
-              "text-field": [
-                "get",
-                "OBJNAM"
-              ],
-              "text-offset": [
-                -1.2,
-                0.0
-              ],
-              "text-size": 14.0,
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "DISMAR_NAME",
-            "paint": {
-              "text-color": "#364147",
-              "text-halo-color": "#000000",
-              "text-halo-width": 2.5
-            },
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "DISMAR",
-            "layout": {
-              "text-font": [
-                "Roboto Bold"
-              ],
-              "text-anchor": "bottom-right",
-              "text-justify": "right",
-              "text-field": [
-                "get",
-                "INFORM"
-              ],
-              "text-offset": [
-                2.4,
-                0.0
-              ],
-              "text-size": 14.0,
               "symbol-placement": "point"
             }
           },

@@ -112,6 +112,9 @@ style_properties! {
         icon_rotation_alignment: IconRotationAlignment = "icon-rotation-alignment",
         text_font: Vec<Font> = "text-font",
         text_anchor: Anchor = "text-anchor",
+        /// The anchors to try in order, in place of `text-anchor`, until the label collides with
+        /// nothing. `text-offset` is mirrored to each anchor's side.
+        text_variable_anchor: Vec<Anchor> = "text-variable-anchor",
         text_justify: TextJustify = "text-justify",
         text_field: Value = "text-field",
         text_offset: Value = "text-offset",

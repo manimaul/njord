@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Buoys, light floats, beacons, daymarks and control points are no longer labeled with their
+  names**, to declutter the chart. The style has no label layer for `BOYCAR`, `BOYINB`, `BOYISD`,
+  `BOYLAT`, `BOYSAW`, `BOYSPP`, `LITFLT`, `BCNCAR`, `BCNISD`, `BCNLAT`, `BCNSAW`, `BCNSPP`, `DAYMAR`
+  and `CTRPNT`. Light descriptions (`Fl G 4s4M`) stay, as does all of S-52's "Important text":
+  clearances, bearings and radio channels. The tiles are unchanged and still carry `OBJNAM`, so a
+  chart query shows the name. A client that bundles the style must fetch it again.
 - **The database relay forwards without delay and has room to work.** Both `socat` addresses of
   `njord-db-relay` set `nodelay`, so a query or an answer that spans two packets no longer waits
   about 40 ms for a delayed acknowledgment, and the relay's limits are 500m of CPU and 64Mi (100m

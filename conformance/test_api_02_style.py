@@ -30,9 +30,13 @@ PLY_OUTLINE = json.loads((Path(__file__).parent / "port_bodies" / "style_ply_out
 NAME_LABELS = json.loads((Path(__file__).parent / "port_bodies" / "style_name_labels.json").read_text())["patches"]
 
 
+# D18 (docs/SOUNDING_DECLUTTER.md): the port draws depths as one label each, in layers by depth band.
+SOUNDINGS = json.loads((Path(__file__).parent / "port_bodies" / "style_soundings.json").read_text())["patches"]
+
+
 def style_port(case):
-    # The outline first: its pointer is an index into the recorded layers, which the removals shift.
-    return {"decision": "D16, D17", "body_patch": PLY_OUTLINE[case] + NAME_LABELS[case]}
+    # In this order: each pointer is an index into the layers as the steps before it left them.
+    return {"decision": "D16, D17, D18", "body_patch": PLY_OUTLINE[case] + NAME_LABELS[case] + SOUNDINGS[case]}
 
 
 COMBOS = [(d, t, c) for d in DEPTHS for t in THEMES for c in CUSTOM]
@@ -53,14 +57,14 @@ def test_style_is_exact(checker, depth, theme, custom):
     name = golden_name(depth, theme, custom)
     checker.check(name, Spec(
         style_path(depth, theme, custom), kind="style", port=style_port(name.removeprefix(f"{G}/")),
-        note="D16: the PLY outline's line-color is a case expression on the port; D17: no names on buoys, beacons and control points",
+        note="D16: the PLY outline's line-color is a case expression on the port; D17: no names on buoys, beacons and control points; D18: depth labels by band",
     ))
 
 
 def test_unknown_custom_theme_falls_back_to_the_base_theme(checker, client):
     checker.check(f"{G}/meters_day_unknown_custom", Spec(
         "/v1/style/meters/day?c=nope", kind="style", port=style_port("meters_day_unknown_custom"),
-        note="D16: the PLY outline's line-color is a case expression on the port; D17: no names on buoys, beacons and control points",
+        note="D16: the PLY outline's line-color is a case expression on the port; D17: no names on buoys, beacons and control points; D18: depth labels by band",
     ))
     base = masklib.normalize_style(client.get("/v1/style/meters/day").json())
     assert masklib.normalize_style(client.get("/v1/style/meters/day?c=nope").json()) == base

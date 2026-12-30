@@ -12,6 +12,7 @@ as MVT (Mapbox Vector Tiles). It does **not** strictly follow IHO S-52 display s
 - [Design documentation](docs/DESIGN.md) (written for the Kotlin implementation)
 - [NOAA ENC update cron](docs/NOAA_ENC_UPDATE_CRON.md)
 - [Staging environment plan](docs/STAGING_ENVIRONMENT_PLAN.md): how the staging environment was built, and why it is shaped as it is
+- [Decluttering the depth labels](docs/SOUNDING_DECLUTTER.md): which soundings a crowded chart shows, and the font file a client that bundles the style needs
 - [Chart access control](docs/CHART_ACCESS_CONTROL.md): restricted (license-encumbered) charts and who is served them. All three of its stages are built and run in staging (since 2026-11-29); production does not have them yet
 - [Sourcing Brazilian S-57 charts](docs/BRAZIL_ENC_SOURCING.md): an investigation (2026-11-29). Brazil's ENCs are not downloadable or unrestricted; the licensed route is IC-ENC's ECD Service
 - [Sourcing Argentine S-57 charts](docs/ARGENTINA_ENC_SOURCING.md): the same investigation for Argentina (2026-11-29), with the same answer

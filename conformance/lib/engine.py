@@ -159,8 +159,10 @@ def expected_for(golden: dict, impl: str) -> dict:
     A `port` block replaces the recorded `status`, `content_type`, `headers` and `body` it names.
     Its `body_patch` instead edits the recorded body in place: a list of
     `{"path": <JSON pointer>, "value": <JSON>}` that each set (or add) one member, or
-    `{"path": <JSON pointer>, "remove": true}` that each take one out, for a large body of which
-    the port changes a few members. Steps apply in order, each to the body the last one left.
+    `{"path": <JSON pointer>, "remove": true}` that each take one out. In a list,
+    `{"path": .., "insert": true, "value": ..}` puts a member before the one at `path`, and
+    `{"path": .., "from": <JSON pointer>}` takes the one at `from` out and inserts it at `path`.
+    It is the form for a large body of which the port changes a few members. Steps apply in order, each to the body the last one left.
     """
     expected = dict(golden["expected"])
     port = golden.get("port")
@@ -177,6 +179,10 @@ def patched(body: Any, patch: list[dict]) -> Any:
     """`body` with every step of `patch` applied (see `expected_for`); `body` itself is not changed."""
     body = json.loads(json.dumps(body))
     for step in patch:
+        if "from" in step:
+            moved = value_at(body, step["from"])
+            body = patched(body, [{"path": step["from"], "remove": True}, {"path": step["path"], "insert": True, "value": moved}])
+            continue
         tokens = [t.replace("~1", "/").replace("~0", "~") for t in step["path"].split("/")[1:]]
         node = body
         for token in tokens[:-1]:
@@ -184,8 +190,18 @@ def patched(body: Any, patch: list[dict]) -> Any:
         last = int(tokens[-1]) if isinstance(node, list) else tokens[-1]
         if step.get("remove"):
             del node[last]
+        elif step.get("insert"):
+            node.insert(last, step["value"])
         else:
             node[last] = step["value"]
+    return body
+
+
+def value_at(body: Any, path: str) -> Any:
+    """The member of `body` that the JSON pointer `path` names."""
+    for token in path.split("/")[1:]:
+        token = token.replace("~1", "/").replace("~0", "~")
+        body = body[int(token)] if isinstance(body, list) else body[token]
     return body
 
 

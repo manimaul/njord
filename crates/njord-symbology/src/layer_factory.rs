@@ -196,12 +196,6 @@ pub fn standard_layers() -> Vec<Entry> {
         // high pri labels
         Entry::new("SOUNDG", soundg::Soundg),
     ];
-    // clearance text is S-52 display-base, so it goes above the symbology of the objects it
-    // annotates - see clearance_label
-    for class in ["BRIDGE", "CBLOHD", "PIPOHD", "CONVYR", "CRANES", "GATCON"] {
-        let label = ClearanceLabel::new(class);
-        e.push(Entry::new(label.key(), label));
-    }
     e.extend([
         Entry::new("CURENT", curent::Curent),
         // lights
@@ -213,6 +207,16 @@ pub fn standard_layers() -> Vec<Entry> {
     // S-52 text group 21, names for position reporting - after every mark symbol and the
     // light descriptions so the names win placement - see name_label
     for label in NameLabel::all() {
+        e.push(Entry::new(label.key(), label));
+    }
+    // the dangerous depths, after the light descriptions and names so that they win placement,
+    // and soundings over obstructions' - see soundg
+    e.push(Entry::new("OBSTRN_SHALLOW", obstrn::ObstrnShallow));
+    e.push(Entry::new("SOUNDG_SHALLOW", soundg::SoundgShallow));
+    // clearance text is S-52 display-base and "important text", so it goes above everything it
+    // could collide with - see clearance_label
+    for class in ["BRIDGE", "CBLOHD", "PIPOHD", "CONVYR", "CRANES", "GATCON"] {
+        let label = ClearanceLabel::new(class);
         e.push(Entry::new(label.key(), label));
     }
     e

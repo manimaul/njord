@@ -120,7 +120,8 @@ impl Layerable for Lights {
 
 /// S-52 LIGHTS05 writes the description with `TX('LITDSN',3,2,3,'15110',2,0,CHBLK,23)` when the
 /// flare is at 135° (always, here): left justified, vertically centred, two text bodies right
-/// of the light.
+/// of the light. When that spot is taken, by a shallow sounding say, the label tries lower and
+/// higher on the right and then the left of the light before it is hidden.
 fn description(b: &LayerBuilder) -> Layer {
     Layer {
         filter: Some(json!([
@@ -130,8 +131,15 @@ fn description(b: &LayerBuilder) -> Layer {
         ])),
         layout: Some(Layout {
             text_font: Some(vec![Font::RobotoBold]),
-            text_anchor: Some(Anchor::Left),
-            text_justify: Some(TextJustify::Left),
+            text_variable_anchor: Some(vec![
+                Anchor::Left,
+                Anchor::TopLeft,
+                Anchor::BottomLeft,
+                Anchor::Right,
+                Anchor::TopRight,
+                Anchor::BottomRight,
+            ]),
+            text_justify: Some(TextJustify::Auto),
             text_field: Some(description_text(b.depth)),
             text_offset: Some(Offset::Coord(2.0, 0.0).property()),
             text_size: Some(14.0),

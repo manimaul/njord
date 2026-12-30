@@ -12,7 +12,7 @@
 //! the [`soundg`] text layers for its depth text.
 
 use crate::layers::prelude::*;
-use crate::layers::soundg;
+use crate::layers::soundg::{self, DepthBand};
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ObstrnArea;
@@ -43,8 +43,7 @@ pub struct Obstrn;
 
 impl Layerable for Obstrn {
     fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {
-        let text_layers = soundg::text_layers(b);
-        let mut layers = vec![
+        vec![
             b.point_layer_from_symbol(PointSymbolOpts {
                 anchor: Anchor::Center,
                 icon_rotation_alignment: Some(IconRotationAlignment::Map),
@@ -54,9 +53,9 @@ impl Layerable for Obstrn {
                 icon_rotation_alignment: Some(IconRotationAlignment::Map),
                 ..Default::default()
             }),
-        ];
-        layers.extend(text_layers);
-        layers
+            soundg::text_layer(b, DepthBand::Deep, None),
+            soundg::text_layer(b, DepthBand::Medium, None),
+        ]
     }
 
     fn pre_tile_encode(&self, feature: &mut ChartFeature, cx: &Context) {
@@ -150,6 +149,21 @@ impl Layerable for Obstrn {
         if let Some(meters) = state.meters.filter(|_| show_depth) {
             add_sounding_conversions(&mut feature.props, meters as f64);
         }
+    }
+}
+
+/// The obstruction depths at or below the safety depth, registered apart from [`Obstrn`] for the
+/// reason [`SoundgShallow`](soundg::SoundgShallow) is, and placed right after its soundings.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct ObstrnShallow;
+
+impl Layerable for ObstrnShallow {
+    fn source_layer(&self) -> Option<&str> {
+        Some("OBSTRN")
+    }
+
+    fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {
+        vec![soundg::text_layer(b, DepthBand::Shallow, None)]
     }
 }
 

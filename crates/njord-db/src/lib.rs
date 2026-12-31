@@ -12,6 +12,7 @@
 //! - [`change_events`]: the change history the change reports read ([`NewChangeEvent`]).
 //! - [`geojson`]: the GeoJSON routes.
 //! - [`regions`]: what the region exporter reads, and its export state.
+//! - [`routing`]: what the routing grid is drawn from.
 //! - [`retry`]: the [`RetryPolicy`] for acquiring a connection.
 //!
 //! Every query is a sqlx runtime query against the schema of [`migrations`], so the crate builds
@@ -38,6 +39,7 @@ pub mod geometry;
 pub mod migrations;
 pub mod regions;
 pub mod retry;
+pub mod routing;
 pub mod whole_features;
 
 use std::sync::Arc;
@@ -55,6 +57,7 @@ pub use features::{ChartInstall, InstalledChart};
 pub use migrations::{AdvisoryLock, CURRENT_VERSION, MigrationLock, VERSION_KEY};
 pub use regions::{RegionChart, RegionFeature};
 pub use retry::RetryPolicy;
+pub use routing::{RoutingChart, RoutingObject};
 pub use whole_features::{Danger, WholeFeature, WholeFeatureQuery};
 
 /// Re-exported so dependants use the same sqlx (and pool type) as this crate.

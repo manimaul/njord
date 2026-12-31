@@ -34,6 +34,7 @@ const IMAGE_REPO: &str = "ghcr.io/manimaul/njord";
 const PLATFORM: &str = "linux/amd64";
 const DEPLOYMENT: &str = "deployment/njord-chart-dep";
 const INGEST_DEPLOYMENT: &str = "deployment/njord-ingest-rs";
+const ROUTER_DEPLOYMENT: &str = "deployment/njord-router";
 const ENC_CRONJOB: &str = "cronjob/njord-enc-download";
 const MANIFEST_DIR: &str = "deploy/k8s";
 
@@ -90,6 +91,9 @@ struct Environment {
     /// How many chart cells the ingest reads at once (`chartIngestWorkers`). Each holds one GDAL
     /// cell in memory, so it is sized with `ingest_memory`.
     ingest_workers: u8,
+    /// Whether the ingest builds the routing grid that `njord-router` searches
+    /// (`enableRoutingGrid`, `docs/AUTO_ROUTE.md`).
+    routing_grid: bool,
     /// The cron schedule of `njord-enc-download`, in Pacific time.
     enc_schedule: &'static str,
     /// The cron schedule of `njord-walk-tiles`, in Pacific time.
@@ -177,6 +181,7 @@ const STAGING: Environment = Environment {
     chart_max_replicas: 1,
     ingest_memory: "512Mi",
     ingest_workers: 1,
+    routing_grid: false,
     enc_schedule: "0 4 * * *",
     walk_schedule: "0 5 * * *",
     priority_class: Some("njord-staging"),
@@ -219,6 +224,7 @@ const PRODUCTION: Environment = Environment {
     chart_max_replicas: 5,
     ingest_memory: "1Gi",
     ingest_workers: 3,
+    routing_grid: false,
     enc_schedule: "0 2 * * *",
     walk_schedule: "0 3 * * *",
     priority_class: None,
@@ -268,6 +274,7 @@ impl Environment {
             ),
             ("${NJORD_INGEST_MEMORY}", value(&self.ingest_memory)),
             ("${NJORD_INGEST_WORKERS}", value(&self.ingest_workers)),
+            ("${NJORD_ROUTING_GRID}", value(&self.routing_grid)),
             ("${NJORD_ENC_SCHEDULE}", value(&self.enc_schedule)),
             ("${NJORD_WALK_SCHEDULE}", value(&self.walk_schedule)),
             (
@@ -429,6 +436,9 @@ enum Apply {
     Cron,
     /// staging.yaml: staging's PriorityClass and ResourceQuota. Production has neither.
     Quota,
+    /// router.yaml. Not part of `all`: the router is installed on its own, once there is a
+    /// routing grid for it.
+    Router,
     /// quota, chart and cron
     All,
 }
@@ -437,6 +447,7 @@ enum Apply {
 enum Render {
     Chart,
     Cron,
+    Router,
     Quota,
     Secrets,
 }
@@ -484,6 +495,7 @@ fn main() -> Result<()> {
             let text = match what {
                 Render::Chart => manifests()?.chart()?,
                 Render::Cron => manifests()?.cron()?,
+                Render::Router => manifests()?.router()?,
                 Render::Quota => x.env.quota()?.unwrap_or_else(|| {
                     eprintln!("xtask: {} has no quota manifest", x.env.name);
                     String::new()
@@ -651,16 +663,21 @@ impl Xtask {
     /// Whether the environment's CronJobs have been applied. A release leaves them alone until
     /// they are, so that the first NOAA download starts when the operator applies them.
     fn cron_installed(&self) -> Result<bool> {
+        self.installed(ENC_CRONJOB)
+    }
+
+    /// Whether the environment has `object`, a `kind/name`. Reads the cluster, in a dry run too.
+    fn installed(&self, object: &str) -> Result<bool> {
         self.kube_preflight()?;
         let sh = &self.sh;
         let namespace = self.env.namespace;
         let found = cmd!(
             sh,
-            "kubectl --namespace {namespace} get {ENC_CRONJOB} --ignore-not-found -o name"
+            "kubectl --namespace {namespace} get {object} --ignore-not-found -o name"
         )
         .quiet()
         .read()
-        .with_context(|| format!("looking for {ENC_CRONJOB} in {namespace}"))?;
+        .with_context(|| format!("looking for {object} in {namespace}"))?;
         Ok(!found.is_empty())
     }
 
@@ -839,6 +856,7 @@ impl Xtask {
         match what {
             Apply::Chart => self.apply_chart(&manifests),
             Apply::Cron => self.apply_cron(&manifests),
+            Apply::Router => self.apply_router(&manifests),
             Apply::Quota | Apply::All => {
                 // Render everything first, so a manifest that fails its checks stops the task
                 // before anything is applied.
@@ -876,6 +894,12 @@ impl Xtask {
             &text,
             &text,
         )
+    }
+
+    fn apply_router(&self, manifests: &Manifests) -> Result<()> {
+        let text = manifests.router()?;
+        self.before_change()?;
+        self.kubectl_apply("router.yaml", &text, &text)
     }
 
     /// Replaces the pods of `deployment` with new ones from its current template. This is what
@@ -992,18 +1016,19 @@ impl Xtask {
     }
 
     /// Gives the environment `manifests`' image: applies the quota manifest if there is one, the
-    /// chart manifest and, if they are installed, the CronJobs, waits until the chart server and
-    /// the ingest run the new pods, and checks the served version. The steps `deploy` and
+    /// chart manifest and, if they are installed, the CronJobs and the router, waits until the
+    /// chart server, the ingest and the router run the new pods, and checks the served version. The steps `deploy` and
     /// `promote` share.
     ///
     /// Applying a new image replaces the pods by itself. When the environment already runs the
-    /// image, both Deployments are restarted instead, so a release always ends with pods that
+    /// image, the Deployments are restarted instead, so a release always ends with pods that
     /// started from what was just applied.
     fn release(&self, manifests: &Manifests) -> Result<()> {
         // Render everything first, so a manifest that fails its checks stops the release before
         // anything is applied.
         manifests.chart()?;
         manifests.cron()?;
+        manifests.router()?;
         self.env.quota()?;
         // Read before the apply, which makes this true whatever ran before.
         let same_image = self.running_image(self.env)?.as_ref() == Some(&manifests.image);
@@ -1018,7 +1043,12 @@ impl Xtask {
                  (install them with `apply cron`)"
             );
         }
-        for deployment in [DEPLOYMENT, INGEST_DEPLOYMENT] {
+        let mut deployments = vec![DEPLOYMENT, INGEST_DEPLOYMENT];
+        if self.installed(ROUTER_DEPLOYMENT)? {
+            self.apply_router(manifests)?;
+            deployments.push(ROUTER_DEPLOYMENT);
+        }
+        for deployment in deployments {
             if same_image {
                 self.restart(deployment)?;
             }
@@ -1291,6 +1321,15 @@ impl Manifests {
     /// As [`render`].
     fn chart(&self) -> Result<String> {
         render(self.env, "chart_server.yaml", &self.placeholders())
+    }
+
+    /// `router.yaml`, rendered.
+    ///
+    /// # Errors
+    ///
+    /// As [`render`].
+    fn router(&self) -> Result<String> {
+        render(self.env, "router.yaml", &self.placeholders())
     }
 
     /// `noaa_enc_daily_cron.yaml` followed by `walk_tiles_cronjob.yaml`, rendered.
@@ -1650,6 +1689,7 @@ mod tests {
             "chart_server.yaml",
             "noaa_enc_daily_cron.yaml",
             "walk_tiles_cronjob.yaml",
+            "router.yaml",
         ]
         .into_iter()
         .chain(env.quota_manifest)
@@ -1669,7 +1709,9 @@ mod tests {
             let m = manifests(env);
             let chart = m.chart().unwrap();
             m.cron().unwrap();
+            let router = m.router().unwrap();
             env.quota().unwrap();
+            assert!(line_is(&router, "namespace", env.namespace) && names_host(&router, env.host));
             assert!(chart.contains("image: ghcr.io/manimaul/njord:2.0.0-44dfc867\n"));
             assert!(line_is(&chart, "namespace", env.namespace));
             assert!(line_is(&chart, "storageClassName", env.storage_class));
@@ -1785,6 +1827,23 @@ mod tests {
             assert!(chart.contains(
                 "readinessProbe:\n            httpGet:\n              path: /v1/about/version\n"
             ));
+        }
+    }
+
+    #[test]
+    fn the_router_reads_the_chart_volume_and_serves_one_path() {
+        for env in ENVIRONMENTS {
+            let router = manifests(env).router().unwrap();
+            assert!(router.contains(
+                "            - name: njord-shared-data\n              mountPath: /mnt/njord\n              \
+                 readOnly: true\n"
+            ));
+            // Its metrics are not reachable from outside.
+            assert_eq!(router.matches("- path: ").count(), 1);
+            assert!(router.contains("- path: /v1/route\n            pathType: Exact\n"));
+            // The server and the ingest read the same document.
+            let grid = &application_json(env)["enableRoutingGrid"];
+            assert_eq!(grid.as_bool(), Some(env.routing_grid));
         }
     }
 

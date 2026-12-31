@@ -1,0 +1,26 @@
+[package]
+name = "njord-router"
+description = "The automatic route search: the routing grid, the search over it, and its HTTP service"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# No database and no GDAL here: the service reads the routing grid alone. njord-server depends on
+# the library to build that grid.
+[dependencies]
+axum = { version = "0.8.9", default-features = false, features = ["http1", "json", "query", "tokio"] }
+flate2 = "1.1.10"
+geo = "0.33"
+geo-types = "0.7.20"
+jiff.workspace = true
+njord-http.workspace = true
+njord-model.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio = { version = "1.54", features = ["macros", "rt-multi-thread", "net", "signal", "sync", "time"] }
+tower-http = { version = "0.6.11", features = ["catch-panic"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "fmt"] }
+
+[dev-dependencies]
+tower = { version = "0.5.3", features = ["util"] }

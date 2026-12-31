@@ -18,6 +18,7 @@
 //! - [`ws`]: ingest progress messages ([`WsMsg`]).
 //! - [`admin`], [`about`], [`region`] and [`s57`]: admin tokens, server metadata, the region
 //!   archive manifest and the S-57 object catalogue.
+//! - [`route`]: the automatic route search ([`RouteRequest`], [`RouteResponse`]).
 //! - [`change_report`]: the history of chart and base map changes ([`ChangeReport`]).
 //! - [`instant`] and [`sector_svg`]: the timestamp wire format and the light sector icon, both
 //!   shared by the server and the web UI.
@@ -57,6 +58,7 @@ pub mod colors;
 pub mod feature;
 pub mod instant;
 pub mod region;
+pub mod route;
 pub mod s57;
 pub mod sector_svg;
 pub mod sprite;
@@ -76,6 +78,9 @@ pub use chart::{
 pub use colors::{Color, ColorLibrary, ColorTuple, Colors, CustomTheme, Depth, Theme, ThemeMode};
 pub use feature::{FeatureInsert, FeatureRecord, LayerQueryResult, LayerQueryResultPage, Pair};
 pub use region::{RegionManifestEntry, RegionProduct, RegionProductId};
+pub use route::{
+    RouteCandidate, RouteErrorCode, RouteFailure, RoutePosition, RouteRequest, RouteResponse,
+};
 pub use s57::{S57Attribute, S57ExpectedInput, S57ObjAcronyms, S57Object, S57Symbol};
 pub use sprite::{IconInfo, Sprite};
 pub use style::{Layer, Layout, Paint, Source, SourceType, Style, StyleMetadata};

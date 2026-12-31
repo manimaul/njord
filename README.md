@@ -17,6 +17,7 @@ as MVT (Mapbox Vector Tiles). It does **not** strictly follow IHO S-52 display s
 - [Sourcing Brazilian S-57 charts](docs/BRAZIL_ENC_SOURCING.md): an investigation (2026-11-29). Brazil's ENCs are not downloadable or unrestricted; the licensed route is IC-ENC's ECD Service
 - [Sourcing Argentine S-57 charts](docs/ARGENTINA_ENC_SOURCING.md): the same investigation for Argentina (2026-11-29), with the same answer
 - [Sourcing New Zealand S-57 charts](docs/NEW_ZEALAND_ENC_SOURCING.md): the same investigation for LINZ (2026-11-29). The free ENCs are S-63 encrypted and licensed for a mariner's own system only; an open but stale derived dataset exists
+- [Automatic routes](docs/AUTO_ROUTE.md): the route search behind `POST /v1/route`, its rules, its grid and its measurements
 - [S-52 adherence audit](docs/S52_ADHERENCE_AUDIT.md): where the chart differs from the IHO presentation library, by importance (2026-12-30), and which differences are deliberate
 - [Symbol placement audit](docs/SYMBOL_PLACEMENT_AUDIT.md): which symbols and labels the server places itself, and why (2026-12-31)
 - [Decluttering the names of waters and land](docs/AREA_LABEL_DECLUTTER.md): how often the name of a sea or an island is on the chart, and where
@@ -35,6 +36,8 @@ under, remain in the git history (`master`).
 | `njord-symbology` | Style JSON generation and per-feature symbology |
 | `njord-db` | PostGIS queries and schema migrations |
 | `njord-server` | The axum HTTP server (`njord-server`: tiles, API, ingest and region export workers) and `njord-ingest` (the workers alone) |
+| `njord-router` | The automatic route search: the routing grid, the search, and its own HTTP server (`POST /v1/route`), which needs no database |
+| `njord-http` | What the HTTP servers share: the admin signature, the forwarded headers and the configuration document |
 | `njord-enc-cron` | Nightly NOAA updater: diffs NOAA's catalog against `/v1/chart_editions`, bundles stale cells into `save/` |
 | `njord-web` | The web UI: Leptos (client-side, `wasm32`) built with Trunk; depends on `njord-model` only |
 | `xtask` (`njord-xtask`) | `cargo xtask <task>`: container image and Kubernetes deploy of the staging and production environments (staging unless `--env production`; dry run unless `--execute`) |
@@ -71,6 +74,8 @@ under, remain in the git history (`master`).
 | `chartIngestWorkers`, `enableIngestion` | Ingest worker pool. Enable ingestion in at most one process per `chartTempData` (or run one `njord-ingest` and none): a process that starts the workers frees an ingest lock left by one that was killed |
 | `useTileCache` | On-disk tile cache (default `true`; the shipped `application.json` turns it off) |
 | `enableRegionExport`, `regionExports` | Region `.mbtiles` archives to build after ingest (name, description, WKT coverage). `regionExports[].restricted` marks a licensed region: its archive holds the restricted charts within it, and every tile of it is encrypted. Every other region is public and its archive holds no restricted chart. `regionExports[].product` is optional: the store products the region is sold as (`title`, `description`, and `productIds`, each a store product id `key` with its `ttlGraceDays`), which the manifest reports and nothing else reads. `GET /v1/regions` lists a licensed region only when asked with `includeRestricted=true` |
+| `enableRoutingGrid` | Whether the process that runs the ingest workers also builds the grid `njord-router` searches, in `chartTempData/routing` (default `false`; [automatic routes](docs/AUTO_ROUTE.md)) |
+| `router` | The limits of `njord-router`: its port, how many searches run at once, their time and memory ([automatic routes](docs/AUTO_ROUTE.md#the-service)). Every key has a default |
 | `regionKeyMaster` | The master secret the keys of licensed region archives are derived from: base64 of 32 random bytes, shared with the key issuer alone ([chart access control](docs/CHART_ACCESS_CONTROL.md)). Needed only by a process that exports regions, and only when a region is flagged `restricted`; such a process refuses to start without it |
 | `chartAccessJwtSecrets` | The HS256 secrets shared with the key issuer, which mints region tokens: a JWT sent as `Authorization: Bearer` that opens the restricted charts in the tiles of the licensed regions it names, each until its own expiry ([chart access control](docs/CHART_ACCESS_CONTROL.md)). An array of strings; a token is honored when it verifies under any of them, so two are listed only while one is being replaced. Empty (the default), no token is valid. Njord verifies tokens and never mints one |
 | `chartAccessJwtIssuer` | The `iss` a region token must carry. Absent, the issuer is not checked |
@@ -152,6 +157,12 @@ A process that is killed in the middle of an ingest or a region export leaves th
 when they next start, drop the interrupted upload and report it on the ingest status (upload it again); they do not
 retry it, since an upload that kills the process would kill it on every start. This is why only one process may run
 the workers on a `chartTempData`: a second one starting would abort the first one's work.
+
+### Route search (`njord-router`)
+
+`njord-router <resources dir>` answers `POST /v1/route` on port 9001, with the same configuration as
+`njord-server`. It reads the grid that a process with `enableRoutingGrid` has built, and until there
+is one it answers `unavailable`. See [automatic routes](docs/AUTO_ROUTE.md).
 
 ### Container
 

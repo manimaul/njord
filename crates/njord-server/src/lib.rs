@@ -48,6 +48,9 @@
 //! the binaries, not by [`router`], so tests drive the routes without them. At most one process
 //! may run the workers on a data volume: on start they free a lock that a stopped process left
 //! held ([`ingest::recover`]).
+//!
+//! The same processes keep the routing grid current ([`routing_grid::RoutingGridWorker`]), the
+//! files that `njord-router` searches for routes.
 
 mod area_names;
 pub mod chart_access;
@@ -55,7 +58,6 @@ pub mod config;
 pub mod cors;
 mod dangers;
 pub mod fill_patterns;
-pub mod forwarded;
 pub mod gd_png;
 pub mod handlers;
 pub mod ingest;
@@ -64,7 +66,7 @@ pub mod lock;
 pub mod openapi;
 pub mod region_token;
 pub mod regions;
-pub mod signature;
+pub mod routing_grid;
 pub mod sprite_sheet;
 pub mod state;
 pub mod tile_cache;
@@ -85,6 +87,7 @@ use utoipa_axum::router::{OpenApiRouter, UtoipaMethodRouterExt};
 use utoipa_axum::routes;
 
 pub use config::ChartsConfig;
+pub use njord_http::{forwarded, signature};
 pub use state::AppState;
 
 use handlers::{
@@ -154,7 +157,8 @@ pub async fn migrate(db: &Db) -> Result<i32, njord_db::Error> {
 /// Starts the background workers when `enableIngestion` is set, as [`spawn_ingest_workers`]
 /// does, with the same rule of one process per data volume.
 ///
-/// These are the ingest worker, and the region export worker unless `enableRegionExport` is off.
+/// These are the ingest worker, the region export worker unless `enableRegionExport` is off, and
+/// the routing grid worker when `enableRoutingGrid` is on.
 /// The handles are the tasks; dropping them does not stop the workers.
 ///
 /// # Errors
@@ -172,7 +176,8 @@ pub fn spawn_workers(
 
 /// Starts the background workers whatever `enableIngestion` says, for the `njord-ingest` binary.
 ///
-/// These are the ingest worker, and the region export worker unless `enableRegionExport` is off.
+/// These are the ingest worker, the region export worker unless `enableRegionExport` is off, and
+/// the routing grid worker when `enableRoutingGrid` is on.
 ///
 /// First it frees a lock that names another process and drops that process's unfinished ingest
 /// ([`ingest::recover_interrupted`]): a process killed mid-ingest leaves the lock held, and
@@ -200,6 +205,11 @@ pub fn spawn_ingest_workers(
         ));
     } else {
         tracing::info!("region export disabled by config");
+    }
+    if state.config.enable_routing_grid {
+        handles.push(tokio::spawn(
+            routing_grid::RoutingGridWorker::new(state.clone()).run(),
+        ));
     }
     Ok(handles)
 }

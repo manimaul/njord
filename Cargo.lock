@@ -2291,6 +2291,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "njord-http"
+version = "0.0.0"
+dependencies = [
+ "axum",
+ "base64 0.22.1",
+ "hmac 0.12.1",
+ "jiff",
+ "njord-model",
+ "percent-encoding",
+ "serde_json",
+ "sha2 0.10.9",
+ "subtle",
+ "uuid",
+]
+
+[[package]]
 name = "njord-model"
 version = "0.0.0"
 dependencies = [
@@ -2302,6 +2318,26 @@ dependencies = [
  "serde",
  "serde_json",
  "utoipa",
+]
+
+[[package]]
+name = "njord-router"
+version = "0.0.0"
+dependencies = [
+ "axum",
+ "flate2",
+ "geo",
+ "geo-types",
+ "jiff",
+ "njord-http",
+ "njord-model",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tower",
+ "tower-http",
+ "tracing",
+ "tracing-subscriber",
 ]
 
 [[package]]
@@ -2339,7 +2375,9 @@ dependencies = [
  "mime_guess",
  "njord-db",
  "njord-geo",
+ "njord-http",
  "njord-model",
+ "njord-router",
  "njord-s57",
  "njord-symbology",
  "njord-testdata",

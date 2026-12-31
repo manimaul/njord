@@ -52,6 +52,8 @@ pub struct AppState {
     pub ingest_dir: PathBuf,
     /// Wakes the region export worker ([`AppState::wake_region_worker`]).
     pub region_wake: tokio::sync::Notify,
+    /// Wakes the routing grid worker, as [`region_wake`](Self::region_wake) does its own.
+    pub grid_wake: tokio::sync::Notify,
     /// The client `POST /v1/enc_url` downloads with.
     pub http: reqwest::Client,
 }
@@ -133,6 +135,7 @@ impl AppState {
             save_dir: temp.join("save"),
             ingest_dir: temp.join("ingest"),
             region_wake: tokio::sync::Notify::new(),
+            grid_wake: tokio::sync::Notify::new(),
             http: reqwest::Client::new(),
             resources: resources.to_path_buf(),
             db,
@@ -169,9 +172,11 @@ impl AppState {
         }
     }
 
-    /// Wakes the region export worker: a conflated signal that cuts the worker's wait short.
+    /// Wakes the workers that derive files from the charts, the region export worker and the
+    /// routing grid worker: a conflated signal that cuts their wait short.
     pub fn wake_region_worker(&self) {
         self.region_wake.notify_one();
+        self.grid_wake.notify_one();
     }
 
     pub fn layers(&self) -> &LayerFactory {

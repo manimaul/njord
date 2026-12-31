@@ -12,6 +12,8 @@ repository = "https://github.com/manimaul/njord"
 njord-model = { path = "crates/njord-model" }
 njord-testdata = { path = "crates/njord-testdata" }
 njord-geo = { path = "crates/njord-geo" }
+njord-http = { path = "crates/njord-http" }
+njord-router = { path = "crates/njord-router" }
 njord-s57 = { path = "crates/njord-s57" }
 njord-symbology = { path = "crates/njord-symbology" }
 njord-db = { path = "crates/njord-db" }
@@ -24,3 +26,8 @@ serde = { version = "1", features = ["derive"] }
 # float_roundtrip: parse every double exactly; without it some fixture doubles come back 1 ulp off
 # (e.g. 7.4012664874018315), which breaks exact comparison against Kotlin output.
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+
+# Drawing and searching the routing grid is arithmetic over millions of cells: unoptimized, its
+# tests take a minute instead of seconds, and searches run into their deadline.
+[profile.dev.package.njord-router]
+opt-level = 2

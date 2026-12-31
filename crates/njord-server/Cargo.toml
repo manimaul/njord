@@ -35,9 +35,12 @@ mime_guess = "2.0.5"
 indexmap.workspace = true
 njord-db.workspace = true
 njord-geo.workspace = true
+njord-http.workspace = true
 njord-model = { workspace = true, features = ["openapi"] }
 # GDAL, for ingest (the only C dependency besides zlib); see njord-s57.
 njord-s57.workspace = true
+# The routing grid the ingest worker builds for the router (`src/routing_grid.rs`).
+njord-router.workspace = true
 njord-symbology.workspace = true
 percent-encoding = "2.3.2"
 png = "0.17"

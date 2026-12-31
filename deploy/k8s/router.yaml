@@ -1,0 +1,115 @@
+---
+# The automatic route search of one Njord environment (docs/AUTO_ROUTE.md): POST /v1/route,
+# answered by njord-router from the routing grid the ingest pod builds. Rendered by
+# `cargo xtask render router` and applied by `cargo xtask --execute apply router`; the
+# placeholders are chart_server.yaml's. A release updates it only once it is installed.
+#
+# Before installing it: the environment's routing_grid setting (crates/xtask) must be on and the
+# grid built, or every request is answered `unavailable`. The three nodes have nothing to spare at
+# the peak, so check that one has the memory requested here.
+apiVersion: v1
+kind: Service
+metadata:
+  name: njord-router
+  namespace: ${NJORD_NAMESPACE}
+spec:
+  ports:
+    - name: http
+      port: 80
+      targetPort: 9001
+  selector:
+    app: njord-router
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: njord-router
+  namespace: ${NJORD_NAMESPACE}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: njord-router
+  template:
+    metadata:
+      labels:
+        app: njord-router
+    spec:
+      priorityClassName: ${NJORD_PRIORITY_CLASS}
+      imagePullSecrets:
+        - name: ghreg
+      containers:
+        - image: ${NJORD_IMAGE}
+          imagePullPolicy: IfNotPresent
+          name: njord-router
+          command: ["/opt/njord/njord-router", "/opt/njord/resources"]
+          ports:
+            - containerPort: 9001
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 6
+          # The memory is what the process holds itself to: a 64 MiB tile cache and two searches
+          # of at most 64 MiB each (the defaults of the `router` configuration), with room for the
+          # process. A search takes a whole processor for up to 4 s; the limit lets two run.
+          resources:
+            limits:
+              cpu: "2.0"
+              memory: 320Mi
+            requests:
+              cpu: 100m
+              memory: 192Mi
+          volumeMounts:
+            - name: njord-config-vol
+              mountPath: /opt/njord/resources/config/application.json
+              subPath: application.json
+              readOnly: true
+            - name: njord-shared-data
+              mountPath: /mnt/njord
+              readOnly: true
+          # For adminKey, which the signatures of the requests are checked with. The router
+          # ignores the rest of the document and connects to no database.
+          env:
+            - name: CHART_SERVER_OPTS
+              valueFrom:
+                secretKeyRef:
+                  name: admin-secret-json
+                  key: chart_server_opts
+      volumes:
+        - name: njord-config-vol
+          configMap:
+            name: njord-config
+        - name: njord-shared-data
+          persistentVolumeClaim:
+            claimName: njord-shared-data
+---
+# An Ingress of its own, so that chart_server.yaml's needs no change and every other path of the
+# host stays with njord-chart-svc. The certificate is chart_server.yaml's. /metrics and /healthz are
+# not routed.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: njord-router
+  namespace: ${NJORD_NAMESPACE}
+spec:
+  ingressClassName: haproxy
+  rules:
+    - host: ${NJORD_HOST}
+      http:
+        paths:
+          - path: /v1/route
+            pathType: Exact
+            backend:
+              service:
+                name: njord-router
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - ${NJORD_HOST}
+      secretName: njord-cert

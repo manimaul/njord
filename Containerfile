@@ -65,9 +65,10 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
     --mount=type=cache,id=njord-target-${TARGETARCH},target=/build/target,sharing=locked \
     --mount=type=cache,id=njord-trunk-${TARGETARCH},target=/root/.cache/trunk,sharing=locked \
     find crates Cargo.toml Cargo.lock -type f -exec touch {} + \
-    && cargo build --release -p njord-server -p njord-enc-cron --locked \
+    && cargo build --release -p njord-server -p njord-router -p njord-enc-cron --locked \
     && install -D -m 0755 target/release/njord-server /out/njord-server \
     && install -D -m 0755 target/release/njord-ingest /out/njord-ingest \
+    && install -D -m 0755 target/release/njord-router /out/njord-router \
     && install -D -m 0755 target/release/njord-enc-cron /out/njord-enc-cron \
     && (cd crates/njord-web && trunk build --release --locked --dist /out/www)
 
@@ -89,7 +90,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     zlib1g \
     && rm -rf /var/lib/apt/lists/*
 
-COPY --from=builder /out/njord-server /out/njord-ingest /out/njord-enc-cron /opt/njord/
+COPY --from=builder /out/njord-server /out/njord-ingest /out/njord-router /out/njord-enc-cron \
+    /opt/njord/
 
 # Same layout as the Kotlin image, so the njord-config ConfigMap (mounted over
 # resources/config/application.json) and webStaticContent=/opt/njord/resources/www keep working.
@@ -105,5 +107,5 @@ EXPOSE 9000
 
 # Same CLI shape as the Kotlin server: njord-server <resources dir>, with CHART_SERVER_OPTS JSON
 # overlaid on <resources dir>/config/application.json. njord-ingest takes the same arguments
-# (workers only, no HTTP); njord-enc-cron takes /opt/njord/enc_cron_resources.
+# (workers only, no HTTP), and so does njord-router (POST /v1/route, port 9001); njord-enc-cron takes /opt/njord/enc_cron_resources.
 CMD ["/opt/njord/njord-server", "/opt/njord/resources"]

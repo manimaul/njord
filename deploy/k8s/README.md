@@ -174,21 +174,22 @@ cargo xtask --env production --execute promote   # production
 | `push [--tag <tag>]` | `podman push` of the image `build` tags today (needs `podman login ghcr.io`). `--tag` names any other: one built on an earlier day, or from a working tree with uncommitted changes |
 | `deploy` | **Staging only.** `build`, `push`, then a release (below) of the new image |
 | `promote [--tag <tag>]` | **Production only.** A release of the image staging runs, after checking that staging serves that build. `--tag` names another image already in the registry: a rollback |
-| `apply [chart\|cron\|quota\|all]` | Render and `kubectl apply`, **with the image the environment already runs**. `quota` is `staging.yaml`; it names no image, so it works before anything is deployed, and it does nothing for production |
+| `apply [chart\|cron\|router\|quota\|all]` | Render and `kubectl apply`, **with the image the environment already runs**. `quota` is `staging.yaml`; it names no image, so it works before anything is deployed, and it does nothing for production |
 | `rollout` | `rollout restart` + `rollout status` of `njord-chart-dep` |
 | `cycle-ingest` | `rollout restart` + `rollout status` of `njord-ingest-rs` |
 | `seed` | A one-off Job from `cronjob/njord-enc-download` |
 | `verify` | `kubectl get pods,pvc,certificate,ingress`, and check that `/v1/about/version` serves the git hash in the Deployment's image tag |
-| `render <chart\|cron\|quota\|secrets> [--tag <tag>]` | Print to stdout; secrets masked unless `--show-secrets` |
+| `render <chart\|cron\|router\|quota\|secrets> [--tag <tag>]` | Print to stdout; secrets masked unless `--show-secrets` |
 
 A **release** applies `staging.yaml` (staging only) and `chart_server.yaml` with the image,
 applies the CronJobs too if they are already installed, waits for the rollouts of
 `njord-chart-dep` and `njord-ingest-rs`, and then waits until `/v1/about/version` reports the
 image's git hash. The CronJobs are left out until `apply cron` has installed them, so the first
-NOAA download starts when you decide.
+NOAA download starts when you decide. The route search is treated the same way: once `apply router`
+has installed `njord-router`, a release updates it and waits for it too.
 
 A new image replaces the pods by itself. When the environment already runs the image, the release
-restarts both Deployments instead, so the pods always start from what was just applied.
+restarts the Deployments instead, so the pods always start from what was just applied.
 `njord-config` and the secrets are read at startup: after `apply chart` or `secrets` alone, run
 `rollout` and `cycle-ingest` to make a change take effect.
 
@@ -269,6 +270,18 @@ cells), so one `seed` fetches everything. The ingest pod picks the bundles up fr
 `/mnt/njord/charts/save`. The job stops early if `maxQueuedBundles` (50) bundles are waiting there,
 which means ingest has fallen behind; run `seed` again once `save/` drains, or let the nightly job
 fetch the rest.
+
+## The route search
+
+`router.yaml` runs `njord-router` ([docs/AUTO_ROUTE.md](../../docs/AUTO_ROUTE.md)). It is installed in
+neither environment. To install it in one:
+
+1. Set the environment's `routing_grid` to `true` in `crates/xtask/src/main.rs` and release. The
+   ingest pod builds the grid in `/mnt/njord/charts/routing` when no ingest or region export runs,
+   and logs `routing grid: current` when it is done.
+2. Check that a node has the memory the pod requests (192Mi) to spare. In staging the
+   ResourceQuota has to hold it too.
+3. `cargo xtask --execute apply router`.
 
 ## Verify
 

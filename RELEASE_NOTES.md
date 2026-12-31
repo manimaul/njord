@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Automatic routes: `POST /v1/route`** (`docs/AUTO_ROUTE.md`). A new service, `njord-router`, finds up to
+  three clearly different routes between two positions for a draft and a height. It keeps clear of land,
+  shoals, hazards, low bridges, separation zones and closed areas, and out of traffic lanes. It takes the
+  admin signature.
+  - `njord-ingest` builds the grid it searches when `enableRoutingGrid` is on, and after a chart update
+    draws only what changed. It is **off by default and in both environments**.
+  - The image has the new binary. Nothing runs it until `cargo xtask --execute apply router`.
 - **The fourteen high findings of the S-52 audit are fixed**, but for the zones of confidence, which are
   left out on purpose (`docs/S52_ADHERENCE_AUDIT.md`, decisions D25 to D34 in
   `docs/TEST_COVERAGE_AUDIT.md`).

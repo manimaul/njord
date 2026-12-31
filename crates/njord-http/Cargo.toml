@@ -1,0 +1,18 @@
+[package]
+name = "njord-http"
+description = "What Njord's HTTP services share: admin signatures, the external origin and configuration loading"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+axum = { version = "0.8.9", default-features = false }
+base64 = "0.22.1"
+hmac = "0.12.1"
+jiff.workspace = true
+njord-model.workspace = true
+percent-encoding = "2.3.2"
+serde_json.workspace = true
+sha2 = "0.10.9"
+subtle = "2.6.1"
+uuid = { version = "1.29.0", features = ["v4"] }

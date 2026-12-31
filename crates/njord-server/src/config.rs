@@ -8,8 +8,8 @@ use njord_model::RegionProduct;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-/// The environment variable holding a JSON object of configuration overrides.
-pub const OVERRIDES_ENV: &str = "CHART_SERVER_OPTS";
+pub use njord_http::config::OVERRIDES_ENV;
+use njord_http::config::{DocumentError, load_document};
 
 /// A configuration value that must never be printed: its `Debug` is `<redacted>`.
 ///
@@ -113,6 +113,11 @@ pub struct ChartsConfig {
     pub enable_ingestion: bool,
     #[serde(default = "yes")]
     pub enable_region_export: bool,
+    /// Whether the workers keep the routing grid that `njord-router` searches current
+    /// ([`crate::routing_grid`]). Off unless it is asked for: the first build reads every public
+    /// chart.
+    #[serde(default)]
+    pub enable_routing_grid: bool,
     #[serde(default)]
     pub region_exports: Vec<RegionExportConfig>,
     /// The IHO producer codes (`DSID_AGEN`) whose charts are unrestricted, `unRestrictedProducers`
@@ -169,6 +174,16 @@ impl fmt::Display for ConfigError {
 
 impl std::error::Error for ConfigError {}
 
+impl From<DocumentError> for ConfigError {
+    fn from(e: DocumentError) -> Self {
+        match e {
+            DocumentError::Read(path, e) => ConfigError::Read(path, e),
+            DocumentError::NotAnObject(what) => ConfigError::NotAnObject(what),
+            DocumentError::Parse(what, e) => ConfigError::Parse(what, e),
+        }
+    }
+}
+
 impl ChartsConfig {
     /// Reads `<resources>/config/application.json` with `overrides` (the `CHART_SERVER_OPTS` value)
     /// merged over it.
@@ -182,13 +197,7 @@ impl ChartsConfig {
     /// JSON object, the merged object is not a valid configuration, or a region's `product`
     /// lists no product id, an empty key, or a key twice.
     pub fn load(resources: &Path, overrides: Option<&str>) -> Result<Self, ConfigError> {
-        let path = resources.join("config/application.json");
-        let text =
-            std::fs::read_to_string(&path).map_err(|e| ConfigError::Read(path.clone(), e))?;
-        let mut merged = object(&path.display().to_string(), &text)?;
-        if let Some(overrides) = overrides {
-            merged.extend(object(OVERRIDES_ENV, overrides)?);
-        }
+        let merged = load_document(resources, overrides)?;
         let config: Self = serde_json::from_value(Value::Object(merged))
             .map_err(|e| ConfigError::Parse("configuration".to_owned(), e))?;
         match config
@@ -243,12 +252,5 @@ impl ChartsConfig {
             deep_depth: self.deep_depth,
             debug_tile: self.debug_tile,
         }
-    }
-}
-
-fn object(what: &str, text: &str) -> Result<serde_json::Map<String, Value>, ConfigError> {
-    match serde_json::from_str(text).map_err(|e| ConfigError::Parse(what.to_owned(), e))? {
-        Value::Object(map) => Ok(map),
-        _ => Err(ConfigError::NotAnObject(what.to_owned())),
     }
 }

@@ -40,7 +40,17 @@ ISOLATED_DANGER = json.loads(
 )["patches"]
 # D20 (docs/TEST_COVERAGE_AUDIT.md): UWTROC03 is the submerged rock and UWTROC04 the one that uncovers.
 ROCK_SYMBOLS = json.loads((Path(__file__).parent / "port_bodies" / "tile_rock_symbols.json").read_text())["patches"]
-DECISIONS = (("D16", PLY_OUTLINE), ("D19", ISOLATED_DANGER), ("D20", ROCK_SYMBOLS))
+# D23 (docs/TEST_COVERAGE_AUDIT.md): the port adds the safety contour, layer SAFCON.
+SAFETY_CONTOUR = json.loads((Path(__file__).parent / "port_bodies" / "tile_safety_contour.json").read_text())["patches"]
+# D24 (docs/TEST_COVERAGE_AUDIT.md): special purpose marks are drawn by their class, not their color.
+MARK_SYMBOLS = json.loads((Path(__file__).parent / "port_bodies" / "tile_mark_symbols.json").read_text())["patches"]
+DECISIONS = (
+    ("D16", PLY_OUTLINE),
+    ("D19", ISOLATED_DANGER),
+    ("D20", ROCK_SYMBOLS),
+    ("D23", SAFETY_CONTOUR),
+    ("D24", MARK_SYMBOLS),
+)
 
 
 def tile_port(case):

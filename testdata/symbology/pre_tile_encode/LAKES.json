@@ -2,7 +2,8 @@
   "pins": "preTileEncode of Lakes (layer key LAKES): the symbology props (SY, AC, LC, AP, LP, …) added for a sweep of the attributes the rule reads",
   "decisions": [
     "SY-10",
-    "SY-12"
+    "SY-12",
+    "D22"
   ],
   "generator": "PreTileEncodeFixtureTest.everyLayerable",
   "source": "3 cases from a recorded-read sweep over the S-57 catalogue values (shipped thresholds 3/6/9 m) plus 0 hand-written boundary cases",
@@ -16,6 +17,10 @@
       "expected": {
         "LC": "CSTLN",
         "AC": "DEPDW"
+      },
+      "port": {
+        "decision": "D22",
+        "expected": {}
       }
     },
     {
@@ -27,6 +32,10 @@
       "expected": {
         "LC": "CSTLN",
         "AC": "DEPDW"
+      },
+      "port": {
+        "decision": "D22",
+        "expected": {}
       }
     },
     {
@@ -38,6 +47,10 @@
       "expected": {
         "LC": "CSTLN",
         "AC": "DEPDW"
+      },
+      "port": {
+        "decision": "D22",
+        "expected": {}
       }
     }
   ]

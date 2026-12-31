@@ -34,9 +34,19 @@ NAME_LABELS = json.loads((Path(__file__).parent / "port_bodies" / "style_name_la
 SOUNDINGS = json.loads((Path(__file__).parent / "port_bodies" / "style_soundings.json").read_text())["patches"]
 
 
+# D21, D22 and D23 (docs/TEST_COVERAGE_AUDIT.md): the port draws wreck areas and wreck depths, water
+# outside the charts as an area without data, and depth contours with the safety contour among them.
+HAZARDS_AND_CONTOURS = json.loads(
+    (Path(__file__).parent / "port_bodies" / "style_hazards_and_contours.json").read_text()
+)["patches"]
+
+
 def style_port(case):
     # In this order: each pointer is an index into the layers as the steps before it left them.
-    return {"decision": "D16, D17, D18", "body_patch": PLY_OUTLINE[case] + NAME_LABELS[case] + SOUNDINGS[case]}
+    return {
+        "decision": "D16, D17, D18, D21, D22, D23",
+        "body_patch": PLY_OUTLINE[case] + NAME_LABELS[case] + SOUNDINGS[case] + HAZARDS_AND_CONTOURS[case],
+    }
 
 
 COMBOS = [(d, t, c) for d in DEPTHS for t in THEMES for c in CUSTOM]
@@ -57,14 +67,14 @@ def test_style_is_exact(checker, depth, theme, custom):
     name = golden_name(depth, theme, custom)
     checker.check(name, Spec(
         style_path(depth, theme, custom), kind="style", port=style_port(name.removeprefix(f"{G}/")),
-        note="D16: the PLY outline's line-color is a case expression on the port; D17: no names on buoys, beacons and control points; D18: depth labels by band",
+        note="D16: the PLY outline's line-color is a case expression on the port; D17: no names on buoys, beacons and control points; D18: depth labels by band; D21: wreck areas and depths; D22: water without a chart; D23: contours",
     ))
 
 
 def test_unknown_custom_theme_falls_back_to_the_base_theme(checker, client):
     checker.check(f"{G}/meters_day_unknown_custom", Spec(
         "/v1/style/meters/day?c=nope", kind="style", port=style_port("meters_day_unknown_custom"),
-        note="D16: the PLY outline's line-color is a case expression on the port; D17: no names on buoys, beacons and control points; D18: depth labels by band",
+        note="D16: the PLY outline's line-color is a case expression on the port; D17: no names on buoys, beacons and control points; D18: depth labels by band; D21: wreck areas and depths; D22: water without a chart; D23: contours",
     ))
     base = masklib.normalize_style(client.get("/v1/style/meters/day").json())
     assert masklib.normalize_style(client.get("/v1/style/meters/day?c=nope").json()) == base

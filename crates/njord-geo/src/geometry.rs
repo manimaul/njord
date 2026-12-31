@@ -14,6 +14,8 @@
 //! grid scaled to the inputs' bounding box. Output vertices therefore agree with GEOS to roughly
 //! `extent × 1e-9`, far below a tile pixel, but not bit for bit.
 
+use std::collections::HashSet;
+
 use geo::coordinate_position::CoordPos;
 use geo::dimensions::Dimensions;
 use geo::{
@@ -322,6 +324,76 @@ pub fn lies_in(geometry: &Geometry, area: &Geometry) -> bool {
         }
         _ => mask.intersects(geometry),
     }
+}
+
+/// Two vertices of neighboring areas closer than this, in degrees (about 0.1 mm), are one vertex to
+/// [`shared_edges`].
+const SAME_VERTEX: f64 = 1e-9;
+
+/// The edges that polygons of `a` have in common with polygons of `b`, as the longest lines that can
+/// be followed along the rings of `a`, or `None` when they have none.
+///
+/// It is for areas that come from one chart, where neighbors are made of the same edges (S-57's
+/// chain-node topology) and so have equal vertices along a common border. Areas that border each other
+/// without common vertices share no edge here. Clipping both to a tile keeps this true, because an edge
+/// that is cut is cut in both; the cuts may differ in their last bits, which `SAME_VERTEX` absorbs.
+/// Geometries that are not polygons are ignored.
+pub fn shared_edges(a: &[&Geometry], b: &[&Geometry]) -> Option<Geometry> {
+    type Vertex = (i64, i64);
+    let vertex = |c: Coord| -> Vertex {
+        let snap = |v: f64| (v / SAME_VERTEX).round() as i64;
+        (snap(c.x), snap(c.y))
+    };
+    let edge = |w: &[Coord]| {
+        let (p, q) = (vertex(w[0]), vertex(w[1]));
+        (p.min(q), p.max(q))
+    };
+    let edges_of_b: HashSet<(Vertex, Vertex)> = b
+        .iter()
+        .flat_map(|g| rings(g))
+        .flat_map(|ring| ring.0.windows(2).map(edge))
+        .collect();
+
+    let mut lines = Vec::new();
+    for ring in a.iter().flat_map(|g| rings(g)) {
+        let shared: Vec<bool> = ring
+            .0
+            .windows(2)
+            .map(|w| edges_of_b.contains(&edge(w)))
+            .collect();
+        let count = shared.len();
+        // Starting after an edge that is not shared keeps a line whole that runs through the vertex
+        // where the ring happens to start.
+        let start = shared.iter().position(|s| !s).map_or(0, |i| i + 1);
+        let mut line: Vec<Coord> = Vec::new();
+        for i in (0..count).map(|i| (start + i) % count) {
+            if shared[i] {
+                if line.is_empty() {
+                    line.push(ring.0[i]);
+                }
+                line.push(ring.0[i + 1]);
+            } else if !line.is_empty() {
+                lines.push(LineString(std::mem::take(&mut line)));
+            }
+        }
+        if !line.is_empty() {
+            lines.push(LineString(line));
+        }
+    }
+    (!lines.is_empty()).then(|| single_or_multi_lines(MultiLineString(lines)))
+}
+
+/// Every ring of a polygon or multipolygon, holes included; none for any other geometry.
+fn rings(geometry: &Geometry) -> Vec<&LineString> {
+    let polygons = match geometry {
+        Geometry::Polygon(p) => std::slice::from_ref(p),
+        Geometry::MultiPolygon(mp) => mp.0.as_slice(),
+        _ => &[],
+    };
+    polygons
+        .iter()
+        .flat_map(|p| std::iter::once(p.exterior()).chain(p.interiors()))
+        .collect()
 }
 
 /// The part of `geometry` inside `mask`, with GEOS's output types (see the module docs).

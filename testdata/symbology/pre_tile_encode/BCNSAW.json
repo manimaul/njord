@@ -8,7 +8,8 @@
     "SY-7",
     "SY-8",
     "SY-9",
-    "SY-12"
+    "SY-12",
+    "D24"
   ],
   "generator": "PreTileEncodeFixtureTest.everyLayerable",
   "source": "45 cases from a recorded-read sweep over the S-57 catalogue values (shipped thresholds 3/6/9 m) plus 54 hand-written boundary cases",
@@ -21,6 +22,12 @@
       },
       "expected": {
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -31,6 +38,12 @@
       },
       "expected": {
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -41,6 +54,12 @@
       },
       "expected": {
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -54,6 +73,13 @@
       "expected": {
         "BCNSHP": 0,
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 0,
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -67,6 +93,13 @@
       "expected": {
         "BCNSHP": 1,
         "SY": "BCNSPP21"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 1,
+          "SY": "BCNSAW21"
+        }
       }
     },
     {
@@ -80,6 +113,13 @@
       "expected": {
         "BCNSHP": 2,
         "SY": "BCNSPP21"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 2,
+          "SY": "BCNSAW21"
+        }
       }
     },
     {
@@ -93,6 +133,13 @@
       "expected": {
         "BCNSHP": 3,
         "SY": "BCNSPP13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 3,
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -106,6 +153,13 @@
       "expected": {
         "BCNSHP": 4,
         "SY": "BCNSPP13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 4,
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -119,6 +173,13 @@
       "expected": {
         "BCNSHP": 5,
         "SY": "BCNSPP13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 5,
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -132,6 +193,13 @@
       "expected": {
         "BCNSHP": 6,
         "SY": "CAIRNS11"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 6,
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -145,6 +213,13 @@
       "expected": {
         "BCNSHP": 7,
         "SY": "BCNLAT21"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 7,
+          "SY": "BCNSAW21"
+        }
       }
     },
     {
@@ -158,6 +233,13 @@
       "expected": {
         "BCNSHP": 8,
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 8,
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -175,6 +257,15 @@
           "0"
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "COLOUR": [
+            "0"
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -192,6 +283,15 @@
           "1"
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "COLOUR": [
+            "1"
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -209,6 +309,15 @@
           "2"
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "COLOUR": [
+            "2"
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -226,6 +335,15 @@
           "3"
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "COLOUR": [
+            "3"
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -243,6 +361,15 @@
           "4"
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "COLOUR": [
+            "4"
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -260,6 +387,15 @@
           "5"
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "COLOUR": [
+            "5"
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -277,6 +413,15 @@
           "6"
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "COLOUR": [
+            "6"
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -294,6 +439,15 @@
           "7"
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "COLOUR": [
+            "7"
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -311,6 +465,15 @@
           "8"
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "COLOUR": [
+            "8"
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -328,6 +491,15 @@
           "9"
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "COLOUR": [
+            "9"
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -345,6 +517,15 @@
           "10"
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "COLOUR": [
+            "10"
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -362,6 +543,15 @@
           "11"
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "COLOUR": [
+            "11"
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -379,6 +569,15 @@
           "12"
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "COLOUR": [
+            "12"
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -396,6 +595,15 @@
           "13"
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "COLOUR": [
+            "13"
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -413,6 +621,15 @@
           "14"
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "COLOUR": [
+            "14"
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -426,6 +643,13 @@
       "expected": {
         "COLOUR": [],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "COLOUR": [],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -445,6 +669,16 @@
           "2"
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "COLOUR": [
+            "1",
+            "2"
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -464,6 +698,16 @@
           "1"
         ],
         "SY": "BCNSPP21"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 1,
+          "COLOUR": [
+            "1"
+          ],
+          "SY": "BCNSAW21"
+        }
       }
     },
     {
@@ -502,6 +746,16 @@
           "3"
         ],
         "SY": "BCNLAT21"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 1,
+          "COLOUR": [
+            "3"
+          ],
+          "SY": "BCNSAW21"
+        }
       }
     },
     {
@@ -521,6 +775,16 @@
           "14"
         ],
         "SY": "BCNSPP21"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 1,
+          "COLOUR": [
+            "14"
+          ],
+          "SY": "BCNSAW21"
+        }
       }
     },
     {
@@ -540,6 +804,16 @@
           "1"
         ],
         "SY": "BCNSPP21"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 2,
+          "COLOUR": [
+            "1"
+          ],
+          "SY": "BCNSAW21"
+        }
       }
     },
     {
@@ -578,6 +852,16 @@
           "3"
         ],
         "SY": "BCNLAT21"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 2,
+          "COLOUR": [
+            "3"
+          ],
+          "SY": "BCNSAW21"
+        }
       }
     },
     {
@@ -597,6 +881,16 @@
           "14"
         ],
         "SY": "BCNSPP21"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 2,
+          "COLOUR": [
+            "14"
+          ],
+          "SY": "BCNSAW21"
+        }
       }
     },
     {
@@ -616,6 +910,16 @@
           "1"
         ],
         "SY": "BCNSPP13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 3,
+          "COLOUR": [
+            "1"
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -654,6 +958,16 @@
           "3"
         ],
         "SY": "BCNLAT15"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 3,
+          "COLOUR": [
+            "3"
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -673,6 +987,16 @@
           "14"
         ],
         "SY": "BCNSPP13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 3,
+          "COLOUR": [
+            "14"
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -692,6 +1016,16 @@
           "1"
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 8,
+          "COLOUR": [
+            "1"
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -711,6 +1045,16 @@
           "2"
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 8,
+          "COLOUR": [
+            "2"
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -730,6 +1074,16 @@
           "3"
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 8,
+          "COLOUR": [
+            "3"
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -749,6 +1103,16 @@
           "14"
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 8,
+          "COLOUR": [
+            "14"
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -768,6 +1132,16 @@
           1
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 0,
+          "COLOUR": [
+            1
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -787,6 +1161,16 @@
           2
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 0,
+          "COLOUR": [
+            2
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -806,6 +1190,16 @@
           3
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 0,
+          "COLOUR": [
+            3
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -825,6 +1219,16 @@
           4
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 0,
+          "COLOUR": [
+            4
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -844,6 +1248,16 @@
           6
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 0,
+          "COLOUR": [
+            6
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -863,6 +1277,16 @@
           14
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 0,
+          "COLOUR": [
+            14
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -882,6 +1306,16 @@
           1
         ],
         "SY": "BCNSPP21"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 1,
+          "COLOUR": [
+            1
+          ],
+          "SY": "BCNSAW21"
+        }
       }
     },
     {
@@ -920,6 +1354,16 @@
           3
         ],
         "SY": "BCNLAT21"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 1,
+          "COLOUR": [
+            3
+          ],
+          "SY": "BCNSAW21"
+        }
       }
     },
     {
@@ -939,6 +1383,16 @@
           4
         ],
         "SY": "BCNLAT22"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 1,
+          "COLOUR": [
+            4
+          ],
+          "SY": "BCNSAW21"
+        }
       }
     },
     {
@@ -958,6 +1412,16 @@
           6
         ],
         "SY": "BCNSPP21"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 1,
+          "COLOUR": [
+            6
+          ],
+          "SY": "BCNSAW21"
+        }
       }
     },
     {
@@ -977,6 +1441,16 @@
           14
         ],
         "SY": "BCNSPP21"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 1,
+          "COLOUR": [
+            14
+          ],
+          "SY": "BCNSAW21"
+        }
       }
     },
     {
@@ -996,6 +1470,16 @@
           1
         ],
         "SY": "BCNSPP21"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 2,
+          "COLOUR": [
+            1
+          ],
+          "SY": "BCNSAW21"
+        }
       }
     },
     {
@@ -1034,6 +1518,16 @@
           3
         ],
         "SY": "BCNLAT21"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 2,
+          "COLOUR": [
+            3
+          ],
+          "SY": "BCNSAW21"
+        }
       }
     },
     {
@@ -1053,6 +1547,16 @@
           4
         ],
         "SY": "BCNLAT22"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 2,
+          "COLOUR": [
+            4
+          ],
+          "SY": "BCNSAW21"
+        }
       }
     },
     {
@@ -1072,6 +1576,16 @@
           6
         ],
         "SY": "BCNSPP21"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 2,
+          "COLOUR": [
+            6
+          ],
+          "SY": "BCNSAW21"
+        }
       }
     },
     {
@@ -1091,6 +1605,16 @@
           14
         ],
         "SY": "BCNSPP21"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 2,
+          "COLOUR": [
+            14
+          ],
+          "SY": "BCNSAW21"
+        }
       }
     },
     {
@@ -1110,6 +1634,16 @@
           1
         ],
         "SY": "BCNSPP13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 3,
+          "COLOUR": [
+            1
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -1148,6 +1682,16 @@
           3
         ],
         "SY": "BCNLAT15"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 3,
+          "COLOUR": [
+            3
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -1167,6 +1711,16 @@
           4
         ],
         "SY": "BCNLAT16"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 3,
+          "COLOUR": [
+            4
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -1186,6 +1740,16 @@
           6
         ],
         "SY": "BCNSPP13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 3,
+          "COLOUR": [
+            6
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -1205,6 +1769,16 @@
           14
         ],
         "SY": "BCNSPP13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 3,
+          "COLOUR": [
+            14
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -1224,6 +1798,16 @@
           1
         ],
         "SY": "BCNSPP13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 4,
+          "COLOUR": [
+            1
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -1262,6 +1846,16 @@
           3
         ],
         "SY": "BCNLAT15"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 4,
+          "COLOUR": [
+            3
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -1281,6 +1875,16 @@
           4
         ],
         "SY": "BCNLAT16"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 4,
+          "COLOUR": [
+            4
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -1300,6 +1904,16 @@
           6
         ],
         "SY": "BCNSPP13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 4,
+          "COLOUR": [
+            6
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -1319,6 +1933,16 @@
           14
         ],
         "SY": "BCNSPP13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 4,
+          "COLOUR": [
+            14
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -1338,6 +1962,16 @@
           1
         ],
         "SY": "BCNSPP13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 5,
+          "COLOUR": [
+            1
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -1376,6 +2010,16 @@
           3
         ],
         "SY": "BCNLAT15"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 5,
+          "COLOUR": [
+            3
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -1395,6 +2039,16 @@
           4
         ],
         "SY": "BCNLAT16"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 5,
+          "COLOUR": [
+            4
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -1414,6 +2068,16 @@
           6
         ],
         "SY": "BCNSPP13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 5,
+          "COLOUR": [
+            6
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -1433,6 +2097,16 @@
           14
         ],
         "SY": "BCNSPP13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 5,
+          "COLOUR": [
+            14
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -1452,6 +2126,16 @@
           1
         ],
         "SY": "CAIRNS11"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 6,
+          "COLOUR": [
+            1
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -1471,6 +2155,16 @@
           2
         ],
         "SY": "CAIRNS11"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 6,
+          "COLOUR": [
+            2
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -1490,6 +2184,16 @@
           3
         ],
         "SY": "CAIRNS11"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 6,
+          "COLOUR": [
+            3
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -1509,6 +2213,16 @@
           4
         ],
         "SY": "CAIRNS11"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 6,
+          "COLOUR": [
+            4
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -1528,6 +2242,16 @@
           6
         ],
         "SY": "CAIRNS11"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 6,
+          "COLOUR": [
+            6
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -1547,6 +2271,16 @@
           14
         ],
         "SY": "CAIRNS11"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 6,
+          "COLOUR": [
+            14
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -1566,6 +2300,16 @@
           1
         ],
         "SY": "BCNLAT21"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 7,
+          "COLOUR": [
+            1
+          ],
+          "SY": "BCNSAW21"
+        }
       }
     },
     {
@@ -1585,6 +2329,16 @@
           2
         ],
         "SY": "BCNLAT21"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 7,
+          "COLOUR": [
+            2
+          ],
+          "SY": "BCNSAW21"
+        }
       }
     },
     {
@@ -1604,6 +2358,16 @@
           3
         ],
         "SY": "BCNLAT21"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 7,
+          "COLOUR": [
+            3
+          ],
+          "SY": "BCNSAW21"
+        }
       }
     },
     {
@@ -1623,6 +2387,16 @@
           4
         ],
         "SY": "BCNLAT21"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 7,
+          "COLOUR": [
+            4
+          ],
+          "SY": "BCNSAW21"
+        }
       }
     },
     {
@@ -1642,6 +2416,16 @@
           6
         ],
         "SY": "BCNLAT21"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 7,
+          "COLOUR": [
+            6
+          ],
+          "SY": "BCNSAW21"
+        }
       }
     },
     {
@@ -1661,6 +2445,16 @@
           14
         ],
         "SY": "BCNLAT21"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 7,
+          "COLOUR": [
+            14
+          ],
+          "SY": "BCNSAW21"
+        }
       }
     },
     {
@@ -1680,6 +2474,16 @@
           1
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 8,
+          "COLOUR": [
+            1
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -1699,6 +2503,16 @@
           2
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 8,
+          "COLOUR": [
+            2
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -1718,6 +2532,16 @@
           3
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 8,
+          "COLOUR": [
+            3
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -1737,6 +2561,16 @@
           4
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 8,
+          "COLOUR": [
+            4
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -1756,6 +2590,16 @@
           6
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 8,
+          "COLOUR": [
+            6
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     },
     {
@@ -1775,6 +2619,16 @@
           14
         ],
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "BCNSHP": 8,
+          "COLOUR": [
+            14
+          ],
+          "SY": "BCNSAW13"
+        }
       }
     }
   ]

@@ -8,12 +8,12 @@
 
 use crate::layers::prelude::*;
 
-/// Lateral beacons; `Bcnsaw` and `Bcnspp` reuse [`bcnshp`].
+/// Lateral beacons, the one beacon class whose symbol goes by color.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Bcnlat;
 
 /// The symbol by BCNSHP and the first colour, BCNDEF13 without a shape.
-pub fn bcnshp(feature: &mut ChartFeature) {
+fn bcnshp(feature: &mut ChartFeature) {
     let colour = Colour::first(&feature.props);
     feature.point_symbol(match Bcnshp::of(&feature.props) {
         Some(Bcnshp::STAKE_POLE_PERCH_POST | Bcnshp::WHITY) => match colour {

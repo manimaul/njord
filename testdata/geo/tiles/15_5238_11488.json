@@ -6,7 +6,8 @@
     "TE-4",
     "TE-5",
     "TE-6",
-    "D19"
+    "D19",
+    "D23"
   ],
   "generator": "GoldenTilesTest.golden tiles",
   "source": "fixtures/US5WA22M (edition 40 update 4), fixtures/synthetic/US4ZZ01M+US5ZZ02M, libgdal ne_110_extract coastline at 110m; GDAL 3.13.1; shallow/safety/deep = 3.0/6.0/9.0",
@@ -1754,6 +1755,58 @@
                     [
                       105,
                       3722
+                    ]
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "SAFCON",
+            "extent": 4096,
+            "features": [
+              {
+                "type": "LINESTRING",
+                "props": {
+                  "NAME": "US5WA22M.000"
+                },
+                "geometry": [
+                  [
+                    [
+                      669,
+                      4104
+                    ],
+                    [
+                      544,
+                      4001
+                    ],
+                    [
+                      412,
+                      3907
+                    ],
+                    [
+                      313,
+                      3836
+                    ],
+                    [
+                      232,
+                      3776
+                    ],
+                    [
+                      146,
+                      3719
+                    ],
+                    [
+                      40,
+                      3650
+                    ],
+                    [
+                      7,
+                      3621
+                    ],
+                    [
+                      -8,
+                      3597
                     ]
                   ]
                 ]

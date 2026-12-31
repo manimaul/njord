@@ -8,11 +8,11 @@
 
 use crate::layers::prelude::*;
 
-/// Lateral buoys; `Boyspp` reuses [`boyshp`].
+/// Lateral buoys, the one buoy class whose symbol goes by color.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Boylat;
 
-pub fn half_triangle(feature: &mut ChartFeature) {
+fn half_triangle(feature: &mut ChartFeature) {
     feature.point_symbol(match Colour::first(&feature.props) {
         Some(Colour::Red) => Sprite::BOYLAT14,
         Some(Colour::Green) => Sprite::BOYLAT13,
@@ -20,7 +20,7 @@ pub fn half_triangle(feature: &mut ChartFeature) {
     });
 }
 
-pub fn rhomboid(feature: &mut ChartFeature) {
+fn rhomboid(feature: &mut ChartFeature) {
     feature.point_symbol(match Colour::first(&feature.props) {
         Some(Colour::Red) => Sprite::BOYLAT24,
         Some(Colour::Green) => Sprite::BOYLAT23,
@@ -28,7 +28,7 @@ pub fn rhomboid(feature: &mut ChartFeature) {
     });
 }
 
-pub fn circle(feature: &mut ChartFeature) {
+fn circle(feature: &mut ChartFeature) {
     feature.point_symbol(match Colour::first(&feature.props) {
         Some(Colour::Red) => Sprite::BOYSAW12,
         _ => Sprite::BOYSPP11,
@@ -36,7 +36,7 @@ pub fn circle(feature: &mut ChartFeature) {
 }
 
 /// Pillar and spar buoys get the tall beacon symbols.
-pub fn stake(feature: &mut ChartFeature) {
+fn stake(feature: &mut ChartFeature) {
     feature.point_symbol(match Colour::first(&feature.props) {
         Some(Colour::Red) => Sprite::BCNLAT21,
         Some(Colour::Green) => Sprite::BCNLAT22,
@@ -46,7 +46,7 @@ pub fn stake(feature: &mut ChartFeature) {
 }
 
 /// The symbol by BOYSHP, BOYDEF03 without one.
-pub fn boyshp(feature: &mut ChartFeature) {
+fn boyshp(feature: &mut ChartFeature) {
     match Boyshp::of(&feature.props) {
         Some(Boyshp::CONICAL) => half_triangle(feature),
         Some(Boyshp::CAN) => rhomboid(feature),

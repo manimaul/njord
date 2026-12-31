@@ -1,7 +1,8 @@
 {
   "pins": "preTileEncode over every WRECKS feature of US5WA22M: props exactly as GDAL maps them in, symbology props out",
   "decisions": [
-    "SY-10"
+    "SY-10",
+    "D21"
   ],
   "generator": "PreTileEncodeCellFixtureTest.everyFeatureOfTheCell",
   "source": "fixtures/US5WA22M/US5WA22M.000 (edition 40, update 4) read with GDAL 3.13.1",
@@ -53,6 +54,35 @@
         "SORDAT": "20100422",
         "SORIND": "US,US,reprt,L-515/10",
         "SY": "WRECKS04"
+      },
+      "port": {
+        "decision": "D21",
+        "expected": {
+          "RCID": 1969,
+          "PRIM": 1,
+          "GRUP": 2,
+          "OBJL": 159,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 14024792,
+          "FIDS": 50,
+          "LNAM": "022600D600580032",
+          "CATWRK": 1,
+          "EXPSOU": 1,
+          "QUASOU": [
+            "2"
+          ],
+          "WATLEV": 3,
+          "MINZ": 13,
+          "SCAMIN": 29999,
+          "SORDAT": "20100422",
+          "SORIND": "US,US,reprt,L-515/10",
+          "AC": "DEPVS",
+          "EA": true,
+          "SY": "WRECKS04",
+          "LS": "DOTT",
+          "LC": "CSTLN"
+        }
       }
     },
     {
@@ -96,6 +126,32 @@
         "SORDAT": "20070704",
         "SORIND": "US,US,graph,GC-10683, DD-10885(CEF)",
         "SY": "WRECKS05"
+      },
+      "port": {
+        "decision": "D21",
+        "expected": {
+          "RCID": 1970,
+          "PRIM": 1,
+          "GRUP": 2,
+          "OBJL": 159,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 14024453,
+          "FIDS": 50,
+          "LNAM": "022600D5FF050032",
+          "CATWRK": 2,
+          "QUASOU": [
+            "2"
+          ],
+          "WATLEV": 4,
+          "SORDAT": "20070704",
+          "SORIND": "US,US,graph,GC-10683, DD-10885(CEF)",
+          "AC": "DEPIT",
+          "EA": true,
+          "SY": "WRECKS01",
+          "LS": "DASH",
+          "LC": "CSTLN"
+        }
       }
     },
     {
@@ -143,6 +199,39 @@
         "SORDAT": "20030107",
         "SORIND": "US,US,graph,Chart 18453",
         "SY": "WRECKS05"
+      },
+      "port": {
+        "decision": "D21",
+        "expected": {
+          "RCID": 1971,
+          "PRIM": 1,
+          "GRUP": 2,
+          "OBJL": 159,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 27429490,
+          "FIDS": 50,
+          "LNAM": "022601A28A720032",
+          "CATWRK": 2,
+          "EXPSOU": 1,
+          "QUASOU": [
+            "6"
+          ],
+          "VALSOU": 12.4,
+          "WATLEV": 3,
+          "SORDAT": "20030107",
+          "SORIND": "US,US,graph,Chart 18453",
+          "EA": true,
+          "SY": "DANGER02",
+          "LS": "DASH",
+          "LC": "CHBLK",
+          "METERS": 12.399999618530273,
+          "METERS_W": 12,
+          "METERS_T": 3,
+          "FEET": 40,
+          "FATHOMS": 6,
+          "FATHOMS_FT": 4
+        }
       }
     },
     {
@@ -190,6 +279,39 @@
         "SORDAT": "20000823",
         "SORIND": "US,US,graph,BP-181343",
         "SY": "WRECKS05"
+      },
+      "port": {
+        "decision": "D21",
+        "expected": {
+          "RCID": 1972,
+          "PRIM": 1,
+          "GRUP": 2,
+          "OBJL": 159,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 14024905,
+          "FIDS": 50,
+          "LNAM": "022600D600C90032",
+          "CATWRK": 2,
+          "EXPSOU": 1,
+          "QUASOU": [
+            "6"
+          ],
+          "VALSOU": 14.0,
+          "WATLEV": 3,
+          "SORDAT": "20000823",
+          "SORIND": "US,US,graph,BP-181343",
+          "EA": true,
+          "SY": "DANGER02",
+          "LS": "DASH",
+          "LC": "CHBLK",
+          "METERS": 14.0,
+          "METERS_W": 14,
+          "METERS_T": 0,
+          "FEET": 46,
+          "FATHOMS": 7,
+          "FATHOMS_FT": 3
+        }
       }
     },
     {
@@ -233,6 +355,32 @@
         "SORDAT": "20070704",
         "SORIND": "US,US,graph,GC-10683, DD-10885(CEF)",
         "SY": "WRECKS05"
+      },
+      "port": {
+        "decision": "D21",
+        "expected": {
+          "RCID": 1973,
+          "PRIM": 1,
+          "GRUP": 2,
+          "OBJL": 159,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 14024450,
+          "FIDS": 50,
+          "LNAM": "022600D5FF020032",
+          "CATWRK": 2,
+          "QUASOU": [
+            "2"
+          ],
+          "WATLEV": 4,
+          "SORDAT": "20070704",
+          "SORIND": "US,US,graph,GC-10683, DD-10885(CEF)",
+          "AC": "DEPIT",
+          "EA": true,
+          "SY": "WRECKS01",
+          "LS": "DASH",
+          "LC": "CSTLN"
+        }
       }
     },
     {
@@ -280,6 +428,39 @@
         "SORDAT": "20100422",
         "SORIND": "US,US,reprt,L-515/10",
         "SY": "WRECKS05"
+      },
+      "port": {
+        "decision": "D21",
+        "expected": {
+          "RCID": 1974,
+          "PRIM": 1,
+          "GRUP": 2,
+          "OBJL": 159,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 14025101,
+          "FIDS": 50,
+          "LNAM": "022600D6018D0032",
+          "CATWRK": 2,
+          "EXPSOU": 1,
+          "QUASOU": [
+            "6"
+          ],
+          "VALSOU": 16.4,
+          "WATLEV": 3,
+          "SORDAT": "20100422",
+          "SORIND": "US,US,reprt,L-515/10",
+          "EA": true,
+          "SY": "DANGER02",
+          "LS": "DASH",
+          "LC": "CHBLK",
+          "METERS": 16.399999618530273,
+          "METERS_W": 16,
+          "METERS_T": 3,
+          "FEET": 53,
+          "FATHOMS": 8,
+          "FATHOMS_FT": 5
+        }
       }
     },
     {
@@ -317,6 +498,29 @@
         "SORDAT": "20030107",
         "SORIND": "US,US,graph,Chart 18453",
         "SY": "WRECKS01"
+      },
+      "port": {
+        "decision": "D21",
+        "expected": {
+          "RCID": 1975,
+          "PRIM": 1,
+          "GRUP": 2,
+          "OBJL": 159,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 14024449,
+          "FIDS": 50,
+          "LNAM": "022600D5FF010032",
+          "CATWRK": 5,
+          "WATLEV": 2,
+          "SORDAT": "20030107",
+          "SORIND": "US,US,graph,Chart 18453",
+          "AC": "CHBRN",
+          "EA": true,
+          "SY": "WRECKS01",
+          "LS": "SOLD",
+          "LC": "CSTLN"
+        }
       }
     },
     {
@@ -360,6 +564,32 @@
         "SORDAT": "20030107",
         "SORIND": "US,US,graph,Chart 18453",
         "SY": "WRECKS05"
+      },
+      "port": {
+        "decision": "D21",
+        "expected": {
+          "RCID": 1976,
+          "PRIM": 1,
+          "GRUP": 2,
+          "OBJL": 159,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 14024906,
+          "FIDS": 50,
+          "LNAM": "022600D600CA0032",
+          "CATWRK": 2,
+          "QUASOU": [
+            "2"
+          ],
+          "WATLEV": 3,
+          "SORDAT": "20030107",
+          "SORIND": "US,US,graph,Chart 18453",
+          "AC": "DEPVS",
+          "EA": true,
+          "SY": "WRECKS05",
+          "LS": "DOTT",
+          "LC": "CSTLN"
+        }
       }
     },
     {
@@ -407,6 +637,39 @@
         "SORDAT": "20030107",
         "SORIND": "US,US,graph,Chart 18453",
         "SY": "WRECKS05"
+      },
+      "port": {
+        "decision": "D21",
+        "expected": {
+          "RCID": 1977,
+          "PRIM": 1,
+          "GRUP": 2,
+          "OBJL": 159,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 27429491,
+          "FIDS": 50,
+          "LNAM": "022601A28A730032",
+          "CATWRK": 2,
+          "EXPSOU": 1,
+          "QUASOU": [
+            "6"
+          ],
+          "VALSOU": 14.6,
+          "WATLEV": 3,
+          "SORDAT": "20030107",
+          "SORIND": "US,US,graph,Chart 18453",
+          "EA": true,
+          "SY": "DANGER02",
+          "LS": "DASH",
+          "LC": "CHBLK",
+          "METERS": 14.600000381469727,
+          "METERS_W": 14,
+          "METERS_T": 6,
+          "FEET": 48,
+          "FATHOMS": 7,
+          "FATHOMS_FT": 5
+        }
       }
     },
     {
@@ -454,6 +717,39 @@
         "SORDAT": "20030107",
         "SORIND": "US,US,graph,Chart 18453",
         "SY": "WRECKS05"
+      },
+      "port": {
+        "decision": "D21",
+        "expected": {
+          "RCID": 1978,
+          "PRIM": 1,
+          "GRUP": 2,
+          "OBJL": 159,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 14025108,
+          "FIDS": 50,
+          "LNAM": "022600D601940032",
+          "CATWRK": 2,
+          "EXPSOU": 2,
+          "QUASOU": [
+            "6"
+          ],
+          "VALSOU": 6.0,
+          "WATLEV": 3,
+          "SORDAT": "20030107",
+          "SORIND": "US,US,graph,Chart 18453",
+          "EA": true,
+          "SY": "DANGER01",
+          "LS": "DOTT",
+          "LC": "CHBLK",
+          "METERS": 6.0,
+          "METERS_W": 6,
+          "METERS_T": 0,
+          "FEET": 19,
+          "FATHOMS": 3,
+          "FATHOMS_FT": 1
+        }
       }
     },
     {
@@ -491,6 +787,29 @@
         "SORDAT": "201303",
         "SORIND": "US,US,graph,Chart 18453",
         "SY": "WRECKS01"
+      },
+      "port": {
+        "decision": "D21",
+        "expected": {
+          "RCID": 1979,
+          "PRIM": 1,
+          "GRUP": 2,
+          "OBJL": 159,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 19388854,
+          "FIDS": 50,
+          "LNAM": "02260127D9B60032",
+          "CATWRK": 5,
+          "WATLEV": 2,
+          "SORDAT": "201303",
+          "SORIND": "US,US,graph,Chart 18453",
+          "AC": "CHBRN",
+          "EA": true,
+          "SY": "WRECKS01",
+          "LS": "SOLD",
+          "LC": "CSTLN"
+        }
       }
     },
     {
@@ -538,6 +857,39 @@
         "SORDAT": "20090403",
         "SORIND": "US,US,graph,H-11642",
         "SY": "WRECKS05"
+      },
+      "port": {
+        "decision": "D21",
+        "expected": {
+          "RCID": 1980,
+          "PRIM": 1,
+          "GRUP": 2,
+          "OBJL": 159,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 14025092,
+          "FIDS": 50,
+          "LNAM": "022600D601840032",
+          "CATWRK": 2,
+          "EXPSOU": 1,
+          "QUASOU": [
+            "6"
+          ],
+          "VALSOU": 17.3,
+          "WATLEV": 3,
+          "SORDAT": "20090403",
+          "SORIND": "US,US,graph,H-11642",
+          "EA": true,
+          "SY": "DANGER02",
+          "LS": "DASH",
+          "LC": "CHBLK",
+          "METERS": 17.299999237060547,
+          "METERS_W": 17,
+          "METERS_T": 2,
+          "FEET": 56,
+          "FATHOMS": 9,
+          "FATHOMS_FT": 2
+        }
       }
     },
     {
@@ -581,6 +933,32 @@
         "SORDAT": "20070704",
         "SORIND": "US,US,graph,GC-10683, DD-10885(CEF)",
         "SY": "WRECKS05"
+      },
+      "port": {
+        "decision": "D21",
+        "expected": {
+          "RCID": 1981,
+          "PRIM": 1,
+          "GRUP": 2,
+          "OBJL": 159,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 14024888,
+          "FIDS": 50,
+          "LNAM": "022600D600B80032",
+          "CATWRK": 2,
+          "QUASOU": [
+            "2"
+          ],
+          "WATLEV": 3,
+          "SORDAT": "20070704",
+          "SORIND": "US,US,graph,GC-10683, DD-10885(CEF)",
+          "AC": "DEPVS",
+          "EA": true,
+          "SY": "WRECKS05",
+          "LS": "DOTT",
+          "LC": "CSTLN"
+        }
       }
     },
     {
@@ -624,6 +1002,32 @@
         "SORDAT": "20110701",
         "SORIND": "US,US,graph,Chart 18453",
         "SY": "WRECKS05"
+      },
+      "port": {
+        "decision": "D21",
+        "expected": {
+          "RCID": 1982,
+          "PRIM": 1,
+          "GRUP": 2,
+          "OBJL": 159,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 27758736,
+          "FIDS": 50,
+          "LNAM": "022601A790900032",
+          "CATWRK": 2,
+          "QUASOU": [
+            "2"
+          ],
+          "WATLEV": 3,
+          "SORDAT": "20110701",
+          "SORIND": "US,US,graph,Chart 18453",
+          "AC": "DEPVS",
+          "EA": true,
+          "SY": "WRECKS05",
+          "LS": "DOTT",
+          "LC": "CSTLN"
+        }
       }
     },
     {
@@ -671,6 +1075,39 @@
         "SORDAT": "20090403",
         "SORIND": "US,US,graph,H-11642",
         "SY": "WRECKS05"
+      },
+      "port": {
+        "decision": "D21",
+        "expected": {
+          "RCID": 1983,
+          "PRIM": 1,
+          "GRUP": 2,
+          "OBJL": 159,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 378608154,
+          "FIDS": 1,
+          "LNAM": "022616911A1A0001",
+          "CATWRK": 2,
+          "EXPSOU": 1,
+          "QUASOU": [
+            "6"
+          ],
+          "VALSOU": 16.1,
+          "WATLEV": 3,
+          "SORDAT": "20090403",
+          "SORIND": "US,US,graph,H-11642",
+          "EA": true,
+          "SY": "DANGER02",
+          "LS": "DASH",
+          "LC": "CHBLK",
+          "METERS": 16.100000381469727,
+          "METERS_W": 16,
+          "METERS_T": 1,
+          "FEET": 52,
+          "FATHOMS": 8,
+          "FATHOMS_FT": 4
+        }
       }
     },
     {
@@ -718,6 +1155,39 @@
         "SORDAT": "20090403",
         "SORIND": "US,US,graph,H-11642",
         "SY": "WRECKS05"
+      },
+      "port": {
+        "decision": "D21",
+        "expected": {
+          "RCID": 1984,
+          "PRIM": 1,
+          "GRUP": 2,
+          "OBJL": 159,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 14025107,
+          "FIDS": 50,
+          "LNAM": "022600D601930032",
+          "CATWRK": 2,
+          "EXPSOU": 1,
+          "QUASOU": [
+            "6"
+          ],
+          "VALSOU": 16.1,
+          "WATLEV": 3,
+          "SORDAT": "20090403",
+          "SORIND": "US,US,graph,H-11642",
+          "EA": true,
+          "SY": "DANGER02",
+          "LS": "DASH",
+          "LC": "CHBLK",
+          "METERS": 16.100000381469727,
+          "METERS_W": 16,
+          "METERS_T": 1,
+          "FEET": 52,
+          "FATHOMS": 8,
+          "FATHOMS_FT": 4
+        }
       }
     },
     {
@@ -761,6 +1231,32 @@
         "SORDAT": "20070704",
         "SORIND": "US,US,graph,GC-10683, DD-10885(CEF)",
         "SY": "WRECKS05"
+      },
+      "port": {
+        "decision": "D21",
+        "expected": {
+          "RCID": 1985,
+          "PRIM": 1,
+          "GRUP": 2,
+          "OBJL": 159,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 14024438,
+          "FIDS": 50,
+          "LNAM": "022600D5FEF60032",
+          "CATWRK": 2,
+          "QUASOU": [
+            "2"
+          ],
+          "WATLEV": 4,
+          "SORDAT": "20070704",
+          "SORIND": "US,US,graph,GC-10683, DD-10885(CEF)",
+          "AC": "DEPIT",
+          "EA": true,
+          "SY": "WRECKS01",
+          "LS": "DASH",
+          "LC": "CSTLN"
+        }
       }
     },
     {
@@ -810,6 +1306,40 @@
         "SORDAT": "20090403",
         "SORIND": "US,US,graph,H-11642",
         "SY": "WRECKS05"
+      },
+      "port": {
+        "decision": "D21",
+        "expected": {
+          "RCID": 1986,
+          "PRIM": 1,
+          "GRUP": 2,
+          "OBJL": 159,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 14025105,
+          "FIDS": 50,
+          "LNAM": "022600D601910032",
+          "CATWRK": 2,
+          "EXPSOU": 1,
+          "QUASOU": [
+            "6"
+          ],
+          "VALSOU": 13.1,
+          "WATLEV": 3,
+          "INFORM": "Wrecks",
+          "SORDAT": "20090403",
+          "SORIND": "US,US,graph,H-11642",
+          "EA": true,
+          "SY": "DANGER02",
+          "LS": "DASH",
+          "LC": "CHBLK",
+          "METERS": 13.100000381469727,
+          "METERS_W": 13,
+          "METERS_T": 1,
+          "FEET": 43,
+          "FATHOMS": 7,
+          "FATHOMS_FT": 0
+        }
       }
     },
     {
@@ -857,6 +1387,39 @@
         "SORDAT": "20030107",
         "SORIND": "US,US,graph,Chart 18453",
         "SY": "WRECKS05"
+      },
+      "port": {
+        "decision": "D21",
+        "expected": {
+          "RCID": 1987,
+          "PRIM": 1,
+          "GRUP": 2,
+          "OBJL": 159,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 14025093,
+          "FIDS": 50,
+          "LNAM": "022600D601850032",
+          "CATWRK": 2,
+          "EXPSOU": 1,
+          "QUASOU": [
+            "6"
+          ],
+          "VALSOU": 13.1,
+          "WATLEV": 3,
+          "SORDAT": "20030107",
+          "SORIND": "US,US,graph,Chart 18453",
+          "EA": true,
+          "SY": "DANGER02",
+          "LS": "DASH",
+          "LC": "CHBLK",
+          "METERS": 13.100000381469727,
+          "METERS_W": 13,
+          "METERS_T": 1,
+          "FEET": 43,
+          "FATHOMS": 7,
+          "FATHOMS_FT": 0
+        }
       }
     },
     {
@@ -906,6 +1469,35 @@
         "SORDAT": "20100422",
         "SORIND": "US,US,reprt,L-515/10",
         "SY": "WRECKS04"
+      },
+      "port": {
+        "decision": "D21",
+        "expected": {
+          "RCID": 1988,
+          "PRIM": 1,
+          "GRUP": 2,
+          "OBJL": 159,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 14024786,
+          "FIDS": 50,
+          "LNAM": "022600D600520032",
+          "CATWRK": 1,
+          "EXPSOU": 1,
+          "QUASOU": [
+            "2"
+          ],
+          "WATLEV": 3,
+          "MINZ": 13,
+          "SCAMIN": 29999,
+          "SORDAT": "20100422",
+          "SORIND": "US,US,reprt,L-515/10",
+          "AC": "DEPVS",
+          "EA": true,
+          "SY": "WRECKS04",
+          "LS": "DOTT",
+          "LC": "CSTLN"
+        }
       }
     }
   ]

@@ -1,0 +1,71 @@
+{
+ "pins": "what decision D24 changes in the api_03_tiles goldens: the symbol of each special purpose beacon and buoy that the recorded Kotlin tile draws by its color or as a mark of unknown kind",
+ "decisions": [
+  "D24"
+ ],
+ "source": "each golden's BCNSPP and BOYSPP features whose symbol is not that of the look-up table in S-52 PresLib 4.0 Part I Appendix F, 2026-12-30",
+ "patches": {
+  "tile_14_2616_5742": [
+   {
+    "path": "/decoded/BCNSPP/features/0/properties/SY",
+    "value": "BCNSPP21"
+   },
+   {
+    "path": "/decoded/BCNSPP/features/1/properties/SY",
+    "value": "BCNSPP21"
+   },
+   {
+    "path": "/decoded/BCNSPP/features/2/properties/SY",
+    "value": "BCNSPP21"
+   },
+   {
+    "path": "/decoded/BCNSPP/features/3/properties/SY",
+    "value": "BCNSPP21"
+   }
+  ],
+  "tile_14_2619_5744": [
+   {
+    "path": "/decoded/BOYSPP/features/0/properties/SY",
+    "value": "BOYSPP35"
+   },
+   {
+    "path": "/decoded/BOYSPP/features/1/properties/SY",
+    "value": "BOYSPP35"
+   }
+  ],
+  "tile_15_5233_11485": [
+   {
+    "path": "/decoded/BCNSPP/features/0/properties/SY",
+    "value": "BCNSPP21"
+   },
+   {
+    "path": "/decoded/BCNSPP/features/1/properties/SY",
+    "value": "BCNSPP21"
+   },
+   {
+    "path": "/decoded/BCNSPP/features/2/properties/SY",
+    "value": "BCNSPP21"
+   },
+   {
+    "path": "/decoded/BCNSPP/features/3/properties/SY",
+    "value": "BCNSPP21"
+   }
+  ],
+  "tile_16_10467_22970": [
+   {
+    "path": "/decoded/BCNSPP/features/0/properties/SY",
+    "value": "BCNSPP21"
+   }
+  ],
+  "tile_info_14_2619_5744": [
+   {
+    "path": "/0/props/SY",
+    "value": "BOYSPP35"
+   },
+   {
+    "path": "/1/props/SY",
+    "value": "BOYSPP35"
+   }
+  ]
+ }
+}

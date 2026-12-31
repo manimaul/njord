@@ -12,11 +12,10 @@ use crate::layers::prelude::*;
 pub struct Boysaw;
 
 impl Layerable for Boysaw {
+    /// BOYSAW12 whatever the shape and color, as S-52 has it (Presentation Library 4.0, Part I,
+    /// Appendix F).
     fn pre_tile_encode(&self, feature: &mut ChartFeature, _cx: &Context) {
-        feature.point_symbol(match Colour::first(&feature.props) {
-            Some(Colour::Red) => Sprite::BOYSAW12,
-            _ => Sprite::BOYSPP11,
-        });
+        feature.point_symbol(Sprite::BOYSAW12);
     }
 
     fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {

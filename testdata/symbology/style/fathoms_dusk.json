@@ -5,7 +5,10 @@
     "SY-13",
     "D16",
     "D17",
-    "D18"
+    "D18",
+    "D21",
+    "D22",
+    "D23"
   ],
   "generator": "StyleFixtureTest.everyStyle",
   "source": "StyleHandler.styleString with the shipped config/application.json thresholds and resources/colors.json",
@@ -30,7 +33,7 @@
           {
             "id": "ocean_fill_1",
             "paint": {
-              "fill-color": "#000000"
+              "fill-color": "#404D53"
             },
             "type": "fill",
             "source": "src_senc",
@@ -42,13 +45,13 @@
             ]
           },
           {
-            "id": "bathymetry_fill_1",
+            "id": "ocean_fill_pattern_2",
             "paint": {
-              "fill-color": "#0F1B21"
+              "fill-pattern": "NODATA03P"
             },
             "type": "fill",
             "source": "src_senc",
-            "source-layer": "bathymetry",
+            "source-layer": "ocean",
             "filter": [
               "==",
               "$type",
@@ -267,7 +270,7 @@
           {
             "id": "LAKES_fill_1",
             "paint": {
-              "fill-color": "#000000"
+              "fill-color": "#404D53"
             },
             "type": "fill",
             "source": "src_senc",
@@ -279,7 +282,21 @@
             ]
           },
           {
-            "id": "LAKES_line_2",
+            "id": "LAKES_fill_pattern_2",
+            "paint": {
+              "fill-pattern": "NODATA03P"
+            },
+            "type": "fill",
+            "source": "src_senc",
+            "source-layer": "lakes",
+            "filter": [
+              "==",
+              "$type",
+              "Polygon"
+            ]
+          },
+          {
+            "id": "LAKES_line_3",
             "paint": {
               "line-color": "#6B7F89",
               "line-width": 1.0
@@ -296,7 +313,7 @@
           {
             "id": "antarctic_ice_shelves_polys_fill_1",
             "paint": {
-              "fill-color": "#8CA6B3"
+              "fill-color": "#404D53"
             },
             "type": "fill",
             "source": "src_senc",
@@ -308,7 +325,21 @@
             ]
           },
           {
-            "id": "antarctic_ice_shelves_polys_line_2",
+            "id": "antarctic_ice_shelves_polys_fill_pattern_2",
+            "paint": {
+              "fill-pattern": "ICEARE04P"
+            },
+            "type": "fill",
+            "source": "src_senc",
+            "source-layer": "antarctic_ice_shelves_polys",
+            "filter": [
+              "==",
+              "$type",
+              "Polygon"
+            ]
+          },
+          {
+            "id": "antarctic_ice_shelves_polys_line_3",
             "paint": {
               "line-color": "#6B7F89",
               "line-width": 0.5
@@ -1653,6 +1684,217 @@
               "==",
               "$type",
               "Polygon"
+            ]
+          },
+          {
+            "id": "WRECKSAREA_fill_1",
+            "paint": {
+              "fill-color": [
+                "case",
+                [
+                  "==",
+                  [
+                    "get",
+                    "AC"
+                  ],
+                  "CHBRN"
+                ],
+                "#57502A",
+                [
+                  "==",
+                  [
+                    "get",
+                    "AC"
+                  ],
+                  "DEPVS"
+                ],
+                "#1E4165",
+                [
+                  "==",
+                  [
+                    "get",
+                    "AC"
+                  ],
+                  "DEPIT"
+                ],
+                "#234C44",
+                "rgba(255, 255, 255, 0)"
+              ]
+            },
+            "type": "fill",
+            "source": "src_senc",
+            "source-layer": "WRECKS",
+            "filter": [
+              "==",
+              "$type",
+              "Polygon"
+            ]
+          },
+          {
+            "id": "WRECKSAREA_line_2",
+            "paint": {
+              "line-color": [
+                "case",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHBLK"
+                ],
+                "#6B7F89",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CSTLN"
+                ],
+                "#6B7F89",
+                "rgba(255, 255, 255, 0)"
+              ],
+              "line-width": 2.0
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "WRECKS",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "==",
+                "LS",
+                "SOLD"
+              ]
+            ],
+            "layout": {
+              "line-join": "round",
+              "line-cap": "round"
+            }
+          },
+          {
+            "id": "WRECKSAREA_line_3",
+            "paint": {
+              "line-color": [
+                "case",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHBLK"
+                ],
+                "#6B7F89",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CSTLN"
+                ],
+                "#6B7F89",
+                "rgba(255, 255, 255, 0)"
+              ],
+              "line-width": 2.0,
+              "line-dasharray": [
+                6.0,
+                3.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "WRECKS",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "==",
+                "LS",
+                "DASH"
+              ]
+            ],
+            "layout": {
+              "line-join": "round",
+              "line-cap": "round"
+            }
+          },
+          {
+            "id": "WRECKSAREA_line_4",
+            "paint": {
+              "line-color": [
+                "case",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHBLK"
+                ],
+                "#6B7F89",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CSTLN"
+                ],
+                "#6B7F89",
+                "rgba(255, 255, 255, 0)"
+              ],
+              "line-width": 2.0,
+              "line-dasharray": [
+                1.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "WRECKS",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "==",
+                "LS",
+                "DOTT"
+              ]
+            ],
+            "layout": {
+              "line-join": "round",
+              "line-cap": "round"
+            }
+          },
+          {
+            "id": "DEPCNT_line_1",
+            "paint": {
+              "line-color": "#4C5B63",
+              "line-width": 1.0
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "DEPCNT",
+            "filter": [
+              "!=",
+              "$type",
+              "Point"
             ]
           },
           {
@@ -4251,6 +4493,25 @@
             }
           },
           {
+            "id": "SAFCON_line_1",
+            "paint": {
+              "line-color": "#6B7F89",
+              "line-width": 2.0
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "SAFCON",
+            "filter": [
+              "!=",
+              "$type",
+              "Point"
+            ],
+            "layout": {
+              "line-join": "round",
+              "line-cap": "round"
+            }
+          },
+          {
             "id": "HULKES_fill_1",
             "paint": {
               "fill-color": "#57502A"
@@ -5311,6 +5572,36 @@
             }
           },
           {
+            "id": "WRECKS_area_point2",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "WRECKS",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "!=",
+                "EA",
+                true
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "SY"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-keep-upright": false,
+              "icon-rotation-alignment": "map",
+              "symbol-placement": "point"
+            }
+          },
+          {
             "id": "UWTROC_point_1",
             "type": "symbol",
             "source": "src_senc",
@@ -6171,6 +6462,158 @@
             }
           },
           {
+            "id": "WRECKS_fathoms_deep",
+            "paint": {
+              "text-color": "#4C5B63",
+              "text-halo-color": "#000000",
+              "text-halo-width": 2.5
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "WRECKS",
+            "filter": [
+              "all",
+              [
+                "!=",
+                "$type",
+                "LineString"
+              ],
+              [
+                ">",
+                "METERS",
+                6.0
+              ],
+              [
+                ">=",
+                "METERS",
+                9.0
+              ]
+            ],
+            "layout": {
+              "text-font": [
+                "Roboto Bold"
+              ],
+              "text-anchor": "center",
+              "text-justify": "center",
+              "text-field": [
+                "to-string",
+                [
+                  "abs",
+                  [
+                    "get",
+                    "FATHOMS"
+                  ]
+                ]
+              ],
+              "text-allow-overlap": false,
+              "text-ignore-placement": false,
+              "text-size": 16.0,
+              "symbol-placement": "point",
+              "symbol-sort-key": [
+                "get",
+                "METERS"
+              ]
+            }
+          },
+          {
+            "id": "WRECKS_fathoms_medium",
+            "paint": {
+              "text-color": "#4C5B63",
+              "text-halo-color": "#000000",
+              "text-halo-width": 2.5
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "WRECKS",
+            "filter": [
+              "all",
+              [
+                "!=",
+                "$type",
+                "LineString"
+              ],
+              [
+                ">",
+                "METERS",
+                6.0
+              ],
+              [
+                "<",
+                "METERS",
+                9.0
+              ]
+            ],
+            "layout": {
+              "text-font": [
+                "Roboto Bold"
+              ],
+              "text-anchor": "center",
+              "text-justify": "center",
+              "text-field": [
+                "format",
+                [
+                  "to-string",
+                  [
+                    "abs",
+                    [
+                      "get",
+                      "FATHOMS"
+                    ]
+                  ]
+                ],
+                {},
+                [
+                  "case",
+                  [
+                    "==",
+                    [
+                      "get",
+                      "FATHOMS_FT"
+                    ],
+                    0
+                  ],
+                  "",
+                  [
+                    "at",
+                    [
+                      "abs",
+                      [
+                        "get",
+                        "FATHOMS_FT"
+                      ]
+                    ],
+                    [
+                      "literal",
+                      [
+                        "₀",
+                        "₁",
+                        "₂",
+                        "₃",
+                        "₄",
+                        "₅",
+                        "₆",
+                        "₇",
+                        "₈",
+                        "₉"
+                      ]
+                    ]
+                  ]
+                ],
+                {
+                  "font-scale": 0.75
+                }
+              ],
+              "text-allow-overlap": false,
+              "text-ignore-placement": false,
+              "text-size": 16.0,
+              "symbol-placement": "point",
+              "symbol-sort-key": [
+                "get",
+                "METERS"
+              ]
+            }
+          },
+          {
             "id": "CURENT_point_1",
             "type": "symbol",
             "source": "src_senc",
@@ -6740,6 +7183,121 @@
                 "==",
                 "$type",
                 "Point"
+              ],
+              [
+                "<=",
+                "METERS",
+                6.0
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "case",
+                [
+                  "<",
+                  [
+                    "get",
+                    "METERS"
+                  ],
+                  0
+                ],
+                "SOUNDSA1",
+                ""
+              ],
+              "icon-text-fit": "both",
+              "icon-text-fit-padding": [
+                0.0,
+                0.0,
+                3.0,
+                0.0
+              ],
+              "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
+              "text-font": [
+                "Roboto Bold"
+              ],
+              "text-anchor": "center",
+              "text-justify": "center",
+              "text-field": [
+                "format",
+                [
+                  "to-string",
+                  [
+                    "abs",
+                    [
+                      "get",
+                      "FATHOMS"
+                    ]
+                  ]
+                ],
+                {},
+                [
+                  "case",
+                  [
+                    "==",
+                    [
+                      "get",
+                      "FATHOMS_FT"
+                    ],
+                    0
+                  ],
+                  "",
+                  [
+                    "at",
+                    [
+                      "abs",
+                      [
+                        "get",
+                        "FATHOMS_FT"
+                      ]
+                    ],
+                    [
+                      "literal",
+                      [
+                        "₀",
+                        "₁",
+                        "₂",
+                        "₃",
+                        "₄",
+                        "₅",
+                        "₆",
+                        "₇",
+                        "₈",
+                        "₉"
+                      ]
+                    ]
+                  ]
+                ],
+                {
+                  "font-scale": 0.75
+                }
+              ],
+              "text-allow-overlap": false,
+              "text-ignore-placement": false,
+              "text-size": 16.0,
+              "symbol-placement": "point",
+              "symbol-sort-key": [
+                "get",
+                "METERS"
+              ]
+            }
+          },
+          {
+            "id": "WRECKS_fathoms_shallow",
+            "paint": {
+              "text-color": "#8CA6B3",
+              "text-halo-color": "#000000",
+              "text-halo-width": 2.5
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "WRECKS",
+            "filter": [
+              "all",
+              [
+                "!=",
+                "$type",
+                "LineString"
               ],
               [
                 "<=",

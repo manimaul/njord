@@ -124,6 +124,8 @@ When a tile request arrives at `/v1/tile/{z}/{x}/{y}`, `TileEncoder` assembles t
 
 6. **Encode**: Features are added to a `VectorTileEncoder` (protobuf) grouped by layer name.
 
+   The chart's safety contour is added here too, as layer `SAFCON`: the edges between its depth areas on either side of `safetyDepth`, which no S-57 object holds.
+
 7. **Base map**: For tiles with no chart coverage, `BaseFeatureDao` queries Natural Earth data (`base_features`) at the appropriate scale as a fallback.
 
 8. **Cache**: The encoded tile bytes are stored in an LRU in-memory `TileCache` (disabled if `config.debugTile = true`).

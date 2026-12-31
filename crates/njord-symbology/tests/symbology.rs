@@ -372,7 +372,9 @@ fn diff(expected: &Value, actual: &Value) -> Result<(), String> {
 fn passes(filter: &Value, meters: f64) -> bool {
     filter.as_array().unwrap()[1..].iter().all(|f| {
         if f[1] == "$type" {
-            return f == &json!(["==", "$type", "Point"]);
+            // What the band is drawn on, not a depth: points, and for a wreck areas too.
+            return f == &json!(["==", "$type", "Point"])
+                || f == &json!(["!=", "$type", "LineString"]);
         }
         assert_eq!(f[1], "METERS", "{f}");
         let limit = f[2].as_f64().unwrap();
@@ -386,7 +388,7 @@ fn passes(filter: &Value, meters: f64) -> bool {
     })
 }
 
-/// Every depth of SOUNDG and OBSTRN is drawn by exactly one layer, a depth at or below the safety
+/// Every depth of SOUNDG, OBSTRN and WRECKS is drawn by exactly one layer, a depth at or below the safety
 /// depth by the shallow one, in every unit and also when the deep depth is configured below the
 /// safety depth.
 #[test]
@@ -400,7 +402,7 @@ fn each_depth_is_in_one_band() {
         let factory = LayerFactory::new(config, colors());
         for depth in [Depth::Meters, Depth::Feet, Depth::Fathoms] {
             let layers = factory.layers(depth, &Theme::Mode(ThemeMode::Day));
-            for class in ["SOUNDG", "OBSTRN"] {
+            for class in ["SOUNDG", "OBSTRN", "WRECKS"] {
                 let labels: Vec<_> = layers
                     .iter()
                     .filter(|l| l.source_layer.as_deref() == Some(class))
@@ -424,7 +426,8 @@ fn each_depth_is_in_one_band() {
 }
 
 /// MapLibre places the last layer's labels first: a shallow sounding gives way to clearances alone,
-/// and deeper bands to shallower ones. No depth label may overlap.
+/// and deeper bands to shallower ones. In the deeper bands a wreck's depth wins over a sounding. No
+/// depth label may overlap.
 #[test]
 fn shallow_depths_win_placement() {
     let layers = factory().layers(Depth::Meters, &Theme::Mode(ThemeMode::Day));
@@ -432,9 +435,12 @@ fn shallow_depths_win_placement() {
     let order = [
         "SOUNDG_meters_deep",
         "SOUNDG_meters_medium",
+        "WRECKS_meters_deep",
+        "WRECKS_meters_medium",
         "LIGHTS_description",
         "BRIDGE_NAME",
         "OBSTRN_meters_shallow",
+        "WRECKS_meters_shallow",
         "SOUNDG_meters_shallow",
         "BRIDGE_CLEARANCE_vertical",
     ];
@@ -515,13 +521,13 @@ fn isolated_dangers() {
             "WRECKS",
             json!({"CATWRK": 2, "VALSOU": 6.1}),
             &[6.0],
-            "WRECKS05",
+            "DANGER02",
         ),
         (
             "WRECKS",
             json!({"CATWRK": 2, "VALSOU": 6.0}),
             &[5.9],
-            "WRECKS05",
+            "DANGER01",
         ),
         // On the edge of two depth areas, the deeper one counts.
         ("UWTROC", json!({"WATLEV": 3}), &[0.0, 9.0], danger),
@@ -614,4 +620,214 @@ fn an_isolated_danger_stands_alone() {
     assert_eq!(danger["SY"], "ISODGR01");
     assert!(!danger.contains_key("METERS") && !danger.contains_key("EA"));
     assert_eq!(encode(0.0)["SY"], "LOWACC01");
+}
+
+/// What a wreck draws as a point (its symbol), and as an area (fill and outline), over water that makes
+/// none of them an isolated danger. The safety depth is 6 m.
+#[test]
+fn wrecks_by_depth_then_category() {
+    let factory = factory();
+    let mut failures = Failures::default();
+    // Props, SY, AC, LS and LC, and the depth shown.
+    type Case = (
+        Value,
+        &'static str,
+        Option<&'static str>,
+        &'static str,
+        &'static str,
+        Option<f64>,
+    );
+    let cases: &[Case] = &[
+        // A known depth is shown, whatever the category says.
+        (
+            json!({"VALSOU": 7.0}),
+            "DANGER02",
+            None,
+            "DASH",
+            "CHBLK",
+            Some(7.0),
+        ),
+        (
+            json!({"VALSOU": 6.0, "CATWRK": 1, "WATLEV": 3}),
+            "DANGER01",
+            None,
+            "DOTT",
+            "CHBLK",
+            Some(6.0),
+        ),
+        (
+            json!({"VALSOU": 12.5, "CATWRK": 5}),
+            "DANGER02",
+            None,
+            "DASH",
+            "CHBLK",
+            Some(12.5),
+        ),
+        // Without one, only a wreck known not to be dangerous looks that way.
+        (
+            json!({"WATLEV": 3}),
+            "WRECKS05",
+            Some("DEPVS"),
+            "DOTT",
+            "CSTLN",
+            None,
+        ),
+        (
+            json!({"CATWRK": 1, "WATLEV": 3}),
+            "WRECKS04",
+            Some("DEPVS"),
+            "DOTT",
+            "CSTLN",
+            None,
+        ),
+        (
+            json!({"CATWRK": 1}),
+            "WRECKS05",
+            Some("DEPVS"),
+            "DOTT",
+            "CSTLN",
+            None,
+        ),
+        (
+            json!({"CATWRK": 2, "WATLEV": 4}),
+            "WRECKS01",
+            Some("DEPIT"),
+            "DASH",
+            "CSTLN",
+            None,
+        ),
+        (
+            json!({"CATWRK": 5, "WATLEV": 1}),
+            "WRECKS01",
+            Some("CHBRN"),
+            "SOLD",
+            "CSTLN",
+            None,
+        ),
+        (
+            json!({"WATLEV": 5}),
+            "WRECKS01",
+            Some("DEPVS"),
+            "DOTT",
+            "CSTLN",
+            None,
+        ),
+        // Distributed remains are foul ground, with or without a depth.
+        (
+            json!({"CATWRK": 3, "VALSOU": 4.0}),
+            "FOULGND1",
+            None,
+            "DASH",
+            "CHBLK",
+            None,
+        ),
+    ];
+    for (props, symbol, fill, outline, color, meters) in cases {
+        let mut f = feature("WRECKS", &json!({"props": props}));
+        factory.pre_tile_encode(&mut f);
+        let actual = json!([
+            f.props["SY"],
+            f.props.get("AC"),
+            f.props["LS"],
+            f.props["LC"],
+            f.props.get("METERS"),
+            f.props.get("EA")
+        ]);
+        let expected = json!([symbol, fill, outline, color, meters, true]);
+        failures.check(props, diff(&expected, &actual));
+    }
+    failures.assert_none(cases.len());
+
+    // An isolated danger's symbol is drawn on an area too, over the fill of a wreck without a depth.
+    let mut f = feature("WRECKS", &json!({"props": {"WATLEV": 3}}));
+    f.water_below.shallowest_depths = vec![10.0];
+    factory.pre_tile_encode(&mut f);
+    assert_eq!(
+        json!([f.props["SY"], f.props["AC"], f.props["LS"], f.props["LC"]]),
+        json!(["ISODGR01", "DEPVS", "DOTT", "CHBLK"])
+    );
+    assert!(!f.props.contains_key("EA"));
+}
+
+/// Only a lateral mark takes a lateral symbol: the class picks the symbol family, and a red or green
+/// mark of another class keeps its own.
+#[test]
+fn only_lateral_marks_look_lateral() {
+    let factory = factory();
+    for (class, shapes) in [
+        ("BOYSAW", 0..=9),
+        ("BOYSPP", 0..=9),
+        ("BCNSAW", 0..=8),
+        ("BCNSPP", 0..=8),
+    ] {
+        let shape_attribute = format!("{}SHP", &class[..3]);
+        for shape in shapes {
+            let symbol = |colour: &str| {
+                let props = json!({shape_attribute.as_str(): shape, "COLOUR": [colour]});
+                let mut f = feature(class, &json!({"props": props}));
+                factory.pre_tile_encode(&mut f);
+                f.props["SY"].as_str().unwrap().to_owned()
+            };
+            let red = symbol("3");
+            assert!(!red.contains("LAT"), "{class} shape {shape}: {red}");
+            for colour in ["1", "4", "6"] {
+                assert_eq!(symbol(colour), red, "{class} shape {shape} color {colour}");
+            }
+        }
+    }
+}
+
+/// Outside the charts no water, and nothing that floats on it, takes a color that a depth area can
+/// have, in any theme. White is one of them: the day palette draws deep water in it.
+#[test]
+fn water_without_a_chart_never_looks_surveyed() {
+    use njord_model::Color;
+    let factory = factory();
+    for mode in [ThemeMode::Day, ThemeMode::Dusk, ThemeMode::Night] {
+        let theme = Theme::Mode(mode);
+        let color = |c: Color| json!(factory.cx.colors.color_from(c, &theme));
+        let depths = [
+            Color::DEPIT,
+            Color::DEPVS,
+            Color::DEPMS,
+            Color::DEPMD,
+            Color::DEPDW,
+        ]
+        .map(color);
+        let layers = factory.layers(Depth::Meters, &theme);
+        for source in ["ocean", "lakes", "antarctic_ice_shelves_polys"] {
+            let fills: Vec<_> = layers
+                .iter()
+                .filter(|l| l.source_layer.as_deref() == Some(source))
+                .filter_map(|l| l.paint.as_ref()?.fill_color.clone())
+                .collect();
+            assert_eq!(fills, [color(Color::NODTA)], "{source}");
+            assert!(!depths.contains(&fills[0]), "{source}");
+        }
+        assert!(
+            layers
+                .iter()
+                .all(|l| l.source_layer.as_deref() != Some("bathymetry"))
+        );
+    }
+}
+
+/// The safety contour lies over every contour and water area and under the hazards, and no zoom hides
+/// it.
+#[test]
+fn the_safety_contour_stands_out() {
+    let layers = factory().layers(Depth::Meters, &Theme::Mode(ThemeMode::Day));
+    let at = |id: &str| layers.iter().position(|l| l.id == id).expect(id);
+    let order = [
+        "DEPARE_fill_1",
+        "DRGARE_fill_1",
+        "DEPCNT_line_1",
+        "SAFCON_line_1",
+        "OBSTRN_point_1",
+    ];
+    assert!(order.is_sorted_by_key(|id| at(id)), "{order:?}");
+    let contour = &layers[at("SAFCON_line_1")];
+    assert_eq!((contour.min_zoom, contour.max_zoom_exclusive), (None, None));
+    let width = |id: &str| layers[at(id)].paint.as_ref().unwrap().line_width;
+    assert!(width("SAFCON_line_1") > width("DEPCNT_line_1"));
 }

@@ -34,9 +34,17 @@ TILES = (
 PLY_OUTLINE = json.loads((Path(__file__).parent / "port_bodies" / "tile_ply_outline.json").read_text())["patches"]
 
 
-def ply_outline_port(case):
-    patch = PLY_OUTLINE.get(case)
-    return {"decision": "D16", "body_patch": patch} if patch else None
+# D19 (docs/TEST_COVERAGE_AUDIT.md): on the port ISODGR01 marks only a hazard in otherwise safe water.
+ISOLATED_DANGER = json.loads(
+    (Path(__file__).parent / "port_bodies" / "tile_isolated_danger.json").read_text()
+)["patches"]
+
+
+def tile_port(case):
+    decided = [(d, p[case]) for d, p in (("D16", PLY_OUTLINE), ("D19", ISOLATED_DANGER)) if case in p]
+    if not decided:
+        return None
+    return {"decision": ", ".join(d for d, _ in decided), "body_patch": [step for _, p in decided for step in p]}
 
 
 # P-TE-5 golden tiles: testdata/geo/tiles/<z>_<x>_<y>.json (the `_info.json` sidecars are TE-7).
@@ -59,14 +67,16 @@ def test_tile_json(checker):
 @pytest.mark.parametrize("z,x,y", TILES, ids=lambda v: str(v))
 def test_tile(checker, seeded, z, x, y):
     checker.check(f"{G}/tile_{z}_{x}_{y}", Spec(
-        f"/v1/tile/{z}/{x}/{y}", kind="tile", data=True, port=ply_outline_port(f"tile_{z}_{x}_{y}"),
+        f"/v1/tile/{z}/{x}/{y}", kind="tile", data=True, port=tile_port(f"tile_{z}_{x}_{y}"),
     ))
 
 
 def test_tile_info(checker, seeded):
     z, x, y = 14, *lon_lat_to_tile(*CELL, 14)
     # ChartFeatureInfo in WGS84, base map skipped; features sorted by (layer, LNAM) before comparing.
-    checker.check(f"{G}/tile_info_{z}_{x}_{y}", Spec(f"/v1/tile/{z}/{x}/{y}?info=true", kind="info", data=True))
+    checker.check(f"{G}/tile_info_{z}_{x}_{y}", Spec(
+        f"/v1/tile/{z}/{x}/{y}?info=true", kind="info", data=True, port=tile_port(f"tile_info_{z}_{x}_{y}"),
+    ))
 
 
 def test_non_integer_coordinates_fall_through_to_the_web_app(checker):

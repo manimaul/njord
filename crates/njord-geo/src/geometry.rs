@@ -300,6 +300,30 @@ fn single_or_multi_polygons(mp: MultiPolygon) -> Geometry {
     }
 }
 
+/// The share of an area that must lie in another for [`lies_in`] to count it. It is far above what
+/// clipping both to a tile can make of a shared edge, and far below an overlap that matters.
+const MIN_OVERLAP: f64 = 1e-3;
+
+/// Whether `geometry` lies in the polygon `area`, wholly or in part.
+///
+/// A point or line on the edge of `area` does. An area that only shares an edge with it does not:
+/// neighboring chart areas do that everywhere without lying in each other. False when `area` is
+/// not a polygon.
+pub fn lies_in(geometry: &Geometry, area: &Geometry) -> bool {
+    let mask = match area {
+        Geometry::Polygon(p) => MultiPolygon(vec![p.clone()]),
+        Geometry::MultiPolygon(mp) => mp.clone(),
+        _ => return false,
+    };
+    match geometry {
+        Geometry::Polygon(_) | Geometry::MultiPolygon(_) => {
+            let shared = self::area(&intersection(geometry, &mask));
+            shared > self::area(geometry) * MIN_OVERLAP
+        }
+        _ => mask.intersects(geometry),
+    }
+}
+
 /// The part of `geometry` inside `mask`, with GEOS's output types (see the module docs).
 ///
 /// The mask is closed: points and lines on its boundary are kept. Lines are split as GEOS splits

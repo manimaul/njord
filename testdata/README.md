@@ -53,6 +53,11 @@ where the two legitimately differ keeps the Kotlin value in `expected` and adds
 the header's `decisions`. The Rust tests assert `port.expected` when present. Conformance cases
 that only pass on the port are tagged `port_only` and skipped against a Kotlin server.
 
+D19 is a Kotlin defect found after the port: the isolated danger symbol was drawn without regard to
+the water around a hazard. `symbology/pre_tile_encode*` has it as `port` blocks. Those cases name no
+depth areas, so none of them is an isolated danger; the obstructions in `geo/tiles/*` that changed
+were edited in place.
+
 D16, D17 and D18 are different in kind: none is a Kotlin defect. D18 is how the style declutters the
 depth labels (`docs/SOUNDING_DECLUTTER.md`; `symbology/style/*`, edited in place). D17 is a deliberate change to the
 style, which no longer labels buoys, light floats, beacons, daymarks and control points with their

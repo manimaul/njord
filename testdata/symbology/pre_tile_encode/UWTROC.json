@@ -8,7 +8,8 @@
     "SY-7",
     "SY-8",
     "SY-9",
-    "SY-12"
+    "SY-12",
+    "D19"
   ],
   "generator": "PreTileEncodeFixtureTest.everyLayerable",
   "source": "12 cases from a recorded-read sweep over the S-57 catalogue values (shipped thresholds 3/6/9 m) plus 9 hand-written boundary cases",
@@ -21,6 +22,12 @@
       },
       "expected": {
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "SY": "UWTROC04"
+        }
       }
     },
     {
@@ -31,6 +38,12 @@
       },
       "expected": {
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "SY": "UWTROC04"
+        }
       }
     },
     {
@@ -41,6 +54,12 @@
       },
       "expected": {
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "SY": "UWTROC04"
+        }
       }
     },
     {
@@ -54,6 +73,13 @@
       "expected": {
         "WATLEV": 0,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "WATLEV": 0,
+          "SY": "UWTROC04"
+        }
       }
     },
     {
@@ -80,6 +106,13 @@
       "expected": {
         "WATLEV": 2,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "WATLEV": 2,
+          "SY": "UWTROC04"
+        }
       }
     },
     {
@@ -145,6 +178,13 @@
       "expected": {
         "WATLEV": 7,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "WATLEV": 7,
+          "SY": "UWTROC04"
+        }
       }
     },
     {
@@ -158,6 +198,13 @@
       "expected": {
         "WATLEV": 8,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "WATLEV": 8,
+          "SY": "UWTROC04"
+        }
       }
     },
     {
@@ -171,6 +218,13 @@
       "expected": {
         "WATLEV": 0,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "WATLEV": 0,
+          "SY": "UWTROC04"
+        }
       }
     },
     {
@@ -197,6 +251,13 @@
       "expected": {
         "WATLEV": 2,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "WATLEV": 2,
+          "SY": "UWTROC04"
+        }
       }
     },
     {
@@ -262,6 +323,13 @@
       "expected": {
         "WATLEV": 7,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "WATLEV": 7,
+          "SY": "UWTROC04"
+        }
       }
     },
     {
@@ -275,6 +343,13 @@
       "expected": {
         "WATLEV": 8,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "WATLEV": 8,
+          "SY": "UWTROC04"
+        }
       }
     }
   ]

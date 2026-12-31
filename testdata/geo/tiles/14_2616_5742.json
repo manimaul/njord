@@ -5,7 +5,8 @@
     "TE-2",
     "TE-4",
     "TE-5",
-    "TE-6"
+    "TE-6",
+    "D19"
   ],
   "generator": "GoldenTilesTest.golden tiles",
   "source": "fixtures/US5WA22M (edition 40 update 4), fixtures/synthetic/US4ZZ01M+US5ZZ02M, libgdal ne_110_extract coastline at 110m; GDAL 3.13.1; shallow/safety/deep = 3.0/6.0/9.0",
@@ -28788,6 +28789,7 @@
                   "AC": "DEPIT",
                   "AGEN": 550,
                   "CATOBS": 1,
+                  "EA": true,
                   "FIDN": 14025051,
                   "FIDS": 50,
                   "GRUP": 2,
@@ -28800,7 +28802,7 @@
                   "RVER": 1,
                   "SORDAT": "20030107",
                   "SORIND": "US,US,graph,Chart 18453",
-                  "SY": "ISODGR01",
+                  "SY": "OBSTRN03",
                   "WATLEV": 4
                 },
                 "geometry": [
@@ -28818,6 +28820,7 @@
                   "AC": "DEPIT",
                   "AGEN": 550,
                   "CATOBS": 1,
+                  "EA": true,
                   "FIDN": 14025052,
                   "FIDS": 50,
                   "GRUP": 2,
@@ -28830,7 +28833,7 @@
                   "RVER": 1,
                   "SORDAT": "20030107",
                   "SORIND": "US,US,graph,Chart 18453",
-                  "SY": "ISODGR01",
+                  "SY": "OBSTRN03",
                   "WATLEV": 4
                 },
                 "geometry": [
@@ -28848,6 +28851,7 @@
                   "AC": "DEPIT",
                   "AGEN": 550,
                   "CATOBS": 1,
+                  "EA": true,
                   "FIDN": 14025053,
                   "FIDS": 50,
                   "GRUP": 2,
@@ -28860,7 +28864,7 @@
                   "RVER": 1,
                   "SORDAT": "20030107",
                   "SORIND": "US,US,graph,Chart 18453",
-                  "SY": "ISODGR01",
+                  "SY": "OBSTRN03",
                   "WATLEV": 4
                 },
                 "geometry": [
@@ -28916,6 +28920,7 @@
                   "AC": "DEPVS",
                   "AGEN": 550,
                   "CATOBS": 1,
+                  "EA": true,
                   "FIDN": 19472670,
                   "FIDS": 50,
                   "GRUP": 2,
@@ -28928,7 +28933,7 @@
                   "RVER": 1,
                   "SORDAT": "20030107",
                   "SORIND": "US,US,graph,Chart 18453",
-                  "SY": "ISODGR01",
+                  "SY": "OBSTRN01",
                   "WATLEV": 3
                 },
                 "geometry": [

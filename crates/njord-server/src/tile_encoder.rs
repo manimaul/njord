@@ -10,7 +10,8 @@
 //!    chart is eligible with `0 ≤ zoom ≤ z`, and a restricted chart only when the caller says
 //!    restricted charts may be drawn (`include_restricted`, see `docs/CHART_ACCESS_CONTROL.md`).
 //! 2. Per chart: if it is eligible and `include` is not yet empty, each feature gets the
-//!    symbology props (`pre_tile_encode`), the prop filter and `NAME` = the chart, and its geometry
+//!    symbology props (`pre_tile_encode`; a hazard's depend on the chart's depth areas under it,
+//!    see `njord_symbology::isolated_danger`), the prop filter and `NAME` = the chart, and its geometry
 //!    intersected with `include` (LIGHTS are not intersected, so a light keeps its full sector
 //!    geometry); a valid non-empty result is encoded. Then `include` loses the chart's coverage,
 //!    so a smaller-scale chart drawn later never paints over a larger-scale one. Every
@@ -26,16 +27,18 @@
 //! boolean operations snap to a grid (about 1e-9 of the extent), rings may start at another
 //! vertex, and repair keeps only polygons. The golden tile tests tolerate exactly these.
 
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fmt;
 use std::sync::Arc;
 
-use geo_types::{Geometry, MultiPolygon};
+use geo_types::{Geometry, MultiPolygon, Rect};
 use njord_db::{ChartFeature as DbFeature, ChartInfo, Db};
-use njord_geo::geometry::{boundary, difference, intersection, is_empty, is_valid, to_tile_pixels};
+use njord_geo::geometry::{
+    boundary, difference, envelope, intersection, is_empty, is_valid, lies_in, to_tile_pixels,
+};
 use njord_geo::{TILE_SYSTEM, VectorTileEncoder, filter_props, find_base_map_scale};
 use njord_model::{ChartFeatureInfo, IndexMap, JsonObject};
-use njord_symbology::{ChartFeature, LayerFactory};
+use njord_symbology::{ChartFeature, LayerFactory, WaterBelow, float_value};
 use serde_json::Value;
 
 /// What the encoder reads besides the database: the style rules and the prop filter's input.
@@ -277,8 +280,11 @@ fn add_charts(
         if !is_empty(&Geometry::MultiPolygon(include.clone()))
             && eligible(chart, t.z, inputs.include_restricted)
         {
-            for feature in inputs.features.swap_remove(&chart.name).unwrap_or_default() {
-                let mut props = symbolized(symbology, &feature)?;
+            let features = inputs.features.swap_remove(&chart.name).unwrap_or_default();
+            let mut waters = waters_below(&features);
+            for (i, feature) in features.into_iter().enumerate() {
+                let water = waters.remove(&i).unwrap_or_default();
+                let mut props = symbolized(symbology, &feature, water)?;
                 props.insert("NAME".into(), Value::String(chart.name.clone()));
                 let Some(geometry) = feature.geometry else {
                     continue;
@@ -332,7 +338,7 @@ fn render_base_map(
     features: Vec<DbFeature>,
 ) -> Result<(), TileError> {
     for feature in features {
-        let props = symbolized(symbology, &feature)?;
+        let props = symbolized(symbology, &feature, WaterBelow::default())?;
         let Some(geometry) = feature.geometry else {
             continue;
         };
@@ -344,13 +350,67 @@ fn render_base_map(
     Ok(())
 }
 
+/// The water under each hazard (OBSTRN, UWTROC, WRECKS) among one chart's `features`, by index.
+///
+/// The depth areas are the same features, so they are clipped to the tile as the hazards are. A
+/// hazard area that crosses tiles is therefore judged by the part in this one, which is also the
+/// part that gets a symbol.
+fn waters_below(features: &[DbFeature]) -> HashMap<usize, WaterBelow> {
+    let is_hazard = |f: &DbFeature| matches!(f.layer.as_str(), "OBSTRN" | "UWTROC" | "WRECKS");
+    if !features.iter().any(is_hazard) {
+        return HashMap::new();
+    }
+    let areas: Vec<(&DbFeature, &Geometry, Rect)> = features
+        .iter()
+        .filter(|f| matches!(f.layer.as_str(), "DEPARE" | "DRGARE" | "UNSARE"))
+        .filter_map(|f| {
+            let geometry = f.geometry.as_ref()?;
+            Some((f, geometry, envelope(geometry)?))
+        })
+        .collect();
+    let mut waters = HashMap::new();
+    for (i, hazard) in features.iter().enumerate().filter(|(_, f)| is_hazard(f)) {
+        let Some((geometry, bounds)) = hazard
+            .geometry
+            .as_ref()
+            .and_then(|g| Some((g, envelope(g)?)))
+        else {
+            continue;
+        };
+        let mut water = WaterBelow::default();
+        for (area, shape, area_bounds) in &areas {
+            if !apart(&bounds, area_bounds) && lies_in(geometry, shape) {
+                if area.layer == "UNSARE" {
+                    water.unsurveyed = true;
+                } else {
+                    water
+                        .shallowest_depths
+                        .extend(float_value(&area.props, "DRVAL1"));
+                }
+            }
+        }
+        waters.insert(i, water);
+    }
+    waters
+}
+
+/// Whether two boxes have no point in common.
+fn apart(a: &Rect, b: &Rect) -> bool {
+    a.max().x < b.min().x || b.max().x < a.min().x || a.max().y < b.min().y || b.max().y < a.min().y
+}
+
 /// The feature's props after the symbology's `pre_tile_encode` rules and the prop filter.
-fn symbolized(symbology: &Symbology, feature: &DbFeature) -> Result<JsonObject, TileError> {
+fn symbolized(
+    symbology: &Symbology,
+    feature: &DbFeature,
+    water_below: WaterBelow,
+) -> Result<JsonObject, TileError> {
     let mut f = ChartFeature {
         layer: feature.layer.clone(),
         geometry_type: None,
         props: feature.props.clone(),
         associated_layer_names: feature.associated_layer_names.clone(),
+        water_below,
     };
     symbology.layers.pre_tile_encode(&mut f);
     filter_props(&mut f.props, |key| symbology.enumerated.contains(key))
@@ -363,5 +423,101 @@ fn multi_polygon(g: &Geometry) -> Option<MultiPolygon> {
         Geometry::Polygon(p) => Some(MultiPolygon(vec![p.clone()])),
         Geometry::MultiPolygon(mp) => Some(mp.clone()),
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use geo_types::{Rect, point, polygon};
+    use njord_symbology::{ColorLibrary, SymbologyConfig};
+    use serde_json::json;
+
+    /// The symbol of every hazard of one chart, by its `LNAM`, as [`add_charts`] draws it.
+    fn symbols(features: Vec<DbFeature>) -> HashMap<String, Value> {
+        let colors = njord_testdata::load(
+            &njord_testdata::repo_root().join("crates/njord-server/resources/colors.json"),
+        );
+        let symbology = Symbology {
+            layers: LayerFactory::new(
+                SymbologyConfig::default(),
+                ColorLibrary::new(serde_json::from_value(colors).unwrap()),
+            ),
+            enumerated: HashSet::new(),
+        };
+        let inputs = ChartInputs {
+            charts: vec![ChartInfo {
+                name: "TEST".into(),
+                scale: 10_000,
+                zoom: 0,
+                covr: Geometry::Rect(Rect::new((-1.0, -1.0), (1.0, 1.0))),
+                restricted: false,
+                producer: None,
+            }],
+            features: IndexMap::from_iter([("TEST".to_owned(), features)]),
+            include_restricted: false,
+        };
+        let drawn = add_charts(&symbology, TileXyz { z: 0, x: 0, y: 0 }, inputs, true).unwrap();
+        drawn
+            .infos
+            .into_iter()
+            .filter(|f| f.props.contains_key("LNAM"))
+            .map(|f| {
+                let sy = f.props.get("SY").cloned().unwrap_or_default();
+                (f.props["LNAM"].as_str().unwrap().to_owned(), sy)
+            })
+            .collect()
+    }
+
+    fn feature(layer: &str, geometry: Geometry, props: Value) -> DbFeature {
+        DbFeature {
+            layer: layer.into(),
+            geometry: Some(geometry),
+            props: props.as_object().unwrap().clone(),
+            associated_layer_names: Vec::new(),
+        }
+    }
+
+    fn square(x0: f64, x1: f64) -> Geometry {
+        Geometry::Polygon(
+            polygon![(x: x0, y: 0.0), (x: x1, y: 0.0), (x: x1, y: 0.5), (x: x0, y: 0.5)],
+        )
+    }
+
+    /// Shallow water lies west of longitude 0.5 and deep water east of it. The same wreck is an
+    /// isolated danger in the deep water only, and a foul area must reach into it, not merely
+    /// border it. The depth areas come after the hazards, as rows may.
+    #[test]
+    fn isolated_dangers_by_the_water_below() {
+        let wreck = |lnam| json!({"LNAM": lnam, "CATWRK": 2, "WATLEV": 3});
+        let foul = |lnam| json!({"LNAM": lnam, "CATOBS": 6, "WATLEV": 3});
+        let symbols = symbols(vec![
+            feature("WRECKS", point!(x: 0.2, y: 0.2).into(), wreck("shallow")),
+            feature("WRECKS", point!(x: 0.7, y: 0.2).into(), wreck("deep")),
+            feature("WRECKS", point!(x: 0.5, y: 0.2).into(), wreck("edge")),
+            feature("WRECKS", point!(x: 0.95, y: 0.2).into(), wreck("nowhere")),
+            feature("OBSTRN", square(0.3, 0.5), foul("bordering")),
+            feature("OBSTRN", square(0.3, 0.6), foul("reaching")),
+            feature(
+                "DEPARE",
+                square(0.0, 0.5),
+                json!({"DRVAL1": 0.0, "DRVAL2": 5.4}),
+            ),
+            feature(
+                "DEPARE",
+                square(0.5, 0.9),
+                json!({"DRVAL1": 9.1, "DRVAL2": 18.2}),
+            ),
+        ]);
+        for (lnam, symbol) in [
+            ("shallow", "WRECKS05"),
+            ("deep", "ISODGR01"),
+            ("edge", "ISODGR01"),
+            ("nowhere", "WRECKS05"),
+            ("bordering", "OBSTRN01"),
+            ("reaching", "ISODGR01"),
+        ] {
+            assert_eq!(symbols[lnam], symbol, "{lnam}");
+        }
     }
 }

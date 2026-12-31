@@ -6,18 +6,27 @@
 //!
 //! Code: 159
 
+use crate::isolated_danger::is_isolated_danger;
 use crate::layers::prelude::*;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Wrecks;
 
 impl Layerable for Wrecks {
+    /// ISODGR01 (magenta "screw head") an isolated danger ([`is_isolated_danger`]), whatever its
+    /// category, except distributed remains, which S-52 treats as foul ground. For any other wreck:
     /// WRECKS01 (hull showing above water) visible above the surface; WRECKS05 (fishbone with
     /// dotted circle) dangerous, submerged, depth unknown; WRECKS04 (fishbone) non-dangerous;
     /// DANGER01 (hazard symbol with depth text) depth known, at or under the safety depth;
-    /// ISODGR01 (magenta "screw head") hazard in otherwise safe water.
+    /// FOULGND1 distributed remains that are not submerged.
     fn pre_tile_encode(&self, feature: &mut ChartFeature, cx: &Context) {
-        match Catwrk::of(&feature.props) {
+        let category = Catwrk::of(&feature.props);
+        if category != Some(Catwrk::DISTRIBUTED_REMAINS_OF_WRECK) && is_isolated_danger(feature, cx)
+        {
+            feature.point_symbol(Sprite::ISODGR01);
+            return;
+        }
+        match category {
             Some(Catwrk::DANGEROUS_WRECK) => feature.point_symbol(Sprite::WRECKS05),
             Some(
                 Catwrk::WRECK_SHOWING_MAST_MASTS
@@ -27,15 +36,27 @@ impl Layerable for Wrecks {
                 // Despite the name, true means *deeper* than the safety depth.
                 let under_safety =
                     float_value(&feature.props, "VALSOU").map(|v| v > cx.config.safety_depth);
-                if (Watlev::of(&feature.props) == Some(Watlev::ALWAYS_UNDER_WATER_SUBMERGED)
+                let water_level = Watlev::of(&feature.props);
+                if (water_level == Some(Watlev::ALWAYS_UNDER_WATER_SUBMERGED)
                     && under_safety.is_none())
                     || under_safety == Some(true)
                 {
                     feature.point_symbol(Sprite::WRECKS04);
                 } else if under_safety == Some(false) {
                     feature.point_symbol(Sprite::DANGER01);
+                } else if category == Some(Catwrk::DISTRIBUTED_REMAINS_OF_WRECK) {
+                    feature.point_symbol(Sprite::FOULGND1);
+                } else if matches!(
+                    water_level,
+                    Some(
+                        Watlev::PARTLY_SUBMERGED_AT_HIGH_WATER
+                            | Watlev::ALWAYS_DRY
+                            | Watlev::COVERS_AND_UNCOVERS
+                    )
+                ) {
+                    feature.point_symbol(Sprite::WRECKS01);
                 } else {
-                    feature.point_symbol(Sprite::ISODGR01);
+                    feature.point_symbol(Sprite::WRECKS05);
                 }
             }
         }

@@ -11,6 +11,7 @@
 //! obstructions. [`Obstrn`] reuses
 //! the [`soundg`] text layers for its depth text.
 
+use crate::isolated_danger::is_isolated_danger;
 use crate::layers::prelude::*;
 use crate::layers::soundg::{self, DepthBand};
 
@@ -64,15 +65,9 @@ impl Layerable for Obstrn {
         let mut sy_set = false;
         let mut show_depth = state.usable_depth_value;
         let mut fill_depth_color = true;
+        let mut check_accuracy = true;
 
         match state.category {
-            Some(Catobs::SNAG_STUMP | Catobs::WELLHEAD | Catobs::DIFFUSER | Catobs::CRIB) => {
-                if !state.usable_depth_value {
-                    feature.point_symbol(Sprite::ISODGR01);
-                    sy_set = true;
-                    show_depth = false;
-                }
-            }
             Some(Catobs::FISH_HAVEN) => {
                 feature.point_symbol(Sprite::FSHHAV01);
                 sy_set = true;
@@ -87,18 +82,26 @@ impl Layerable for Obstrn {
                 show_depth = false;
             }
             Some(Catobs::ICE_BOOM | Catobs::BOOM) => feature.point_symbol(Sprite::FLTHAZ02),
-            None => {}
+            Some(Catobs::SNAG_STUMP | Catobs::WELLHEAD | Catobs::DIFFUSER | Catobs::CRIB)
+            | None => {}
         }
 
-        let mut check_accuracy = true;
+        if state.may_be_isolated_danger() && is_isolated_danger(feature, cx) {
+            feature.point_symbol(Sprite::ISODGR01);
+            sy_set = true;
+            // S-52 draws the symbol alone, and nothing may replace it.
+            show_depth = false;
+            check_accuracy = false;
+        }
+
         if !sy_set {
             match state.water_level_effect {
-                Some(Watlev::COVERS_AND_UNCOVERS) => {
+                Some(Watlev::COVERS_AND_UNCOVERS | Watlev::AWASH) => {
                     check_accuracy = false;
                     feature.exclude_area_point_symbol();
                     feature.point_symbol(Sprite::OBSTRN03);
                 }
-                Some(Watlev::ALWAYS_DRY) => {
+                Some(Watlev::ALWAYS_DRY | Watlev::PARTLY_SUBMERGED_AT_HIGH_WATER) => {
                     check_accuracy = false;
                     feature.exclude_area_point_symbol();
                     feature.point_symbol(Sprite::OBSTRN11);
@@ -121,14 +124,18 @@ impl Layerable for Obstrn {
                     fill_depth_color = false;
                     feature.point_symbol(Sprite::FLTHAZ02);
                 }
-                Some(
-                    Watlev::PARTLY_SUBMERGED_AT_HIGH_WATER
-                    | Watlev::AWASH
-                    | Watlev::SUBJECT_TO_INUNDATION_OR_FLOODING,
-                )
-                | None => {
-                    check_accuracy = false;
-                    feature.point_symbol(Sprite::ISODGR01);
+                Some(Watlev::SUBJECT_TO_INUNDATION_OR_FLOODING) | None => {
+                    if matches!(state.category, Some(Catobs::ICE_BOOM | Catobs::BOOM)) {
+                        // It keeps the floating hazard symbol its category gave it.
+                        check_accuracy = false;
+                    } else {
+                        feature.exclude_area_point_symbol();
+                        feature.point_symbol(match state.meters.filter(|_| show_depth) {
+                            Some(m) if m > cx.config.safety_depth => Sprite::DANGER02,
+                            Some(_) => Sprite::DANGER01,
+                            None => Sprite::OBSTRN01,
+                        });
+                    }
                 }
             }
         }
@@ -198,6 +205,15 @@ impl ObstrnState {
             quality_of_sounding,
             usable_depth_value,
         }
+    }
+
+    /// Whether S-52 asks if this obstruction is an isolated danger. Foul ground, booms, ground
+    /// tackle and floating hazards have a symbol of their own wherever they lie.
+    fn may_be_isolated_danger(&self) -> bool {
+        !matches!(
+            self.category,
+            Some(Catobs::FOUL_GROUND | Catobs::ICE_BOOM | Catobs::GROUND_TACKLE | Catobs::BOOM)
+        ) && self.water_level_effect != Some(Watlev::FLOATING)
     }
 
     /// The colour band: COVERS_UNCOVERS unless always submerged, then by a usable VALSOU against

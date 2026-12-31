@@ -11,6 +11,8 @@
 //!   [`find_base_map_scale`].
 //! - [`geometry`]: the geometry operations the tile path needs (validity repair, clipping,
 //!   transformation into tile pixels), implemented over [`geo`].
+//! - [`placement`]: where a symbol with a direction goes in an area whose limits it must not cross
+//!   ([`place_symbols`]).
 //! - [`mvt`]: the Mapbox Vector Tile encoder, [`VectorTileEncoder`], and a decoder into a readable
 //!   JSON view ([`mvt::view`]).
 //!
@@ -43,9 +45,11 @@
 
 pub mod geometry;
 pub mod mvt;
+pub mod placement;
 pub mod tile_encoder;
 pub mod tile_system;
 
 pub use mvt::VectorTileEncoder;
+pub use placement::{DirectedArea, PLACEMENT_REACH, Placement, place_symbols};
 pub use tile_encoder::{UnexpectedObject, filter_props, find_base_map_scale};
 pub use tile_system::{TILE_SYSTEM, TWEAK_ZOOM_TO_SCALE_BY, TileSystem};

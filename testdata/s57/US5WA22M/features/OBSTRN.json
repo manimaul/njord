@@ -2,7 +2,8 @@
   "pins": "GDAL S57 driver output for OBSTRN under RETURN_PRIMITIVES=OFF,RETURN_LINKAGES=OFF,LNAM_REFS=ON,UPDATES=APPLY,SPLIT_MULTIPOINT=ON,RECODE_BY_DSSI=ON,ADD_SOUNDG_DEPTH=ON: OgrFeature.properties (field type -> JSON mapping, METERS on SOUNDG, MINZ/MAXZ from SCAMIN/SCAMAX at the feature's centre latitude) and the WKT after makeValid(), in GDAL's feature order; the input is the feature index",
   "decisions": [
     "IN-1",
-    "LB-2"
+    "LB-2",
+    "D29"
   ],
   "generator": "S57FixtureTest.P-IN-2",
   "source": "fixtures/US5WA22M/US5WA22M.000; GDAL 3.13.1 (CI must regenerate under its own GDAL if the version differs)",
@@ -267,6 +268,30 @@
           "SORIND": "US,US,graph,Chart 18453"
         },
         "wkt": "POLYGON ((-122.4039132 47.2803052,-122.4037632 47.2802341,-122.4036653 47.2801709,-122.4034137 47.2800296,-122.4032724 47.2799203,-122.4033272 47.2798769,-122.4032614 47.2798358,-122.4032503 47.2798322,-122.4032616 47.2798324,-122.4032842 47.2798404,-122.4033636 47.2798792,-122.4034505 47.2799384,-122.4035279 47.279991,-122.4036456 47.280063,-122.4037993 47.2801391,-122.4038955 47.2802259,-122.4039432 47.2802839,-122.4039132 47.2803052))"
+      },
+      "port": {
+        "decision": "D29",
+        "expected": {
+          "props": {
+            "RCID": 1842,
+            "PRIM": 3,
+            "GRUP": 2,
+            "OBJL": 86,
+            "RVER": 1,
+            "AGEN": 550,
+            "FIDN": -1828146052,
+            "FIDS": 12345,
+            "LNAM": "02269308B47C3039",
+            "QUASOU": [
+              "2"
+            ],
+            "WATLEV": 3,
+            "SORDAT": "201303",
+            "SORIND": "US,US,graph,Chart 18453",
+            "QUAPOS": 4
+          },
+          "wkt": "POLYGON ((-122.4039132 47.2803052,-122.4037632 47.2802341,-122.4036653 47.2801709,-122.4034137 47.2800296,-122.4032724 47.2799203,-122.4033272 47.2798769,-122.4032614 47.2798358,-122.4032503 47.2798322,-122.4032616 47.2798324,-122.4032842 47.2798404,-122.4033636 47.2798792,-122.4034505 47.2799384,-122.4035279 47.279991,-122.4036456 47.280063,-122.4037993 47.2801391,-122.4038955 47.2802259,-122.4039432 47.2802839,-122.4039132 47.2803052))"
+        }
       }
     },
     {
@@ -1352,6 +1377,31 @@
           "SORIND": "US,US,graph,GC-11140"
         },
         "wkt": "POINT (-122.4448434 47.3037035)"
+      },
+      "port": {
+        "decision": "D29",
+        "expected": {
+          "props": {
+            "RCID": 1891,
+            "PRIM": 1,
+            "GRUP": 2,
+            "OBJL": 86,
+            "RVER": 1,
+            "AGEN": 550,
+            "FIDN": 848646182,
+            "FIDS": 7297,
+            "LNAM": "0226329550261C81",
+            "CATOBS": 1,
+            "QUASOU": [
+              "2"
+            ],
+            "WATLEV": 3,
+            "SORDAT": "20140430",
+            "SORIND": "US,US,graph,GC-11140",
+            "QUAPOS": 4
+          },
+          "wkt": "POINT (-122.4448434 47.3037035)"
+        }
       }
     },
     {

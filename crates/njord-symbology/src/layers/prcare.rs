@@ -7,6 +7,7 @@
 //! Code: 96
 
 use crate::layers::prelude::*;
+use crate::layers::restriction;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Prcare;
@@ -16,6 +17,7 @@ const SYMBOL: Sprite = Sprite::PRCARE12;
 
 impl Layerable for Prcare {
     fn pre_tile_encode(&self, feature: &mut ChartFeature, _cx: &Context) {
+        restriction::mark(feature);
         feature.point_symbol(SYMBOL);
         feature.line_color(LINE_COLOR);
     }

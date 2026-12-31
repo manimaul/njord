@@ -7,6 +7,7 @@
 //! Code: 68
 
 use crate::layers::prelude::*;
+use crate::layers::restriction;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Istzne;
@@ -15,6 +16,7 @@ const LINE_COLOR: Color = Color::TRFCD;
 
 impl Layerable for Istzne {
     fn pre_tile_encode(&self, feature: &mut ChartFeature, _cx: &Context) {
+        restriction::mark(feature);
         feature.line_color(LINE_COLOR);
     }
 

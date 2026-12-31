@@ -311,6 +311,15 @@ async fn install_cell(
         .await
         .expect("reading a layer does not panic");
         cell = returned;
+        // GDAL's layer for the objects it cannot name.
+        if layer == "Generic" {
+            tracing::warn!(
+                "{name}: {} objects of a class S-57 does not define, drawn as question marks",
+                rows.len()
+            );
+        } else if state.layers().get(&layer).is_none() {
+            tracing::info!("{name}: {layer} has no symbology ({} objects)", rows.len());
+        }
         for (props, wkb) in &rows {
             if let Err(e) = install.insert(&layer, props, wkb).await {
                 tracing::error!("{name} {layer}: {e}");

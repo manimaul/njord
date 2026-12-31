@@ -28,33 +28,18 @@ fn rhomboid(feature: &mut ChartFeature) {
     });
 }
 
-fn circle(feature: &mut ChartFeature) {
-    feature.point_symbol(match Colour::first(&feature.props) {
-        Some(Colour::Red) => Sprite::BOYSAW12,
-        _ => Sprite::BOYSPP11,
+/// The symbol of a buoy whose category is not given: S-52's look-up table (Presentation Library 4.0,
+/// Part I, Appendix F) names one for a red or green cone or can. Any other shape or color is BOYDEF03, the
+/// default buoy, because a symbol that looks like a lateral mark would tell the vessel which side to pass.
+fn by_shape(feature: &mut ChartFeature) {
+    let color = Colour::first(&feature.props);
+    feature.point_symbol(match (Boyshp::of(&feature.props), color) {
+        (Some(Boyshp::CONICAL), Some(Colour::Red)) => Sprite::BOYLAT14,
+        (Some(Boyshp::CONICAL), Some(Colour::Green)) => Sprite::BOYLAT13,
+        (Some(Boyshp::CAN), Some(Colour::Red)) => Sprite::BOYLAT24,
+        (Some(Boyshp::CAN), Some(Colour::Green)) => Sprite::BOYLAT23,
+        _ => Sprite::BOYDEF03,
     });
-}
-
-/// Pillar and spar buoys get the tall beacon symbols.
-fn stake(feature: &mut ChartFeature) {
-    feature.point_symbol(match Colour::first(&feature.props) {
-        Some(Colour::Red) => Sprite::BCNLAT21,
-        Some(Colour::Green) => Sprite::BCNLAT22,
-        Some(Colour::Black) => Sprite::BCNSAW21,
-        _ => Sprite::BCNSPP21,
-    });
-}
-
-/// The symbol by BOYSHP, BOYDEF03 without one.
-fn boyshp(feature: &mut ChartFeature) {
-    match Boyshp::of(&feature.props) {
-        Some(Boyshp::CONICAL) => half_triangle(feature),
-        Some(Boyshp::CAN) => rhomboid(feature),
-        Some(Boyshp::SPHERICAL) => circle(feature),
-        Some(Boyshp::PILLAR | Boyshp::SPAR) => stake(feature),
-        Some(Boyshp::BARREL | Boyshp::SUPERBUOY | Boyshp::ICEBUOY) => circle(feature),
-        None => feature.point_symbol(Sprite::BOYDEF03),
-    }
 }
 
 impl Layerable for Boylat {
@@ -64,7 +49,7 @@ impl Layerable for Boylat {
             Some(Catlam::STARBOARD_HAND_LATERAL_MARK) => half_triangle(feature),
             Some(Catlam::PREFERRED_CHANNEL_TO_STARBOARD_LATERAL_MARK) => rhomboid(feature),
             Some(Catlam::PREFERRED_CHANNEL_TO_PORT_LATERAL_MARK) => half_triangle(feature),
-            None => boyshp(feature),
+            None => by_shape(feature),
         }
     }
 

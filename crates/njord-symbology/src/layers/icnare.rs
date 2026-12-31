@@ -7,6 +7,7 @@
 //! Code: 67
 
 use crate::layers::prelude::*;
+use crate::layers::restriction;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Icnare;
@@ -16,6 +17,7 @@ const SYMBOL: Sprite = Sprite::CHINFO07;
 
 impl Layerable for Icnare {
     fn pre_tile_encode(&self, feature: &mut ChartFeature, _cx: &Context) {
+        restriction::mark(feature);
         feature.line_color(LINE_COLOR);
         feature.area_pattern(SYMBOL);
     }

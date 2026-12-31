@@ -22,5 +22,8 @@ crate::layers::attributehelpers::list_attribute! {
         ECOLOGICAL_RESERVE = 23,
         NO_WAKE_AREA = 24,
         SWINGING_AREA = 25,
+        WATER_SKIING_AREA = 26,
+        ENVIRONMENTALLY_SENSITIVE_SEA_AREA = 27,
+        PARTICULARLY_SENSITIVE_SEA_AREA = 28,
     }
 }

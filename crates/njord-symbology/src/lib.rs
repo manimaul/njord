@@ -14,6 +14,7 @@
 //! - [`LayerFactory`]: the registry of layerables in draw order.
 //!   [`LayerFactory::pre_tile_encode`] symbolizes one feature at tile time.
 //! - [`style()`] / [`style_string`]: the full style document for a depth unit and theme.
+//! - [`validity`]: the dates outside of which an object is not there, and the filter for a day.
 //! - [`add_sounding_conversions`] / [`display_depths`]: depth text in metres, feet and fathoms.
 //! - [`build_sector_svg`]: the SVG for a light's sector arcs.
 //! - [`number`]: the number formatting the style JSON and fixtures expect.
@@ -21,7 +22,7 @@
 //! ```text
 //! let factory = LayerFactory::new(config, ColorLibrary::new(colors));
 //! factory.pre_tile_encode(&mut feature);                       // per feature, at tile time
-//! style(&factory, base_url, "day_simplified", depth, &theme);  // per style request
+//! style(&factory, base_url, "day_simplified", depth, &theme, None);  // per style request
 //! ```
 //!
 //! The fixture tests in `tests/` compare against the golden output in `testdata/`.
@@ -41,6 +42,7 @@ pub mod props;
 pub mod soundings;
 pub mod style;
 pub mod svg_light_sector;
+pub mod validity;
 
 pub use color_library::ColorLibrary;
 pub use colour::Colour;

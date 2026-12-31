@@ -116,7 +116,8 @@ def save_sprite_sheet(retna: bool, theme: str):
             print(current_file + " is not a valid image")
 
     tile_width, tile_height = find_tile_wh(frames)
-    frames = sorted(frames, key=lambda x: x.cell.size[1])
+    # The name breaks ties, so that a rebuild gives the same sheet.
+    frames = sorted(frames, key=lambda x: (x.cell.size[1], x.name))
 
     if len(frames) > max_frames_row:
         spritesheet_width = tile_width * max_frames_row
@@ -132,10 +133,10 @@ def save_sprite_sheet(retna: bool, theme: str):
 
     row = -1
     for i, each in enumerate(frames):
-        top = tile_height * row
         column = int(i % max_frames_row)
         if column == 0:
             row += 1
+        top = tile_height * row
         left = tile_width * column
         bottom = top + tile_height
         right = left + tile_width

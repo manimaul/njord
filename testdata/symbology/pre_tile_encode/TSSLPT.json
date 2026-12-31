@@ -2,7 +2,8 @@
   "pins": "preTileEncode of Tsslpt (layer key TSSLPT): the symbology props (SY, AC, LC, AP, LP, …) added for a sweep of the attributes the rule reads",
   "decisions": [
     "SY-10",
-    "SY-12"
+    "SY-12",
+    "D28"
   ],
   "generator": "PreTileEncodeFixtureTest.everyLayerable",
   "source": "18 cases from a recorded-read sweep over the S-57 catalogue values (shipped thresholds 3/6/9 m) plus 0 hand-written boundary cases",
@@ -42,6 +43,13 @@
       "expected": {
         "ORIENT": -1.5,
         "SY": "RCTLPT52"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "ORIENT": -1.5,
+          "SY": "TSSLPT51"
+        }
       }
     },
     {
@@ -55,6 +63,13 @@
       "expected": {
         "ORIENT": 0.0,
         "SY": "RCTLPT52"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "ORIENT": 0.0,
+          "SY": "TSSLPT51"
+        }
       }
     },
     {
@@ -68,6 +83,13 @@
       "expected": {
         "ORIENT": 0.5,
         "SY": "RCTLPT52"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "ORIENT": 0.5,
+          "SY": "TSSLPT51"
+        }
       }
     },
     {
@@ -81,6 +103,13 @@
       "expected": {
         "ORIENT": 2.9,
         "SY": "RCTLPT52"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "ORIENT": 2.9,
+          "SY": "TSSLPT51"
+        }
       }
     },
     {
@@ -94,6 +123,13 @@
       "expected": {
         "ORIENT": 3.0,
         "SY": "RCTLPT52"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "ORIENT": 3.0,
+          "SY": "TSSLPT51"
+        }
       }
     },
     {
@@ -107,6 +143,13 @@
       "expected": {
         "ORIENT": 3.1,
         "SY": "RCTLPT52"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "ORIENT": 3.1,
+          "SY": "TSSLPT51"
+        }
       }
     },
     {
@@ -120,6 +163,13 @@
       "expected": {
         "ORIENT": 5.9,
         "SY": "RCTLPT52"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "ORIENT": 5.9,
+          "SY": "TSSLPT51"
+        }
       }
     },
     {
@@ -133,6 +183,13 @@
       "expected": {
         "ORIENT": 6.0,
         "SY": "RCTLPT52"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "ORIENT": 6.0,
+          "SY": "TSSLPT51"
+        }
       }
     },
     {
@@ -146,6 +203,13 @@
       "expected": {
         "ORIENT": 6.1,
         "SY": "RCTLPT52"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "ORIENT": 6.1,
+          "SY": "TSSLPT51"
+        }
       }
     },
     {
@@ -159,6 +223,13 @@
       "expected": {
         "ORIENT": 8.9,
         "SY": "RCTLPT52"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "ORIENT": 8.9,
+          "SY": "TSSLPT51"
+        }
       }
     },
     {
@@ -172,6 +243,13 @@
       "expected": {
         "ORIENT": 9.0,
         "SY": "RCTLPT52"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "ORIENT": 9.0,
+          "SY": "TSSLPT51"
+        }
       }
     },
     {
@@ -185,6 +263,13 @@
       "expected": {
         "ORIENT": 9.1,
         "SY": "RCTLPT52"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "ORIENT": 9.1,
+          "SY": "TSSLPT51"
+        }
       }
     },
     {
@@ -198,6 +283,13 @@
       "expected": {
         "ORIENT": 10.0,
         "SY": "RCTLPT52"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "ORIENT": 10.0,
+          "SY": "TSSLPT51"
+        }
       }
     },
     {
@@ -211,6 +303,13 @@
       "expected": {
         "ORIENT": 15.0,
         "SY": "RCTLPT52"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "ORIENT": 15.0,
+          "SY": "TSSLPT51"
+        }
       }
     },
     {
@@ -224,6 +323,13 @@
       "expected": {
         "ORIENT": 100.0,
         "SY": "RCTLPT52"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "ORIENT": 100.0,
+          "SY": "TSSLPT51"
+        }
       }
     }
   ]

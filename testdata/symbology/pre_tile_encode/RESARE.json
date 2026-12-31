@@ -2,7 +2,8 @@
   "pins": "preTileEncode of Resare (layer key RESARE): the symbology props (SY, AC, LC, AP, LP, …) added for a sweep of the attributes the rule reads",
   "decisions": [
     "SY-10",
-    "SY-12"
+    "SY-12",
+    "D27"
   ],
   "generator": "PreTileEncodeFixtureTest.everyLayerable",
   "source": "22 cases from a recorded-read sweep over the S-57 catalogue values (shipped thresholds 3/6/9 m) plus 0 hand-written boundary cases",
@@ -15,6 +16,13 @@
       },
       "expected": {
         "LC": "CHMGD"
+      },
+      "port": {
+        "decision": "D27",
+        "expected": {
+          "RS": "RSRDEF51",
+          "LC": "CHMGD"
+        }
       }
     },
     {
@@ -25,6 +33,13 @@
       },
       "expected": {
         "LC": "CHMGD"
+      },
+      "port": {
+        "decision": "D27",
+        "expected": {
+          "RS": "RSRDEF51",
+          "LC": "CHMGD"
+        }
       }
     },
     {
@@ -35,6 +50,13 @@
       },
       "expected": {
         "LC": "CHMGD"
+      },
+      "port": {
+        "decision": "D27",
+        "expected": {
+          "RS": "RSRDEF51",
+          "LC": "CHMGD"
+        }
       }
     },
     {
@@ -52,6 +74,16 @@
           "0"
         ],
         "LC": "CHMGD"
+      },
+      "port": {
+        "decision": "D27",
+        "expected": {
+          "RESTRN": [
+            "0"
+          ],
+          "RS": "RSRDEF51",
+          "LC": "CHMGD"
+        }
       }
     },
     {
@@ -70,6 +102,16 @@
         ],
         "SY": "ACHRES51",
         "LC": "CHMGD"
+      },
+      "port": {
+        "decision": "D27",
+        "expected": {
+          "RESTRN": [
+            "1"
+          ],
+          "RS": "ACHRES51",
+          "LC": "CHMGD"
+        }
       }
     },
     {
@@ -88,6 +130,16 @@
         ],
         "SY": "ACHRES51",
         "LC": "CHMGD"
+      },
+      "port": {
+        "decision": "D27",
+        "expected": {
+          "RESTRN": [
+            "2"
+          ],
+          "RS": "ACHRES51",
+          "LC": "CHMGD"
+        }
       }
     },
     {
@@ -105,6 +157,16 @@
           "3"
         ],
         "LC": "CHMGD"
+      },
+      "port": {
+        "decision": "D27",
+        "expected": {
+          "RESTRN": [
+            "3"
+          ],
+          "RS": "FSHRES51",
+          "LC": "CHMGD"
+        }
       }
     },
     {
@@ -122,6 +184,16 @@
           "4"
         ],
         "LC": "CHMGD"
+      },
+      "port": {
+        "decision": "D27",
+        "expected": {
+          "RESTRN": [
+            "4"
+          ],
+          "RS": "FSHRES51",
+          "LC": "CHMGD"
+        }
       }
     },
     {
@@ -139,6 +211,16 @@
           "5"
         ],
         "LC": "CHMGD"
+      },
+      "port": {
+        "decision": "D27",
+        "expected": {
+          "RESTRN": [
+            "5"
+          ],
+          "RS": "FSHRES51",
+          "LC": "CHMGD"
+        }
       }
     },
     {
@@ -156,6 +238,16 @@
           "6"
         ],
         "LC": "CHMGD"
+      },
+      "port": {
+        "decision": "D27",
+        "expected": {
+          "RESTRN": [
+            "6"
+          ],
+          "RS": "FSHRES51",
+          "LC": "CHMGD"
+        }
       }
     },
     {
@@ -174,6 +266,16 @@
         ],
         "SY": "ENTRES51",
         "LC": "CHMGD"
+      },
+      "port": {
+        "decision": "D27",
+        "expected": {
+          "RESTRN": [
+            "7"
+          ],
+          "RS": "ENTRES51",
+          "LC": "CHMGD"
+        }
       }
     },
     {
@@ -192,6 +294,16 @@
         ],
         "SY": "ENTRES51",
         "LC": "CHMGD"
+      },
+      "port": {
+        "decision": "D27",
+        "expected": {
+          "RESTRN": [
+            "8"
+          ],
+          "RS": "ENTRES51",
+          "LC": "CHMGD"
+        }
       }
     },
     {
@@ -209,6 +321,16 @@
           "9"
         ],
         "LC": "CHMGD"
+      },
+      "port": {
+        "decision": "D27",
+        "expected": {
+          "RESTRN": [
+            "9"
+          ],
+          "RS": "INFARE51",
+          "LC": "CHMGD"
+        }
       }
     },
     {
@@ -226,6 +348,16 @@
           "10"
         ],
         "LC": "CHMGD"
+      },
+      "port": {
+        "decision": "D27",
+        "expected": {
+          "RESTRN": [
+            "10"
+          ],
+          "RS": "INFARE51",
+          "LC": "CHMGD"
+        }
       }
     },
     {
@@ -243,6 +375,16 @@
           "11"
         ],
         "LC": "CHMGD"
+      },
+      "port": {
+        "decision": "D27",
+        "expected": {
+          "RESTRN": [
+            "11"
+          ],
+          "RS": "INFARE51",
+          "LC": "CHMGD"
+        }
       }
     },
     {
@@ -260,6 +402,16 @@
           "12"
         ],
         "LC": "CHMGD"
+      },
+      "port": {
+        "decision": "D27",
+        "expected": {
+          "RESTRN": [
+            "12"
+          ],
+          "RS": "INFARE51",
+          "LC": "CHMGD"
+        }
       }
     },
     {
@@ -277,6 +429,16 @@
           "13"
         ],
         "LC": "CHMGD"
+      },
+      "port": {
+        "decision": "D27",
+        "expected": {
+          "RESTRN": [
+            "13"
+          ],
+          "RS": "CTYARE51",
+          "LC": "CHMGD"
+        }
       }
     },
     {
@@ -294,6 +456,16 @@
           "14"
         ],
         "LC": "CHMGD"
+      },
+      "port": {
+        "decision": "D27",
+        "expected": {
+          "RESTRN": [
+            "14"
+          ],
+          "RS": "ENTRES51",
+          "LC": "CHMGD"
+        }
       }
     },
     {
@@ -311,6 +483,16 @@
           "15"
         ],
         "LC": "CHMGD"
+      },
+      "port": {
+        "decision": "D27",
+        "expected": {
+          "RESTRN": [
+            "15"
+          ],
+          "RS": "INFARE51",
+          "LC": "CHMGD"
+        }
       }
     },
     {
@@ -328,6 +510,16 @@
           "16"
         ],
         "LC": "CHMGD"
+      },
+      "port": {
+        "decision": "D27",
+        "expected": {
+          "RESTRN": [
+            "16"
+          ],
+          "RS": "CTYARE51",
+          "LC": "CHMGD"
+        }
       }
     },
     {
@@ -341,6 +533,14 @@
       "expected": {
         "RESTRN": [],
         "LC": "CHMGD"
+      },
+      "port": {
+        "decision": "D27",
+        "expected": {
+          "RESTRN": [],
+          "RS": "RSRDEF51",
+          "LC": "CHMGD"
+        }
       }
     },
     {
@@ -361,6 +561,17 @@
         ],
         "SY": "ACHRES51",
         "LC": "CHMGD"
+      },
+      "port": {
+        "decision": "D27",
+        "expected": {
+          "RESTRN": [
+            "1",
+            "2"
+          ],
+          "RS": "ACHRES51",
+          "LC": "CHMGD"
+        }
       }
     }
   ]

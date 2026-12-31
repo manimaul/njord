@@ -378,7 +378,7 @@ impl<'a> LayerBuilder<'a> {
             filter: Some(json!([
                 filters::ALL,
                 filters::eq_type_polygon(),
-                ["!=", "EA", true]
+                o.filter.unwrap_or_else(|| json!(["!=", "EA", true]))
             ])),
             layout: Some(Layout {
                 symbol_placement: Some(Placement::Point),
@@ -389,6 +389,28 @@ impl<'a> LayerBuilder<'a> {
                 icon_allow_overlap: Some(o.icon_allow_overlap),
                 icon_keep_upright: Some(false),
                 icon_offset: o.icon_offset.map(float_list),
+                ..Default::default()
+            }),
+            ..self.layer(id, LayerType::Symbol)
+        }
+    }
+
+    /// The `SY` symbol in the middle of each line that has no `EA`, upright on the screen
+    /// (`<key>_line_point_<n>`).
+    pub fn line_layer_with_point_symbol(&mut self) -> Layer {
+        let id = self.helper_id("line_point_");
+        Layer {
+            filter: Some(json!([
+                filters::ALL,
+                filters::eq_type_line_string(),
+                ["!=", "EA", true]
+            ])),
+            layout: Some(Layout {
+                symbol_placement: Some(Placement::LineCenter),
+                icon_image: Some(json!(["get", "SY"])),
+                icon_anchor: Some(Anchor::Center),
+                icon_rotation_alignment: Some(IconRotationAlignment::Viewport),
+                icon_allow_overlap: Some(true),
                 ..Default::default()
             }),
             ..self.layer(id, LayerType::Symbol)
@@ -619,6 +641,8 @@ pub struct AreaPointSymbolOpts {
     pub icon_rotation_alignment: Option<IconRotationAlignment>,
     pub icon_allow_overlap: bool,
     pub icon_offset: Option<Vec<f32>>,
+    /// Which polygons have the symbol, default `["!=", "EA", true]`.
+    pub filter: Option<Value>,
 }
 
 impl Default for AreaPointSymbolOpts {
@@ -630,6 +654,7 @@ impl Default for AreaPointSymbolOpts {
             icon_rotation_alignment: None,
             icon_allow_overlap: true,
             icon_offset: None,
+            filter: None,
         }
     }
 }

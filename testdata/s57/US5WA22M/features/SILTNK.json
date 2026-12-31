@@ -2,7 +2,8 @@
   "pins": "GDAL S57 driver output for SILTNK under RETURN_PRIMITIVES=OFF,RETURN_LINKAGES=OFF,LNAM_REFS=ON,UPDATES=APPLY,SPLIT_MULTIPOINT=ON,RECODE_BY_DSSI=ON,ADD_SOUNDG_DEPTH=ON: OgrFeature.properties (field type -> JSON mapping, METERS on SOUNDG, MINZ/MAXZ from SCAMIN/SCAMAX at the feature's centre latitude) and the WKT after makeValid(), in GDAL's feature order; the input is the feature index",
   "decisions": [
     "IN-1",
-    "LB-2"
+    "LB-2",
+    "D29"
   ],
   "generator": "S57FixtureTest.P-IN-2",
   "source": "fixtures/US5WA22M/US5WA22M.000; GDAL 3.13.1 (CI must regenerate under its own GDAL if the version differs)",
@@ -1178,6 +1179,30 @@
           "SORIND": "US,US,graph,Chart 18453"
         },
         "wkt": "POINT (-122.4243499 47.2494549)"
+      },
+      "port": {
+        "decision": "D29",
+        "expected": {
+          "props": {
+            "RCID": 1762,
+            "PRIM": 1,
+            "GRUP": 2,
+            "OBJL": 125,
+            "RVER": 1,
+            "AGEN": 550,
+            "FIDN": 14025008,
+            "FIDS": 50,
+            "LNAM": "022600D601300032",
+            "CATSIL": 2,
+            "CONVIS": 1,
+            "MINZ": 13,
+            "SCAMIN": 29999,
+            "SORDAT": "20030107",
+            "SORIND": "US,US,graph,Chart 18453",
+            "QUAPOS": 4
+          },
+          "wkt": "POINT (-122.4243499 47.2494549)"
+        }
       }
     },
     {
@@ -1247,6 +1272,30 @@
           "SORIND": "US,US,graph,Chart 18453"
         },
         "wkt": "POINT (-122.4229552 47.2663974)"
+      },
+      "port": {
+        "decision": "D29",
+        "expected": {
+          "props": {
+            "RCID": 1765,
+            "PRIM": 1,
+            "GRUP": 2,
+            "OBJL": 125,
+            "RVER": 1,
+            "AGEN": 550,
+            "FIDN": 19401850,
+            "FIDS": 50,
+            "LNAM": "022601280C7A0032",
+            "CATSIL": 2,
+            "CONVIS": 1,
+            "MINZ": 13,
+            "SCAMIN": 29999,
+            "SORDAT": "20030107",
+            "SORIND": "US,US,graph,Chart 18453",
+            "QUAPOS": 4
+          },
+          "wkt": "POINT (-122.4229552 47.2663974)"
+        }
       }
     },
     {
@@ -1457,6 +1506,30 @@
           "SORIND": "US,US,graph,Chart 18453"
         },
         "wkt": "POINT (-122.4038109 47.2799055)"
+      },
+      "port": {
+        "decision": "D29",
+        "expected": {
+          "props": {
+            "RCID": 1774,
+            "PRIM": 1,
+            "GRUP": 2,
+            "OBJL": 125,
+            "RVER": 1,
+            "AGEN": 550,
+            "FIDN": 80277,
+            "FIDS": 1,
+            "LNAM": "0226000139950001",
+            "CATSIL": 2,
+            "CONVIS": 1,
+            "MINZ": 13,
+            "SCAMIN": 29999,
+            "SORDAT": "201303",
+            "SORIND": "US,US,graph,Chart 18453",
+            "QUAPOS": 4
+          },
+          "wkt": "POINT (-122.4038109 47.2799055)"
+        }
       }
     },
     {
@@ -1572,6 +1645,30 @@
           "SORIND": "US,US,graph,Chart 18453"
         },
         "wkt": "POINT (-122.4022925 47.2775512)"
+      },
+      "port": {
+        "decision": "D29",
+        "expected": {
+          "props": {
+            "RCID": 1779,
+            "PRIM": 1,
+            "GRUP": 2,
+            "OBJL": 125,
+            "RVER": 1,
+            "AGEN": 550,
+            "FIDN": 14025196,
+            "FIDS": 50,
+            "LNAM": "022600D601EC0032",
+            "CATSIL": 2,
+            "CONVIS": 1,
+            "MINZ": 13,
+            "SCAMIN": 29999,
+            "SORDAT": "20030107",
+            "SORIND": "US,US,graph,Chart 18453",
+            "QUAPOS": 4
+          },
+          "wkt": "POINT (-122.4022925 47.2775512)"
+        }
       }
     },
     {
@@ -1641,6 +1738,30 @@
           "SORIND": "US,US,graph,Chart 18453"
         },
         "wkt": "POINT (-122.415 47.2614857)"
+      },
+      "port": {
+        "decision": "D29",
+        "expected": {
+          "props": {
+            "RCID": 1782,
+            "PRIM": 1,
+            "GRUP": 2,
+            "OBJL": 125,
+            "RVER": 1,
+            "AGEN": 550,
+            "FIDN": 19401849,
+            "FIDS": 50,
+            "LNAM": "022601280C790032",
+            "CATSIL": 2,
+            "CONVIS": 1,
+            "MINZ": 13,
+            "SCAMIN": 29999,
+            "SORDAT": "20030107",
+            "SORIND": "US,US,graph,Chart 18453",
+            "QUAPOS": 4
+          },
+          "wkt": "POINT (-122.415 47.2614857)"
+        }
       }
     },
     {
@@ -1917,6 +2038,30 @@
           "SORIND": "US,US,graph,Chart 18453"
         },
         "wkt": "POINT (-122.4241057 47.2493881)"
+      },
+      "port": {
+        "decision": "D29",
+        "expected": {
+          "props": {
+            "RCID": 1794,
+            "PRIM": 1,
+            "GRUP": 2,
+            "OBJL": 125,
+            "RVER": 1,
+            "AGEN": 550,
+            "FIDN": 14025007,
+            "FIDS": 50,
+            "LNAM": "022600D6012F0032",
+            "CATSIL": 2,
+            "CONVIS": 1,
+            "MINZ": 13,
+            "SCAMIN": 29999,
+            "SORDAT": "20030107",
+            "SORIND": "US,US,graph,Chart 18453",
+            "QUAPOS": 4
+          },
+          "wkt": "POINT (-122.4241057 47.2493881)"
+        }
       }
     },
     {
@@ -2055,6 +2200,30 @@
           "SORIND": "US,US,graph,Chart 18453"
         },
         "wkt": "POINT (-122.4020603 47.2777078)"
+      },
+      "port": {
+        "decision": "D29",
+        "expected": {
+          "props": {
+            "RCID": 1800,
+            "PRIM": 1,
+            "GRUP": 2,
+            "OBJL": 125,
+            "RVER": 1,
+            "AGEN": 550,
+            "FIDN": 14025192,
+            "FIDS": 50,
+            "LNAM": "022600D601E80032",
+            "CATSIL": 2,
+            "CONVIS": 1,
+            "MINZ": 13,
+            "SCAMIN": 29999,
+            "SORDAT": "20020601",
+            "SORIND": "US,US,graph,Chart 18453",
+            "QUAPOS": 4
+          },
+          "wkt": "POINT (-122.4020603 47.2777078)"
+        }
       }
     },
     {
@@ -2193,6 +2362,30 @@
           "SORIND": "US,US,graph,Chart 18453"
         },
         "wkt": "POINT (-122.4039093 47.279974)"
+      },
+      "port": {
+        "decision": "D29",
+        "expected": {
+          "props": {
+            "RCID": 1806,
+            "PRIM": 1,
+            "GRUP": 2,
+            "OBJL": 125,
+            "RVER": 1,
+            "AGEN": 550,
+            "FIDN": 80276,
+            "FIDS": 1,
+            "LNAM": "0226000139940001",
+            "CATSIL": 2,
+            "CONVIS": 1,
+            "MINZ": 13,
+            "SCAMIN": 29999,
+            "SORDAT": "201303",
+            "SORIND": "US,US,graph,Chart 18453",
+            "QUAPOS": 4
+          },
+          "wkt": "POINT (-122.4039093 47.279974)"
+        }
       }
     },
     {
@@ -2216,6 +2409,30 @@
           "SORIND": "US,US,graph,Chart 18453"
         },
         "wkt": "POINT (-122.4241998 47.2492246)"
+      },
+      "port": {
+        "decision": "D29",
+        "expected": {
+          "props": {
+            "RCID": 1807,
+            "PRIM": 1,
+            "GRUP": 2,
+            "OBJL": 125,
+            "RVER": 1,
+            "AGEN": 550,
+            "FIDN": 14025006,
+            "FIDS": 50,
+            "LNAM": "022600D6012E0032",
+            "CATSIL": 2,
+            "CONVIS": 1,
+            "MINZ": 13,
+            "SCAMIN": 29999,
+            "SORDAT": "20030107",
+            "SORIND": "US,US,graph,Chart 18453",
+            "QUAPOS": 4
+          },
+          "wkt": "POINT (-122.4241998 47.2492246)"
+        }
       }
     },
     {

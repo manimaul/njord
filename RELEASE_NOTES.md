@@ -2,6 +2,35 @@
 
 ## Unreleased
 
+- **The fourteen high findings of the S-52 audit are fixed**, but for the zones of confidence, which are
+  left out on purpose (`docs/S52_ADHERENCE_AUDIT.md`, decisions D25 to D31 in
+  `docs/TEST_COVERAGE_AUDIT.md`).
+  - Rocks and obstructions of known depth show it, in the danger symbol for that depth. Obstruction
+    lines and areas have a danger outline and their depth. A doubtful depth no longer hides the danger.
+  - An isolated danger stays on the chart when zoomed out past its `SCAMIN`.
+  - Restricted areas, and the other areas with a restriction, show what is restricted: entry, anchoring,
+    fishing and so on.
+  - Traffic lanes have their own arrow. The server places it, so that it stays between the limits of the
+    lane and off the next arrow. A lane too narrow for it has none until the user zooms in. Roundabouts,
+    crossings and deep water routes have their symbols.
+    The arrows of currents and calling-in points stay right on a chart that is not north up.
+  - Lights: an obscured or faint sector is dashed, white-red and white-green lights are red and green, and
+    floodlights, strip lights and directional lights have their own symbols.
+  - Submarine pipelines are drawn, and an object of a class S-57 does not define is a question mark.
+  - Positions of low accuracy are marked.
+  - `GET /v1/style/{depth}/{theme}?date=YYYYMMDD` leaves out the objects that are not there on that day.
+    Without `date` the style draws everything, as before.
+  - The style's `metadata` states the depths it was drawn with (`njord:shallowDepth`, `njord:safetyDepth`,
+    `njord:deepDepth`).
+  - The web UI shows those depths and an overscale factor, and asks for the style of the day.
+  - Fishing stakes (`FSHFAC03`) are drawn. Their image lay outside the sprite sheet.
+  - **Tiles, style and sprites all change.** After the deploy, clear the tile cache and render each region
+    again, as below. A client that bundles the style must fetch the style and the sprite sheets together.
+    A client with the new style and an old region archive has no arrows in traffic lanes until it
+    downloads the region again. A client with the old ones still draws the new tiles, without the restriction symbols, and with strip
+    lights, floodlights and spotlights turned by 135° and a directional light's flare not turned.
+  - **The low accuracy marks need each chart ingested again**, because the quality of a position is read
+    from the chart file. Everything else works with the charts already stored.
 - **The five critical findings of the S-52 audit are fixed** (`docs/S52_ADHERENCE_AUDIT.md`).
   - Wrecks: a wreck of known depth shows it, in the danger symbol for its depth. One deeper than
     `safetyDepth` used to look non-dangerous. A wreck of unknown depth and category is now drawn as
@@ -49,8 +78,8 @@
   - The conspicuous color now ends at `safetyDepth`, as S-52 has it, and not at `deepDepth`.
   - A light description that would collide tries other spots beside its light before it is hidden.
   - **The style needs the new `Roboto Bold/8192-8447.pbf`**, which holds the lowered digits. A client
-    that bundles the style must fetch the style and that file together, or it draws 5.4 m as 5. The
-    tiles are unchanged.
+    that bundles the style must fetch the style and that file together. Without the file, tiles with
+    such a depth can fail to draw. The tiles are unchanged.
 - **Buoys, light floats, beacons, daymarks and control points are no longer labeled with their
   names**, to declutter the chart. The style has no label layer for `BOYCAR`, `BOYINB`, `BOYISD`,
   `BOYLAT`, `BOYSAW`, `BOYSPP`, `LITFLT`, `BCNCAR`, `BCNISD`, `BCNLAT`, `BCNSAW`, `BCNSPP`, `DAYMAR`

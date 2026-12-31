@@ -34,7 +34,10 @@ impl Layerable for Curent {
     fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {
         vec![
             b.point_layer_from_symbol(PointSymbolOpts {
+                anchor: Anchor::Center,
                 icon_rotate: Some(IconRot::Property("ORIENT".into())),
+                // ORIENT is from true north, whichever way the map is turned.
+                icon_rotation_alignment: Some(IconRotationAlignment::Map),
                 ..Default::default()
             }),
             b.point_layer_with_label(

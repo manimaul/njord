@@ -1,7 +1,8 @@
 {
   "pins": "preTileEncode over every PIPSOL feature of US5WA22M: props exactly as GDAL maps them in, symbology props out",
   "decisions": [
-    "SY-10"
+    "SY-10",
+    "D28"
   ],
   "generator": "PreTileEncodeCellFixtureTest.everyFeatureOfTheCell",
   "source": "fixtures/US5WA22M/US5WA22M.000 (edition 40, update 4) read with GDAL 3.13.1",
@@ -46,6 +47,28 @@
         "SCAMIN": 29999,
         "SORDAT": "20070711",
         "SORIND": "US,US,reprt,L-162/09"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "RCID": 2990,
+          "PRIM": 2,
+          "GRUP": 2,
+          "OBJL": 94,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 14026063,
+          "FIDS": 50,
+          "LNAM": "022600D6054F0032",
+          "CATPIP": [
+            "4"
+          ],
+          "MINZ": 13,
+          "SCAMIN": 29999,
+          "SORDAT": "20070711",
+          "SORIND": "US,US,reprt,L-162/09",
+          "LC": "CHGRD"
+        }
       }
     },
     {
@@ -88,6 +111,28 @@
         "SCAMIN": 29999,
         "SORDAT": "20030107",
         "SORIND": "US,US,graph,Chart 18453"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "RCID": 2991,
+          "PRIM": 2,
+          "GRUP": 2,
+          "OBJL": 94,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 14026030,
+          "FIDS": 50,
+          "LNAM": "022600D6052E0032",
+          "CATPIP": [
+            "4"
+          ],
+          "MINZ": 13,
+          "SCAMIN": 29999,
+          "SORDAT": "20030107",
+          "SORIND": "US,US,graph,Chart 18453",
+          "LC": "CHGRD"
+        }
       }
     },
     {
@@ -130,6 +175,28 @@
         "SCAMIN": 29999,
         "SORDAT": "201303",
         "SORIND": "US,US,graph,Chart 18453"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "RCID": 2992,
+          "PRIM": 2,
+          "GRUP": 2,
+          "OBJL": 94,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 19383053,
+          "FIDS": 50,
+          "LNAM": "02260127C30D0032",
+          "CATPIP": [
+            "3"
+          ],
+          "MINZ": 13,
+          "SCAMIN": 29999,
+          "SORDAT": "201303",
+          "SORIND": "US,US,graph,Chart 18453",
+          "LC": "CHGRD"
+        }
       }
     },
     {
@@ -172,6 +239,28 @@
         "SCAMIN": 29999,
         "SORDAT": "20030107",
         "SORIND": "US,US,graph,Chart 18453"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "RCID": 2993,
+          "PRIM": 2,
+          "GRUP": 2,
+          "OBJL": 94,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 14026008,
+          "FIDS": 50,
+          "LNAM": "022600D605180032",
+          "CATPIP": [
+            "4"
+          ],
+          "MINZ": 13,
+          "SCAMIN": 29999,
+          "SORDAT": "20030107",
+          "SORIND": "US,US,graph,Chart 18453",
+          "LC": "CHGRD"
+        }
       }
     },
     {
@@ -214,6 +303,28 @@
         "SCAMIN": 29999,
         "SORDAT": "201007",
         "SORIND": "US,US,graph,Chart 18453"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "RCID": 2994,
+          "PRIM": 2,
+          "GRUP": 2,
+          "OBJL": 94,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 1308124619,
+          "FIDS": 1,
+          "LNAM": "02264DF865CB0001",
+          "CATPIP": [
+            "4"
+          ],
+          "MINZ": 13,
+          "SCAMIN": 29999,
+          "SORDAT": "201007",
+          "SORIND": "US,US,graph,Chart 18453",
+          "LC": "CHGRD"
+        }
       }
     },
     {
@@ -256,6 +367,28 @@
         "SCAMIN": 29999,
         "SORDAT": "20030107",
         "SORIND": "US,US,graph,Chart 18453"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "RCID": 2995,
+          "PRIM": 2,
+          "GRUP": 2,
+          "OBJL": 94,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 14026020,
+          "FIDS": 50,
+          "LNAM": "022600D605240032",
+          "CATPIP": [
+            "4"
+          ],
+          "MINZ": 13,
+          "SCAMIN": 29999,
+          "SORDAT": "20030107",
+          "SORIND": "US,US,graph,Chart 18453",
+          "LC": "CHGRD"
+        }
       }
     }
   ]

@@ -7,21 +7,13 @@
 //! Code: 159
 //!
 //! The rules are S-52's `WRECKS05` (Presentation Library 4.0, Part I, §13.2.20) and, for
-//! distributed remains, its look-up tables. Four layerables read the WRECKS source layer:
-//! [`WrecksArea`] draws an area's fill and outline, [`Wrecks`] the symbol, [`WrecksDepth`] and
-//! [`WrecksShallow`] the depth labels.
+//! distributed remains, its look-up tables. [`WrecksArea`] draws
+//! an area's fill and outline, [`Wrecks`] the symbol, and
+//! [`HazardDepth`](crate::layers::hazard::HazardDepth) the depth labels.
 
 use crate::isolated_danger::is_isolated_danger;
+use crate::layers::hazard::{self, DASHED, DOTTED, SOLID, outline};
 use crate::layers::prelude::*;
-use crate::layers::soundg::{self, DepthBand};
-
-/// The prop that says how a wreck area is outlined, one of the values below. It is a prop because a
-/// MapLibre layer has one dash pattern, so each pattern is a layer that filters on it. Its values are
-/// S-52's names for the styles of a simple line (`LS`).
-const OUTLINE: &str = "LS";
-const SOLID: &str = "SOLD";
-const DASHED: &str = "DASH";
-const DOTTED: &str = "DOTT";
 
 /// The fill and outline of wreck areas, registered with the water areas.
 #[derive(Clone, Copy, Debug, Default)]
@@ -35,24 +27,11 @@ impl Layerable for WrecksArea {
     fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {
         let mut layers =
             vec![b.area_layer_with_fill_colors(&[Color::CHBRN, Color::DEPIT, Color::DEPVS])];
-        for (outline, style) in [
-            (SOLID, LineStyle::Solid),
-            (DASHED, LineStyle::CustomDash(6.0, 3.0)),
-            (DOTTED, LineStyle::CustomDash(1.0, 2.0)),
-        ] {
-            layers.push(b.line_layer_with_colors(
-                &[Color::CHBLK, Color::CSTLN],
-                LineColorsOpts {
-                    style,
-                    filter: Some(json!([
-                        filters::ALL,
-                        filters::eq_type_polygon(),
-                        [filters::EQ, OUTLINE, outline]
-                    ])),
-                    ..Default::default()
-                },
-            ));
-        }
+        layers.extend(hazard::outline_layers(
+            b,
+            &[Color::CHBLK, Color::CSTLN],
+            filters::eq_type_polygon(),
+        ));
         layers
     }
 }
@@ -135,44 +114,6 @@ impl Layerable for Wrecks {
     }
 }
 
-/// The depths over wrecks deeper than the safety depth, registered after the soundings of such depths
-/// so that a wreck's depth hides a sounding beside it and not the other way around: a vessel that draws
-/// more than the safety depth has to see which wreck is in its way.
-#[derive(Clone, Copy, Debug, Default)]
-pub struct WrecksDepth;
-
-impl Layerable for WrecksDepth {
-    fn source_layer(&self) -> Option<&str> {
-        Some("WRECKS")
-    }
-
-    fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {
-        [DepthBand::Deep, DepthBand::Medium]
-            .map(|band| soundg::text_layer(b, band, filters::eq_type_point_or_polygon(), None))
-            .into()
-    }
-}
-
-/// The depths over wrecks at or below the safety depth, registered apart from [`WrecksDepth`] for the
-/// reason [`SoundgShallow`](soundg::SoundgShallow) is.
-#[derive(Clone, Copy, Debug, Default)]
-pub struct WrecksShallow;
-
-impl Layerable for WrecksShallow {
-    fn source_layer(&self) -> Option<&str> {
-        Some("WRECKS")
-    }
-
-    fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {
-        vec![soundg::text_layer(
-            b,
-            DepthBand::Shallow,
-            filters::eq_type_point_or_polygon(),
-            None,
-        )]
-    }
-}
-
 /// The symbol of a wreck whose depth is unknown and that is no isolated danger.
 ///
 /// WRECKS04 (a fishbone) is for the one wreck that is known not to be dangerous, WRECKS01 (a hull) for
@@ -204,10 +145,4 @@ fn symbol_without_depth(category: Option<Catwrk>, water_level: Option<Watlev>) -
         }
         _ => Sprite::WRECKS05,
     }
-}
-
-/// Sets how the feature is outlined when it is an area.
-fn outline(feature: &mut ChartFeature, style: &str, color: Color) {
-    feature.props.insert(OUTLINE.into(), style.into());
-    feature.line_color(color);
 }

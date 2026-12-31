@@ -17,7 +17,7 @@
   "data_dependent": true,
   "volatile": false,
   "port": {
-    "decision": "D16, D20, D23",
+    "decision": "D16, D20, D23, D28",
     "body_patch": [
       {
         "path": "/decoded/PLY/features/0/properties",
@@ -377,6 +377,10 @@
             }
           ]
         }
+      },
+      {
+        "path": "/decoded/TSSLPT/features/0/properties/SY",
+        "value": "TSSLPT51"
       }
     ]
   },

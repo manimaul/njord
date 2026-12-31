@@ -12,7 +12,9 @@ const CENTER: &str = "100.0";
 /// Renders a 200×200 SVG of the light sector between bearings `sectr1` and `sectr2`.
 ///
 /// The arc (or a full circle when the bearings coincide) is drawn in `fill_color`, with dashed
-/// sector legs in `line_color`. The S-57 bearings are from seaward towards the light, so both are
+/// sector legs in `line_color`. An arc in the color of the legs is that of a light that is obscured or
+/// faint there, and is thin and dashed like them, as in S-52's `LIGHTS06` (Presentation Library 4.0, Part I,
+/// §13.2.4). The S-57 bearings are from seaward towards the light, so both are
 /// reversed (+180°). `radius` is the arc radius in the 200-unit view box (80 unless the caller
 /// picks a smaller one).
 pub fn build_sector_svg(
@@ -38,14 +40,19 @@ pub fn build_sector_svg(
     let (cxs, cys) = (CENTER, CENTER);
     let r = fmt(radius);
     let span = (sector2 - sector1 + 360.0) % 360.0;
+    let stroke = if fill_color == line_color {
+        r#"stroke-width="2" stroke-dasharray="4 6""#
+    } else {
+        r#"stroke-width="4""#
+    };
     let arc_element = if span == 0.0 {
         format!(
-            r#"<circle cx="{cxs}" cy="{cys}" r="{r}" fill="none" stroke="{fill_color}" stroke-width="4"/>"#
+            r#"<circle cx="{cxs}" cy="{cys}" r="{r}" fill="none" stroke="{fill_color}" {stroke}/>"#
         )
     } else {
         let large_arc = if span > 180.0 { 1 } else { 0 };
         format!(
-            "<path d=\"M {} {} A {r} {r} 0 {large_arc} 1 {} {}\"\n      fill=\"none\" stroke=\"{fill_color}\" stroke-width=\"4\" stroke-linecap=\"butt\"/>",
+            "<path d=\"M {} {} A {r} {r} 0 {large_arc} 1 {} {}\"\n      fill=\"none\" stroke=\"{fill_color}\" {stroke} stroke-linecap=\"butt\"/>",
             fmt(x1),
             fmt(y1),
             fmt(x2),

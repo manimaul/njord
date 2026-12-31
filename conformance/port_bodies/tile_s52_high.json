@@ -1,0 +1,398 @@
+{
+ "pins": "what decisions D25 to D29 change in the api_03_tiles goldens: the props of the features of each, by decision",
+ "decisions": [
+  "D25",
+  "D27",
+  "D28",
+  "D29"
+ ],
+ "source": "the S-52 rules restated apart from the server's code, and QUAPOS as ogrinfo reads it from the cells, 2026-12-30; applied after the decisions before these",
+ "patches": {
+  "D25": {
+   "tile_14_2616_5742": [
+    {
+     "path": "/decoded/OBSTRN/features/0/properties/AC",
+     "remove": true
+    },
+    {
+     "path": "/decoded/OBSTRN/features/0/properties/LS",
+     "value": "DOTT"
+    },
+    {
+     "path": "/decoded/OBSTRN/features/0/properties/LC",
+     "value": "CHBLK"
+    },
+    {
+     "path": "/decoded/OBSTRN/features/1/properties/AC",
+     "remove": true
+    },
+    {
+     "path": "/decoded/OBSTRN/features/2/properties/AC",
+     "remove": true
+    },
+    {
+     "path": "/decoded/OBSTRN/features/3/properties/AC",
+     "remove": true
+    },
+    {
+     "path": "/decoded/OBSTRN/features/4/properties/AC",
+     "remove": true
+    },
+    {
+     "path": "/decoded/OBSTRN/features/5/properties/AC",
+     "remove": true
+    },
+    {
+     "path": "/decoded/OBSTRN/features/6/properties/AC",
+     "remove": true
+    },
+    {
+     "path": "/decoded/OBSTRN/features/7/properties/AC",
+     "remove": true
+    },
+    {
+     "path": "/decoded/OBSTRN/features/8/properties/AC",
+     "remove": true
+    },
+    {
+     "path": "/decoded/OBSTRN/features/9/properties/AC",
+     "remove": true
+    },
+    {
+     "path": "/decoded/OBSTRN/features/9/properties/LS",
+     "value": "DOTT"
+    },
+    {
+     "path": "/decoded/OBSTRN/features/9/properties/LC",
+     "value": "CHBLK"
+    }
+   ],
+   "tile_14_2619_5744": [
+    {
+     "path": "/decoded/OBSTRN/features/0/properties/AC",
+     "remove": true
+    },
+    {
+     "path": "/decoded/OBSTRN/features/1/properties/AC",
+     "remove": true
+    },
+    {
+     "path": "/decoded/OBSTRN/features/2/properties/AC",
+     "remove": true
+    },
+    {
+     "path": "/decoded/OBSTRN/features/3/properties/AC",
+     "remove": true
+    },
+    {
+     "path": "/decoded/OBSTRN/features/3/properties/LS",
+     "value": "DOTT"
+    },
+    {
+     "path": "/decoded/OBSTRN/features/3/properties/LC",
+     "value": "CHBLK"
+    },
+    {
+     "path": "/decoded/OBSTRN/features/4/properties/AC",
+     "remove": true
+    },
+    {
+     "path": "/decoded/OBSTRN/features/5/properties/AC",
+     "remove": true
+    },
+    {
+     "path": "/decoded/OBSTRN/features/6/properties/AC",
+     "remove": true
+    },
+    {
+     "path": "/decoded/OBSTRN/features/7/properties/EA",
+     "value": true
+    },
+    {
+     "path": "/decoded/OBSTRN/features/7/properties/LS",
+     "value": "DASH"
+    },
+    {
+     "path": "/decoded/OBSTRN/features/7/properties/LC",
+     "value": "CSTLN"
+    },
+    {
+     "path": "/decoded/OBSTRN/features/8/properties/EA",
+     "value": true
+    },
+    {
+     "path": "/decoded/OBSTRN/features/8/properties/LS",
+     "value": "DASH"
+    },
+    {
+     "path": "/decoded/OBSTRN/features/8/properties/LC",
+     "value": "CSTLN"
+    },
+    {
+     "path": "/decoded/OBSTRN/features/9/properties/AC",
+     "remove": true
+    },
+    {
+     "path": "/decoded/OBSTRN/features/10/properties/AC",
+     "remove": true
+    }
+   ],
+   "tile_15_5233_11485": [
+    {
+     "path": "/decoded/OBSTRN/features/0/properties/AC",
+     "remove": true
+    },
+    {
+     "path": "/decoded/OBSTRN/features/1/properties/AC",
+     "remove": true
+    },
+    {
+     "path": "/decoded/OBSTRN/features/2/properties/AC",
+     "remove": true
+    },
+    {
+     "path": "/decoded/OBSTRN/features/3/properties/AC",
+     "remove": true
+    }
+   ],
+   "tile_15_5238_11488": [
+    {
+     "path": "/decoded/OBSTRN/features/0/properties/AC",
+     "remove": true
+    },
+    {
+     "path": "/decoded/OBSTRN/features/1/properties/AC",
+     "remove": true
+    },
+    {
+     "path": "/decoded/OBSTRN/features/2/properties/AC",
+     "remove": true
+    },
+    {
+     "path": "/decoded/OBSTRN/features/3/properties/AC",
+     "remove": true
+    }
+   ],
+   "tile_info_14_2619_5744": [
+    {
+     "path": "/84/props/AC",
+     "remove": true
+    },
+    {
+     "path": "/85/props/AC",
+     "remove": true
+    },
+    {
+     "path": "/86/props/AC",
+     "remove": true
+    },
+    {
+     "path": "/87/props/AC",
+     "remove": true
+    },
+    {
+     "path": "/87/props/LS",
+     "value": "DOTT"
+    },
+    {
+     "path": "/87/props/LC",
+     "value": "CHBLK"
+    },
+    {
+     "path": "/88/props/AC",
+     "remove": true
+    },
+    {
+     "path": "/89/props/AC",
+     "remove": true
+    },
+    {
+     "path": "/90/props/AC",
+     "remove": true
+    },
+    {
+     "path": "/91/props/EA",
+     "value": true
+    },
+    {
+     "path": "/91/props/LS",
+     "value": "DASH"
+    },
+    {
+     "path": "/91/props/LC",
+     "value": "CSTLN"
+    },
+    {
+     "path": "/92/props/EA",
+     "value": true
+    },
+    {
+     "path": "/92/props/LS",
+     "value": "DASH"
+    },
+    {
+     "path": "/92/props/LC",
+     "value": "CSTLN"
+    },
+    {
+     "path": "/93/props/AC",
+     "remove": true
+    },
+    {
+     "path": "/94/props/AC",
+     "remove": true
+    }
+   ]
+  },
+  "D27": {
+   "tile_14_2616_5742": [
+    {
+     "path": "/decoded/CBLARE/features/0/properties/RS",
+     "value": "ACHRES61"
+    }
+   ],
+   "tile_14_2619_5744": [
+    {
+     "path": "/decoded/RESARE/features/0/properties/SY",
+     "remove": true
+    },
+    {
+     "path": "/decoded/RESARE/features/0/properties/RS",
+     "value": "ACHRES61"
+    }
+   ],
+   "tile_14_2621_5745": [
+    {
+     "path": "/decoded/RESARE/features/0/properties/SY",
+     "remove": true
+    },
+    {
+     "path": "/decoded/RESARE/features/0/properties/RS",
+     "value": "ENTRES61"
+    }
+   ],
+   "tile_info_14_2619_5744": [
+    {
+     "path": "/100/props/SY",
+     "remove": true
+    },
+    {
+     "path": "/100/props/RS",
+     "value": "ACHRES61"
+    }
+   ]
+  },
+  "D28": {
+   "tile_14_2616_5742": [
+    {
+     "path": "/decoded/PIPSOL/features/0/properties/LC",
+     "value": "CHGRD"
+    },
+    {
+     "path": "/decoded/PIPSOL/features/1/properties/LC",
+     "value": "CHGRD"
+    }
+   ],
+   "tile_14_2619_5741": [
+    {
+     "path": "/decoded/TSSLPT/features/0/properties/SY",
+     "value": "TSSLPT51"
+    }
+   ],
+   "tile_14_2619_5744": [
+    {
+     "path": "/decoded/PIPSOL/features/0/properties/LC",
+     "value": "CHGRD"
+    },
+    {
+     "path": "/decoded/PIPSOL/features/1/properties/LC",
+     "value": "CHGRD"
+    }
+   ],
+   "tile_15_5233_11485": [
+    {
+     "path": "/decoded/PIPSOL/features/0/properties/LC",
+     "value": "CHGRD"
+    }
+   ],
+   "tile_15_5238_11482": [
+    {
+     "path": "/decoded/TSSLPT/features/0/properties/SY",
+     "value": "TSSLPT51"
+    }
+   ],
+   "tile_info_14_2619_5744": [
+    {
+     "path": "/98/props/LC",
+     "value": "CHGRD"
+    },
+    {
+     "path": "/99/props/LC",
+     "value": "CHGRD"
+    }
+   ]
+  },
+  "D29": {
+   "tile_14_2616_5742": [
+    {
+     "path": "/decoded/PILPNT/features/0/properties/QUAPOS",
+     "value": 4
+    },
+    {
+     "path": "/decoded/PONTON/features/0/properties/QUAPOS",
+     "value": 4
+    }
+   ],
+   "tile_14_2619_5744": [
+    {
+     "path": "/decoded/BOYSPP/features/0/properties/QUAPOS",
+     "value": 4
+    },
+    {
+     "path": "/decoded/BOYSPP/features/1/properties/QUAPOS",
+     "value": 4
+    },
+    {
+     "path": "/decoded/DEPCNT/features/21/properties/QUAPOS",
+     "value": 4
+    },
+    {
+     "path": "/decoded/LIGHTS/features/0/properties/QUAPOS",
+     "value": 4
+    },
+    {
+     "path": "/decoded/MORFAC/features/0/properties/QUAPOS",
+     "value": 4
+    }
+   ],
+   "tile_14_2621_5745": [
+    {
+     "path": "/decoded/DEPCNT/features/1/properties/QUAPOS",
+     "value": 4
+    }
+   ],
+   "tile_info_14_2619_5744": [
+    {
+     "path": "/0/props/QUAPOS",
+     "value": 4
+    },
+    {
+     "path": "/1/props/QUAPOS",
+     "value": 4
+    },
+    {
+     "path": "/56/props/QUAPOS",
+     "value": 4
+    },
+    {
+     "path": "/64/props/QUAPOS",
+     "value": 4
+    },
+    {
+     "path": "/74/props/QUAPOS",
+     "value": 4
+    }
+   ]
+  }
+ }
+}

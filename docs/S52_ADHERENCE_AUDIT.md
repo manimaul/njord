@@ -4,8 +4,8 @@ _Audit date: 2026-12-30 · Code: `master` at `7820ac53` · Scope: what njord dra
 rules (`crates/njord-symbology`), the tile encoder, the generated MapLibre style and the shipped colors and sprites.
 The MX Mariner apps, which draw the same style in their own code, are out of scope._
 
-**Status (2026-12-30):** the five Critical findings are fixed in the working tree that followed the audit, recorded as
-decisions D21 to D24 in [`TEST_COVERAGE_AUDIT.md`](TEST_COVERAGE_AUDIT.md) §3. The findings below describe the code as it was
+**Status (2026-12-30):** the Critical and High findings are fixed after the audit, except that njord will not draw the zones of
+confidence (`M_QUAL`, part of H13). The fixes are decisions D21 to D31 in [`TEST_COVERAGE_AUDIT.md`](TEST_COVERAGE_AUDIT.md) §3. The findings below describe the code as it was
 audited; §9 says what is done and what each fix leaves open.
 
 ## 1. Summary
@@ -153,6 +153,16 @@ Paths without a directory are under `crates/njord-symbology/src/layers/`.
   words that refers to the official chart (D22).
 - The safety contour is not drawn where safe water meets land or an unsurveyed area, and contours carry no labels, which S-52
   leaves to the mariner (D23).
+- The safety depths are the server's, not the mariner's, because the tiles and the region archives are built with them. The style
+  states them (D30).
+- Objects outside their dates are hidden only in a style that is asked for with a date (D30), because a tile or a bundled style
+  cannot know the day.
+- The zones of confidence (`M_QUAL`) are not drawn, and nothing offers to show them (H13). S-52 leaves them to the mariner. The marks on
+  positions of low accuracy are drawn (D29).
+- Low accuracy is thick dashes on a line, not S-52's hollow boxes, and is not marked on soundings (D29). Pipelines have no circles
+  between their dashes (D28).
+- The overscale warning is a factor in the web UI, with no pattern on the chart.
+- A traffic lane narrower than its arrow on the screen has none until the user zooms in (D31).
 - Isolated dangers in shallow water are not offered as an option; horizontal clearance is shown; heights can be in feet; a
   drying rock ledge has no `RCKLDG01` pattern.
 
@@ -193,34 +203,44 @@ when the difference is accepted on purpose; in that case add it to §7. Items ma
 
 ### High
 
-- [ ] **H1** Use `VALSOU` for rocks and show the depth
-- [ ] **H2** Use an obstruction's `VALSOU` whatever `QUASOU` says
-- [ ] **H3** Keep the danger symbol and depth when the sounding is doubtful
-- [ ] **H4** Show depths and danger outlines on obstruction areas and lines, and place an obstruction's deep label before the
-  soundings, as a wreck's is (`WrecksDepth`)
-- [ ] **H5** Keep isolated dangers visible at every scale, whatever their `SCAMIN`
-- [ ] **H6** Let the client set the depths, or show the values in use **(decide)**
-- [ ] **H7** Draw restricted area symbols, entry restrictions first
-- [ ] **H8** Show `RESTRN` on the other classes that carry it
-- [ ] **H9** Traffic lanes: use `TSSLPT51`, allow overlap, and add the missing roundabout, crossing and deep water symbols
-- [ ] **H10** Align `CURENT` and `RDOCAL` arrows to the map, and use `RDOCAL03` for two-way
-- [ ] **H11** Lights: `LITVIS`, color pairs, `CATLIT`, and no major light ring for aero lights
-- [ ] **H12** Use buoy symbols for pillar and spar buoys, and `BOYSUP02` for superbuoys and ODAS. Done for `BOYSPP` (D24); open for
-  `BOYLAT` without `CATLAM`
-- [ ] **H13** Read `QUAPOS`, register `M_QUAL`, and hide objects outside their dates
-- [ ] **H14** Register `PIPSOL`, report unknown classes, and warn of overscale **(decide)**: the overscale display
+- [x] **H1** Use `VALSOU` for rocks and show the depth (D25)
+- [x] **H2** Use an obstruction's `VALSOU` whatever `QUASOU` says (D25)
+- [x] **H3** Keep the danger symbol and depth when the sounding is doubtful (D25)
+- [x] **H4** Show depths and danger outlines on obstruction areas and lines, and place an obstruction's deep label before the
+  soundings, as a wreck's is (D25)
+- [x] **H5** Keep isolated dangers visible at every scale, whatever their `SCAMIN` (D30): at every zoom their chart is drawn at.
+  They are not a display category of their own (M17)
+- [x] **H6** Show the depths in use (D30). Decided: they stay a setting of the server, because the tiles and the region archives
+  are built with them. The style states them in its `metadata`, and the web UI shows them. The MX Mariner apps do not yet
+- [x] **H7** Draw restricted area symbols, entry restrictions first (D27)
+- [x] **H8** Show `RESTRN` on the other classes that carry it (D27), but for `TESARE`, which nothing draws (M1)
+- [x] **H9** Traffic lanes: `TSSLPT51`, `CTNARE51` without a direction, and the roundabout, crossing and deep water symbols (D28).
+  The arrow is drawn where it fits between the limits of its lane, clear of the next one, and not at all in a lane too narrow
+  for it at that zoom (D31)
+- [x] **H10** Align `CURENT` and `RDOCAL` arrows to the map, and use `RDOCAL03` for two-way (D28)
+- [x] **H11** Lights: `LITVIS`, color pairs, `CATLIT`, and no major light ring for aero lights (D26). Left out: the dashed line as
+  long as a directional light's range, the question mark for one without `ORIENT`, and the second flare angle for lights that
+  share a position
+- [x] **H12** Use buoy symbols for pillar and spar buoys, and `BOYSUP02` for superbuoys and ODAS (D24 for `BOYSPP`, D28 for
+  `BOYLAT` without `CATLAM`)
+- [x] **H13** Read `QUAPOS`, and hide objects outside their dates (D29, D30). Dates are compared only when a client asks for the
+  style with `?date=YYYYMMDD`, which the web UI does and the MX Mariner apps do not yet
+- [x] **H13, zones of confidence: not doing.** Decided 2026-12-30: `M_QUAL` is not registered, and there is no control to show or
+  hide data quality (§7)
+- [x] **H14** Register `PIPSOL`, draw objects of unknown class as `QUESMRK1`, and warn of overscale (D28). Decided: the web UI
+  shows the overscale factor. No `OVERSC01` pattern, and the MX Mariner apps show neither. Ingest logs the classes that have no rule
 
 ### Medium
 
 - [ ] **M1** Go through the 41 classes without a rule: add each, or record why not **(decide)**
-- [ ] **M2** Add the missing centered area symbols (13 classes)
+- [ ] **M2** Add the missing centered area symbols (13 classes). Done for `TSSCRS` and `TSSRON` (D28)
 - [ ] **M3** Show the swept depth on `SWPARE`
 - [ ] **M4** Give `SLCONS` its own rule, so submerged structures do not look like land
 - [ ] **M5** Use the upright topmarks on beacons
 - [ ] **M6** Stop filling depth areas with black when a depth is missing
 - [ ] **M7** Make the depth fill and the hazard test agree at the exact threshold
 - [ ] **M8** Shallow water pattern and two-shade option **(decide)**
-- [ ] **M9** Foul ground as `FOULGND1`, and fish havens by depth
+- [x] **M9** Foul ground as `FOULGND1`, and fish havens by depth (D25)
 - [ ] **M10** Swap the water tower symbols back, and default `SILTNK` to a tank
 - [ ] **M11** Correct the landmark, building, production area and fort symbols
 - [ ] **M12** Treat `SPLARE` as a seaplane landing area
@@ -245,7 +265,8 @@ when the difference is accepted on purpose; in that case add it to §7. Items ma
 ### Guard tests and follow-up
 
 - [ ] Test: every class with a centered symbol in Appendix B has a symbol layer that accepts polygons
-- [ ] Test: symbols turned by `ORIENT` are aligned to the map, and all others to the screen
+- [ ] Test: symbols turned by `ORIENT` are aligned to the map (done, `bearings_are_turned_with_the_map`), and all others to the
+  screen (M15)
 - [ ] Measure how often the Critical and High cases occur in NOAA data, and adjust the ranking
 - [ ] Render the fixed cases and compare them with the S-64 test pictures
 - [ ] Update `testdata/` and the `conformance/` goldens; rebuild cached tiles and region archives

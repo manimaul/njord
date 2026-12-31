@@ -14,6 +14,7 @@ use njord_model::{Colors, CustomTheme, Depth, Theme, ThemeMode};
 use njord_symbology::layers::attributehelpers::*;
 use njord_symbology::layers::light_description::{self, LightDescription};
 use njord_symbology::layers::sbdare;
+use njord_symbology::validity::{self, Day};
 use njord_symbology::{
     ChartFeature, ColorLibrary, Colour, Context, GeometryType, LayerFactory, Layerable,
     SymbologyConfig, WaterBelow, add_sounding_conversions, build_sector_svg, style,
@@ -332,6 +333,7 @@ fn styles() {
                 &sprite_name,
                 depth,
                 &theme,
+                None,
             );
             let actual: Value =
                 serde_json::from_str(&serde_json::to_string(&style).unwrap()).unwrap();
@@ -372,9 +374,10 @@ fn diff(expected: &Value, actual: &Value) -> Result<(), String> {
 fn passes(filter: &Value, meters: f64) -> bool {
     filter.as_array().unwrap()[1..].iter().all(|f| {
         if f[1] == "$type" {
-            // What the band is drawn on, not a depth: points, and for a wreck areas too.
+            // What the band is drawn on, not a depth.
             return f == &json!(["==", "$type", "Point"])
-                || f == &json!(["!=", "$type", "LineString"]);
+                || f == &json!(["!=", "$type", "LineString"])
+                || f == &json!(["==", "$type", "LineString"]);
         }
         assert_eq!(f[1], "METERS", "{f}");
         let limit = f[2].as_f64().unwrap();
@@ -388,7 +391,7 @@ fn passes(filter: &Value, meters: f64) -> bool {
     })
 }
 
-/// Every depth of SOUNDG, OBSTRN and WRECKS is drawn by exactly one layer, a depth at or below the safety
+/// Every depth of a sounding or a hazard is drawn by exactly one layer per kind of geometry, a depth at or below the safety
 /// depth by the shallow one, in every unit and also when the deep depth is configured below the
 /// safety depth.
 #[test]
@@ -402,13 +405,14 @@ fn each_depth_is_in_one_band() {
         let factory = LayerFactory::new(config, colors());
         for depth in [Depth::Meters, Depth::Feet, Depth::Fathoms] {
             let layers = factory.layers(depth, &Theme::Mode(ThemeMode::Day));
-            for class in ["SOUNDG", "OBSTRN", "WRECKS"] {
+            // Obstructions have a second set of layers, for lines.
+            for (class, per_band) in [("SOUNDG", 1), ("OBSTRN", 2), ("UWTROC", 1), ("WRECKS", 1)] {
                 let labels: Vec<_> = layers
                     .iter()
                     .filter(|l| l.source_layer.as_deref() == Some(class))
                     .filter(|l| l.layout.as_ref().is_some_and(|l| l.text_field.is_some()))
                     .collect();
-                assert_eq!(labels.len(), 3, "{class}");
+                assert_eq!(labels.len(), 3 * per_band, "{class}");
                 for tenths in -50..1000 {
                     let meters = f64::from(tenths) / 10.0;
                     let ids: Vec<_> = labels
@@ -416,9 +420,11 @@ fn each_depth_is_in_one_band() {
                         .filter(|l| passes(l.filter.as_ref().unwrap(), meters))
                         .map(|l| l.id.as_str())
                         .collect();
-                    assert_eq!(ids.len(), 1, "{class} {meters} m: {ids:?}");
+                    assert_eq!(ids.len(), per_band, "{class} {meters} m: {ids:?}");
                     let shallow = meters <= f64::from(safety_depth) + 1e-6;
-                    assert_eq!(ids[0].ends_with("_shallow"), shallow, "{class} {meters} m");
+                    for id in ids {
+                        assert_eq!(id.contains("_shallow"), shallow, "{id} {meters} m");
+                    }
                 }
             }
         }
@@ -568,7 +574,7 @@ fn isolated_dangers() {
             "OBSTRN",
             json!({"CATOBS": 7, "WATLEV": 3}),
             deep,
-            "OBSTRN01",
+            "FOULGND1",
         ),
         ("OBSTRN", json!({"CATOBS": 9}), deep, "ACHARE02"),
         ("OBSTRN", json!({"CATOBS": 10}), deep, "FLTHAZ02"),
@@ -603,7 +609,7 @@ fn isolated_dangers() {
 }
 
 /// An isolated danger is drawn as the symbol alone: no depth label beside it, an area's symbol is
-/// not suppressed, and a doubtful depth does not replace it.
+/// not suppressed. In other water the area shows its depth, however doubtful, in place of a symbol.
 #[test]
 fn an_isolated_danger_stands_alone() {
     let props = json!({"VALSOU": 4.2, "QUASOU": ["6", "3"], "WATLEV": 3});
@@ -619,7 +625,224 @@ fn an_isolated_danger_stands_alone() {
     let danger = encode(10.0);
     assert_eq!(danger["SY"], "ISODGR01");
     assert!(!danger.contains_key("METERS") && !danger.contains_key("EA"));
-    assert_eq!(encode(0.0)["SY"], "LOWACC01");
+    let shown = encode(0.0);
+    assert_eq!(shown["SY"], "DANGER01");
+    assert!(shown.contains_key("METERS") && shown["EA"] == true);
+}
+
+/// What an obstruction draws as a line and as an area, over water that makes none of them an isolated
+/// danger: its symbol, whether that is for points alone (`EA`), fill, pattern, outline and depth. The safety
+/// depth is 6 m.
+#[test]
+fn obstruction_lines_and_areas() {
+    let factory = factory();
+    let mut failures = Failures::default();
+    let (line, area) = ("LINESTRING", "POLYGON");
+    let boom = ("FLTHAZ02", true, None, None, "DASH", "CSTLN", None);
+    let foul = Some("FOULAR01P");
+    let cases = [
+        (
+            json!({}),
+            line,
+            ("OBSTRN01", true, None, None, "DOTT", "CHBLK", None),
+        ),
+        (
+            json!({"VALSOU": 6.0}),
+            line,
+            ("DANGER01", true, None, None, "DOTT", "CHBLK", Some(6.0)),
+        ),
+        (
+            json!({"VALSOU": 6.1}),
+            line,
+            ("DANGER02", true, None, None, "DASH", "CHBLK", Some(6.1)),
+        ),
+        // A line of these has no symbol, an area does.
+        (json!({"CATOBS": 10}), line, boom),
+        (
+            json!({"CATOBS": 10}),
+            area,
+            (boom.0, false, None, None, boom.4, boom.5, None),
+        ),
+        (
+            json!({"VALSOU": 6.0}),
+            area,
+            ("DANGER01", true, None, None, "DOTT", "CHBLK", Some(6.0)),
+        ),
+        (
+            json!({"VALSOU": 6.1}),
+            area,
+            ("DANGER02", true, None, None, "DASH", "CHGRD", Some(6.1)),
+        ),
+        // Without a depth, how the water covers it.
+        (
+            json!({"CATOBS": 6}),
+            area,
+            ("OBSTRN01", true, None, foul, "DOTT", "CHBLK", None),
+        ),
+        (
+            json!({"WATLEV": 2}),
+            area,
+            ("OBSTRN11", true, Some("CHBRN"), None, "SOLD", "CSTLN", None),
+        ),
+        (
+            json!({"WATLEV": 4}),
+            area,
+            ("OBSTRN03", true, Some("DEPIT"), None, "DASH", "CSTLN", None),
+        ),
+        (
+            json!({"WATLEV": 3}),
+            area,
+            ("OBSTRN01", true, Some("DEPVS"), None, "DOTT", "CHBLK", None),
+        ),
+        (
+            json!({}),
+            area,
+            ("OBSTRN01", true, Some("DEPVS"), None, "DOTT", "CHBLK", None),
+        ),
+        (
+            json!({"CATOBS": 5}),
+            area,
+            (
+                "FSHHAV01",
+                false,
+                Some("DEPVS"),
+                None,
+                "DOTT",
+                "CHBLK",
+                None,
+            ),
+        ),
+    ];
+    for (props, geometry, expected) in &cases {
+        let mut f = feature(
+            "OBSTRN",
+            &json!({"props": props, "geometry_type": geometry}),
+        );
+        factory.pre_tile_encode(&mut f);
+        let text = |key: &str| f.props.get(key).and_then(Value::as_str);
+        let depth = f.props.get("METERS").and_then(Value::as_f64);
+        let actual = (
+            text("SY").unwrap_or_default(),
+            f.props.get("EA") == Some(&Value::Bool(true)),
+            text("AC"),
+            text("AP"),
+            text("LS").unwrap_or_default(),
+            text("LC").unwrap_or_default(),
+            depth.map(|m| (m * 10.0).round() / 10.0),
+        );
+        failures.check(
+            format!("{props} {geometry}"),
+            if actual == *expected {
+                Ok(())
+            } else {
+                Err(format!("{actual:?}, not {expected:?}"))
+            },
+        );
+    }
+    failures.assert_none(cases.len());
+}
+
+/// A directional light's flare points to where the light is seen, unless it has a sector to say so.
+#[test]
+fn directional_lights() {
+    let encode = |props: Value| {
+        let mut f = feature("LIGHTS", &json!({"props": props, "geometry_type": "POINT"}));
+        factory().pre_tile_encode(&mut f);
+        f.props
+    };
+    let leading = encode(json!({"CATLIT": ["1"], "ORIENT": 45.5, "COLOUR": ["3"], "VALNMR": 15.0}));
+    assert_eq!(leading["FR"], 225.5);
+    assert_eq!(leading["_LB"], "046 deg");
+    assert!(
+        leading["SI"]
+            .as_str()
+            .unwrap()
+            .starts_with("sector_0.0_0.0_")
+    );
+
+    let sector = encode(json!({"CATLIT": ["1"], "ORIENT": 45.5, "SECTR1": 40, "SECTR2": 50}));
+    assert_eq!(sector["_LB"], "046 deg");
+    assert!(sector.contains_key("SI") && !sector.contains_key("FR"));
+
+    // ORIENT means nothing on a light that is not directional.
+    let other = encode(json!({"CATLIT": ["4"], "ORIENT": 45.5}));
+    assert!(!other.contains_key("FR") && !other.contains_key("_LB"));
+
+    // The arc of an obscured sector has the color of its legs, which tells the client to dash it.
+    let obscured = encode(json!({"SECTR1": 40, "SECTR2": 50, "LITVIS": ["7"], "COLOUR": ["3"]}));
+    let icon: Vec<&str> = obscured["SI"].as_str().unwrap().split('_').collect();
+    assert_eq!(icon.len(), 10, "released apps parse exactly these fields");
+    assert_eq!(icon[3..6], icon[6..9]);
+}
+
+/// Whether a filter is in MapLibre's old syntax throughout. MapLibre takes a filter with an expression in it
+/// for an expression as a whole, and then rejects the old operators beside it.
+fn is_old_syntax(filter: &Value) -> bool {
+    let f = filter.as_array().unwrap();
+    match f[0].as_str().unwrap() {
+        "all" | "any" | "none" => f[1..].iter().all(is_old_syntax),
+        "has" | "!has" => f.len() == 2 && f[1].is_string(),
+        _ => f[1..].iter().all(|v| !v.is_array() && !v.is_object()) && f[1].is_string(),
+    }
+}
+
+/// A style of a day differs from the plain one in nothing but the filter for the dates, on every layer that
+/// draws the chart, and stays in one filter syntax.
+#[test]
+fn a_day_filters_every_layer_of_the_chart() {
+    let factory = factory();
+    let make = |day| {
+        style(
+            &factory,
+            "http://x",
+            "day_simplified",
+            Depth::Meters,
+            &Theme::Mode(ThemeMode::Day),
+            day,
+        )
+    };
+    let day = Day::parse("20260704").unwrap();
+    let (plain, dated) = (make(None), make(Some(day)));
+    let dates = validity::filter(day);
+    assert_eq!(plain.layers.len(), dated.layers.len());
+    for (a, b) in plain.layers.iter().zip(dated.layers) {
+        let expected = match (&a.source_layer, &a.filter) {
+            (None, filter) => filter.clone(),
+            (Some(_), None) => Some(dates.clone()),
+            (Some(_), Some(filter)) => Some(json!(["all", filter, dates])),
+        };
+        assert_eq!(b.filter, expected, "{}", a.id);
+        assert!(
+            b.filter.as_ref().is_none_or(is_old_syntax),
+            "{}: {:?}",
+            b.id,
+            b.filter
+        );
+    }
+}
+
+/// A symbol turned to a bearing of the chart is aligned to the map. Aligned to the screen, as MapLibre has it
+/// for points unless told otherwise, it would point the wrong way as soon as the chart is not north up.
+#[test]
+fn bearings_are_turned_with_the_map() {
+    let layers = factory().layers(Depth::Meters, &Theme::Mode(ThemeMode::Day));
+    let mut turned = 0;
+    for layer in &layers {
+        let Some(layout) = &layer.layout else {
+            continue;
+        };
+        let rotate = layout.icon_rotate.as_ref().map(Value::to_string);
+        if rotate.is_some_and(|r| r.contains("\"ORIENT\"") || r.contains("\"FR\"")) {
+            turned += 1;
+            assert_eq!(
+                serde_json::to_value(layout.icon_rotation_alignment).unwrap(),
+                "map",
+                "{}",
+                layer.id
+            );
+        }
+    }
+    assert!(turned > 5, "{turned}");
 }
 
 /// What a wreck draws as a point (its symbol), and as an area (fill and outline), over water that makes

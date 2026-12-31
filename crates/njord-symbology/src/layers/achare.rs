@@ -7,6 +7,7 @@
 //! Code: 4
 
 use crate::layers::prelude::*;
+use crate::layers::restriction;
 
 const LINE_COLOR: Color = Color::CHMGF;
 
@@ -15,6 +16,7 @@ pub struct Achare;
 
 impl Layerable for Achare {
     fn pre_tile_encode(&self, feature: &mut ChartFeature, _cx: &Context) {
+        restriction::mark(feature);
         feature.point_symbol(Sprite::ACHARE02);
         feature.line_pattern(Sprite::ACHARE02);
     }

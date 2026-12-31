@@ -7,6 +7,7 @@
 //! Code: 88
 
 use crate::layers::prelude::*;
+use crate::layers::restriction;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Ospare;
@@ -16,6 +17,7 @@ const COLOR: Color = Color::CHMGD;
 
 impl Layerable for Ospare {
     fn pre_tile_encode(&self, feature: &mut ChartFeature, _cx: &Context) {
+        restriction::mark(feature);
         feature.point_symbol(SYMBOL);
     }
 

@@ -17,7 +17,7 @@
   "data_dependent": true,
   "volatile": false,
   "port": {
-    "decision": "D23",
+    "decision": "D23, D27, D29",
     "body_patch": [
       {
         "path": "/decoded/SAFCON",
@@ -67,6 +67,18 @@
             }
           ]
         }
+      },
+      {
+        "path": "/decoded/RESARE/features/0/properties/SY",
+        "remove": true
+      },
+      {
+        "path": "/decoded/RESARE/features/0/properties/RS",
+        "value": "ENTRES61"
+      },
+      {
+        "path": "/decoded/DEPCNT/features/1/properties/QUAPOS",
+        "value": 4
       }
     ]
   },

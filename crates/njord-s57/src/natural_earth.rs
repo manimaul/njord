@@ -8,7 +8,7 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::feature::{Feature, read_layer};
+use crate::feature::{Feature, PositionQuality, read_layer};
 use crate::{Error, ogr};
 
 /// One `.shp` opened with GDAL.
@@ -55,7 +55,7 @@ impl Shapefile {
     pub fn features(&self, layer: &str) -> Option<Vec<Feature>> {
         self.dataset
             .layer(layer)
-            .map(|mut l| read_layer(&mut l, layer))
+            .map(|mut l| read_layer(&mut l, layer, &PositionQuality::default()))
     }
 }
 

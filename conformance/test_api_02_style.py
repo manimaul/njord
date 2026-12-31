@@ -41,11 +41,17 @@ HAZARDS_AND_CONTOURS = json.loads(
 )["patches"]
 
 
+# D25 to D31 (docs/TEST_COVERAGE_AUDIT.md): the rest of the port's S-52 symbology (obstructions, lights,
+# restrictions, traffic and low accuracy), and the depths it was drawn with as metadata.
+S52_HIGH = json.loads((Path(__file__).parent / "port_bodies" / "style_s52_high.json").read_text())["patches"]
+
+
 def style_port(case):
     # In this order: each pointer is an index into the layers as the steps before it left them.
     return {
-        "decision": "D16, D17, D18, D21, D22, D23",
-        "body_patch": PLY_OUTLINE[case] + NAME_LABELS[case] + SOUNDINGS[case] + HAZARDS_AND_CONTOURS[case],
+        "decision": "D16, D17, D18, D21, D22, D23, D25, D26, D27, D28, D29, D30, D31",
+        "body_patch": PLY_OUTLINE[case] + NAME_LABELS[case] + SOUNDINGS[case] + HAZARDS_AND_CONTOURS[case]
+        + S52_HIGH[case],
     }
 
 
@@ -67,17 +73,37 @@ def test_style_is_exact(checker, depth, theme, custom):
     name = golden_name(depth, theme, custom)
     checker.check(name, Spec(
         style_path(depth, theme, custom), kind="style", port=style_port(name.removeprefix(f"{G}/")),
-        note="D16: the PLY outline's line-color is a case expression on the port; D17: no names on buoys, beacons and control points; D18: depth labels by band; D21: wreck areas and depths; D22: water without a chart; D23: contours",
+        note="D16: the PLY outline's line-color is a case expression on the port; D17: no names on buoys, beacons and control points; D18: depth labels by band; D21: wreck areas and depths; D22: water without a chart; D23: contours; D25 to D31: S-52's other symbols, and metadata",
     ))
 
 
 def test_unknown_custom_theme_falls_back_to_the_base_theme(checker, client):
     checker.check(f"{G}/meters_day_unknown_custom", Spec(
         "/v1/style/meters/day?c=nope", kind="style", port=style_port("meters_day_unknown_custom"),
-        note="D16: the PLY outline's line-color is a case expression on the port; D17: no names on buoys, beacons and control points; D18: depth labels by band; D21: wreck areas and depths; D22: water without a chart; D23: contours",
+        note="D16: the PLY outline's line-color is a case expression on the port; D17: no names on buoys, beacons and control points; D18: depth labels by band; D21: wreck areas and depths; D22: water without a chart; D23: contours; D25 to D31: S-52's other symbols, and metadata",
     ))
     base = masklib.normalize_style(client.get("/v1/style/meters/day").json())
     assert masklib.normalize_style(client.get("/v1/style/meters/day?c=nope").json()) == base
+
+
+@pytest.mark.port_only
+def test_a_date_adds_its_filter_and_nothing_else(client):
+    # D30: with `date`, every layer of the chart also asks whether the object is there on that day.
+    base = client.get("/v1/style/meters/day").json()
+    dated = client.get("/v1/style/meters/day?date=20260704").json()
+    assert [l["id"] for l in dated["layers"]] == [l["id"] for l in base["layers"]]
+    for plain, layer in zip(base["layers"], dated["layers"]):
+        if "source-layer" not in plain:
+            assert layer == plain
+            continue
+        assert "_DS" in json.dumps(layer["filter"])
+        assert {**layer, "filter": None} == {**plain, "filter": None}
+
+
+@pytest.mark.port_only
+@pytest.mark.parametrize("date", ["20260230", "2026-07-04", ""])
+def test_a_date_that_is_no_day_is_400(client, date):
+    assert client.get(f"/v1/style/meters/day?date={date}").status_code == 400
 
 
 @pytest.mark.parametrize("path", ["/v1/style/bogus/day", "/v1/style/meters/bogus"])

@@ -8,7 +8,14 @@
     "D18",
     "D21",
     "D22",
-    "D23"
+    "D23",
+    "D25",
+    "D26",
+    "D27",
+    "D28",
+    "D29",
+    "D30",
+    "D31"
   ],
   "generator": "StyleFixtureTest.everyStyle",
   "source": "StyleHandler.styleString with the shipped config/application.json thresholds and resources/colors.json",
@@ -744,104 +751,6 @@
               "icon-allow-overlap": true,
               "symbol-placement": "point"
             }
-          },
-          {
-            "id": "OBSTRNAREA_fill_1",
-            "paint": {
-              "fill-color": [
-                "case",
-                [
-                  "==",
-                  [
-                    "get",
-                    "AC"
-                  ],
-                  "DEPDW"
-                ],
-                "#000000",
-                [
-                  "==",
-                  [
-                    "get",
-                    "AC"
-                  ],
-                  "DEPMD"
-                ],
-                "#0F1B21",
-                [
-                  "==",
-                  [
-                    "get",
-                    "AC"
-                  ],
-                  "DEPMS"
-                ],
-                "#1D3246",
-                [
-                  "==",
-                  [
-                    "get",
-                    "AC"
-                  ],
-                  "DEPVS"
-                ],
-                "#1E4165",
-                [
-                  "==",
-                  [
-                    "get",
-                    "AC"
-                  ],
-                  "DEPIT"
-                ],
-                "#234C44",
-                "rgba(255, 255, 255, 0)"
-              ]
-            },
-            "type": "fill",
-            "source": "src_senc",
-            "source-layer": "OBSTRN",
-            "filter": [
-              "==",
-              "$type",
-              "Polygon"
-            ]
-          },
-          {
-            "id": "OBSTRNAREA_fill_pattern_2",
-            "paint": {
-              "fill-pattern": [
-                "get",
-                "AP"
-              ]
-            },
-            "type": "fill",
-            "source": "src_senc",
-            "source-layer": "OBSTRN",
-            "filter": [
-              "==",
-              "$type",
-              "Polygon"
-            ]
-          },
-          {
-            "id": "OBSTRNAREA_line_3",
-            "paint": {
-              "line-color": "#6B7F89",
-              "line-width": 2.0,
-              "line-dasharray": [
-                1.0,
-                2.0
-              ]
-            },
-            "type": "line",
-            "source": "src_senc",
-            "source-layer": "OBSTRN",
-            "filter": [
-              "!=",
-              "$type",
-              "Point"
-            ]
           },
           {
             "id": "SLCONS_fill_1",
@@ -1687,6 +1596,273 @@
             ]
           },
           {
+            "id": "OBSTRNAREA_fill_1",
+            "paint": {
+              "fill-color": [
+                "case",
+                [
+                  "==",
+                  [
+                    "get",
+                    "AC"
+                  ],
+                  "CHBRN"
+                ],
+                "#57502A",
+                [
+                  "==",
+                  [
+                    "get",
+                    "AC"
+                  ],
+                  "DEPVS"
+                ],
+                "#1E4165",
+                [
+                  "==",
+                  [
+                    "get",
+                    "AC"
+                  ],
+                  "DEPIT"
+                ],
+                "#234C44",
+                "rgba(255, 255, 255, 0)"
+              ]
+            },
+            "type": "fill",
+            "source": "src_senc",
+            "source-layer": "OBSTRN",
+            "filter": [
+              "==",
+              "$type",
+              "Polygon"
+            ]
+          },
+          {
+            "id": "OBSTRNAREA_fill_pattern_2",
+            "paint": {
+              "fill-pattern": [
+                "get",
+                "AP"
+              ]
+            },
+            "type": "fill",
+            "source": "src_senc",
+            "source-layer": "OBSTRN",
+            "filter": [
+              "==",
+              "$type",
+              "Polygon"
+            ]
+          },
+          {
+            "id": "OBSTRNAREA_line_3",
+            "paint": {
+              "line-color": [
+                "case",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHBLK"
+                ],
+                "#6B7F89",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHGRD"
+                ],
+                "#6B7F89",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHMGD"
+                ],
+                "#826CA1",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CSTLN"
+                ],
+                "#6B7F89",
+                "rgba(255, 255, 255, 0)"
+              ],
+              "line-width": 2.0
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "OBSTRN",
+            "filter": [
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "==",
+                "LS",
+                "SOLD"
+              ]
+            ],
+            "layout": {
+              "line-join": "round",
+              "line-cap": "round"
+            }
+          },
+          {
+            "id": "OBSTRNAREA_line_4",
+            "paint": {
+              "line-color": [
+                "case",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHBLK"
+                ],
+                "#6B7F89",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHGRD"
+                ],
+                "#6B7F89",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHMGD"
+                ],
+                "#826CA1",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CSTLN"
+                ],
+                "#6B7F89",
+                "rgba(255, 255, 255, 0)"
+              ],
+              "line-width": 2.0,
+              "line-dasharray": [
+                6.0,
+                3.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "OBSTRN",
+            "filter": [
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "==",
+                "LS",
+                "DASH"
+              ]
+            ],
+            "layout": {
+              "line-join": "round",
+              "line-cap": "round"
+            }
+          },
+          {
+            "id": "OBSTRNAREA_line_5",
+            "paint": {
+              "line-color": [
+                "case",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHBLK"
+                ],
+                "#6B7F89",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHGRD"
+                ],
+                "#6B7F89",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHMGD"
+                ],
+                "#826CA1",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CSTLN"
+                ],
+                "#6B7F89",
+                "rgba(255, 255, 255, 0)"
+              ],
+              "line-width": 2.0,
+              "line-dasharray": [
+                1.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "OBSTRN",
+            "filter": [
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "==",
+                "LS",
+                "DOTT"
+              ]
+            ],
+            "layout": {
+              "line-join": "round",
+              "line-cap": "round"
+            }
+          },
+          {
             "id": "WRECKSAREA_fill_1",
             "paint": {
               "fill-color": [
@@ -1892,9 +2068,58 @@
             "source": "src_senc",
             "source-layer": "DEPCNT",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!in",
+                "QUAPOS",
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9
+              ]
+            ]
+          },
+          {
+            "id": "DEPCNT_line_2",
+            "paint": {
+              "line-color": "#4C5B63",
+              "line-width": 1.0,
+              "line-dasharray": [
+                6.0,
+                3.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "DEPCNT",
+            "filter": [
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "in",
+                "QUAPOS",
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9
+              ]
             ]
           },
           {
@@ -1927,7 +2152,35 @@
             ]
           },
           {
-            "id": "TSSLPT_area_point1",
+            "id": "TSSLPT_point_1",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "TSSLPT",
+            "filter": [
+              "any",
+              [
+                "==",
+                "$type",
+                "Point"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "SY"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-rotate": [
+                "get",
+                "ORIENT"
+              ],
+              "icon-rotation-alignment": "map",
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "TSSLPT_area_point2",
             "type": "symbol",
             "source": "src_senc",
             "source-layer": "TSSLPT",
@@ -1939,24 +2192,63 @@
                 "Polygon"
               ],
               [
-                "!=",
-                "EA",
-                true
+                "!has",
+                "ORIENT"
               ]
             ],
             "layout": {
-              "icon-image": [
-                "get",
-                "SY"
-              ],
+              "icon-image": "CTNARE51",
               "icon-anchor": "center",
-              "icon-allow-overlap": false,
+              "icon-allow-overlap": true,
               "icon-keep-upright": false,
-              "icon-rotate": [
-                "get",
+              "icon-offset": [
+                -33.7,
+                30.1
+              ],
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "TSSLPT_text_3",
+            "paint": {
+              "text-color": "#8CA6B3",
+              "text-halo-color": "#000000",
+              "text-halo-width": 2.5
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "TSSLPT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "!has",
                 "ORIENT"
               ],
-              "icon-rotation-alignment": "map",
+              [
+                "has",
+                "INFORM"
+              ]
+            ],
+            "layout": {
+              "text-font": [
+                "Roboto Bold"
+              ],
+              "text-anchor": "bottom",
+              "text-justify": "center",
+              "text-field": [
+                "get",
+                "INFORM"
+              ],
+              "text-offset": [
+                0.0,
+                -1.0
+              ],
+              "text-size": 14.0,
               "symbol-placement": "point"
             }
           },
@@ -2083,7 +2375,21 @@
             }
           },
           {
-            "id": "TSSCRS_line_1",
+            "id": "TSSCRS_fill_pattern_1",
+            "paint": {
+              "fill-pattern": "TSSJCT02P"
+            },
+            "type": "fill",
+            "source": "src_senc",
+            "source-layer": "TSSCRS",
+            "filter": [
+              "==",
+              "$type",
+              "Polygon"
+            ]
+          },
+          {
+            "id": "TSSCRS_line_2",
             "paint": {
               "line-color": "#772782",
               "line-width": 2.0,
@@ -2100,6 +2406,36 @@
               "$type",
               "Point"
             ]
+          },
+          {
+            "id": "TSSCRS_area_point3",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "TSSCRS",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "!=",
+                "EA",
+                true
+              ]
+            ],
+            "layout": {
+              "icon-image": "TSSCRS51",
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-keep-upright": false,
+              "icon-offset": [
+                -34.0,
+                30.2
+              ],
+              "symbol-placement": "point"
+            }
           },
           {
             "id": "TSSRON_line_1",
@@ -2121,7 +2457,110 @@
             ]
           },
           {
-            "id": "DWRTPT_area_point1",
+            "id": "TSSRON_area_point2",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "TSSRON",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "!=",
+                "EA",
+                true
+              ]
+            ],
+            "layout": {
+              "icon-image": "TSSRON51",
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-keep-upright": false,
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "DWRTPT_line_1",
+            "paint": {
+              "line-color": "#826CA1",
+              "line-width": 3.0,
+              "line-dasharray": [
+                4.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "DWRTPT",
+            "filter": [
+              "!=",
+              "$type",
+              "Point"
+            ]
+          },
+          {
+            "id": "DWRTPT_area_point2",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "DWRTPT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "has",
+                "SY"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "SY"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-keep-upright": false,
+              "icon-rotate": [
+                "get",
+                "ORIENT"
+              ],
+              "icon-rotation-alignment": "map",
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "DWRTPT_area_point3",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "DWRTPT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "!has",
+                "SY"
+              ]
+            ],
+            "layout": {
+              "icon-image": "TSLDEF51",
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-keep-upright": false,
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "DWRTPT_area_point4",
             "type": "symbol",
             "source": "src_senc",
             "source-layer": "DWRTPT",
@@ -2139,18 +2578,14 @@
               ]
             ],
             "layout": {
-              "icon-image": [
-                "get",
-                "SY"
-              ],
+              "icon-image": "DWRTPT51",
               "icon-anchor": "center",
-              "icon-allow-overlap": false,
+              "icon-allow-overlap": true,
               "icon-keep-upright": false,
-              "icon-rotate": [
-                "get",
-                "ORIENT"
+              "icon-offset": [
+                2.2,
+                -32.8
               ],
-              "icon-rotation-alignment": "map",
               "symbol-placement": "point"
             }
           },
@@ -2564,6 +2999,50 @@
             ]
           },
           {
+            "id": "PIPSOL_line_1",
+            "paint": {
+              "line-color": [
+                "case",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHGRD"
+                ],
+                "#6B7F89",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHMGD"
+                ],
+                "#826CA1",
+                "rgba(255, 255, 255, 0)"
+              ],
+              "line-width": 1.5,
+              "line-dasharray": [
+                10.0,
+                5.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "PIPSOL",
+            "filter": [
+              "!=",
+              "$type",
+              "Point"
+            ],
+            "layout": {
+              "line-join": "round",
+              "line-cap": "round"
+            }
+          },
+          {
             "id": "CBLOHD_line_1",
             "paint": {
               "line-color": "#6B7F89",
@@ -2637,30 +3116,6 @@
               "$type",
               "Point"
             ]
-          },
-          {
-            "id": "RESARE_point_2",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "RESARE",
-            "filter": [
-              "any",
-              [
-                "==",
-                "$type",
-                "Point"
-              ]
-            ],
-            "layout": {
-              "icon-image": [
-                "get",
-                "SY"
-              ],
-              "icon-anchor": "center",
-              "icon-allow-overlap": true,
-              "icon-rotation-alignment": "map",
-              "symbol-placement": "point"
-            }
           },
           {
             "id": "CTNARE_point_1",
@@ -3755,7 +4210,26 @@
             }
           },
           {
-            "id": "RDOCAL_point_1",
+            "id": "RDOCAL_line_1",
+            "paint": {
+              "line-color": "#826CA1",
+              "line-width": 1.0,
+              "line-dasharray": [
+                6.0,
+                3.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "RDOCAL",
+            "filter": [
+              "!=",
+              "$type",
+              "Point"
+            ]
+          },
+          {
+            "id": "RDOCAL_point_2",
             "type": "symbol",
             "source": "src_senc",
             "source-layer": "RDOCAL",
@@ -3772,45 +4246,13 @@
                 "get",
                 "SY"
               ],
-              "icon-anchor": "bottom",
-              "icon-allow-overlap": true,
-              "icon-rotate": [
-                "get",
-                "ORIENT"
-              ],
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "RDOCAL_area_point2",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "RDOCAL",
-            "filter": [
-              "all",
-              [
-                "==",
-                "$type",
-                "Polygon"
-              ],
-              [
-                "!=",
-                "EA",
-                true
-              ]
-            ],
-            "layout": {
-              "icon-image": [
-                "get",
-                "SY"
-              ],
               "icon-anchor": "center",
               "icon-allow-overlap": true,
-              "icon-keep-upright": false,
               "icon-rotate": [
                 "get",
                 "ORIENT"
               ],
+              "icon-rotation-alignment": "map",
               "symbol-placement": "point"
             }
           },
@@ -4509,6 +4951,3065 @@
             "layout": {
               "line-join": "round",
               "line-cap": "round"
+            }
+          },
+          {
+            "id": "RESARE_RESTRICTION",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "RESARE",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "has",
+                "RS"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "RS"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-offset": [
+                "match",
+                [
+                  "get",
+                  "RS"
+                ],
+                "ENTRES51",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -14.3
+                  ]
+                ],
+                "ENTRES61",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -13.8
+                  ]
+                ],
+                "ENTRES71",
+                [
+                  "literal",
+                  [
+                    -42.1,
+                    -14.3
+                  ]
+                ],
+                "ACHRES51",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "ACHRES61",
+                [
+                  "literal",
+                  [
+                    39.2,
+                    34.3
+                  ]
+                ],
+                "ACHRES71",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "FSHRES51",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "FSHRES61",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    -19.2
+                  ]
+                ],
+                "FSHRES71",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "CTYARE51",
+                [
+                  "literal",
+                  [
+                    -33.7,
+                    30.1
+                  ]
+                ],
+                "CTYARE71",
+                [
+                  "literal",
+                  [
+                    -38.3,
+                    30.1
+                  ]
+                ],
+                "INFARE51",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    5.6
+                  ]
+                ],
+                "RSRDEF51",
+                [
+                  "literal",
+                  [
+                    -37.4,
+                    -14.6
+                  ]
+                ],
+                "ESSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                "PSSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                [
+                  "literal",
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "ACHARE_RESTRICTION",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "ACHARE",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "has",
+                "RS"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "RS"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-offset": [
+                "match",
+                [
+                  "get",
+                  "RS"
+                ],
+                "ENTRES51",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -14.3
+                  ]
+                ],
+                "ENTRES61",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -13.8
+                  ]
+                ],
+                "ENTRES71",
+                [
+                  "literal",
+                  [
+                    -42.1,
+                    -14.3
+                  ]
+                ],
+                "ACHRES51",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "ACHRES61",
+                [
+                  "literal",
+                  [
+                    39.2,
+                    34.3
+                  ]
+                ],
+                "ACHRES71",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "FSHRES51",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "FSHRES61",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    -19.2
+                  ]
+                ],
+                "FSHRES71",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "CTYARE51",
+                [
+                  "literal",
+                  [
+                    -33.7,
+                    30.1
+                  ]
+                ],
+                "CTYARE71",
+                [
+                  "literal",
+                  [
+                    -38.3,
+                    30.1
+                  ]
+                ],
+                "INFARE51",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    5.6
+                  ]
+                ],
+                "RSRDEF51",
+                [
+                  "literal",
+                  [
+                    -37.4,
+                    -14.6
+                  ]
+                ],
+                "ESSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                "PSSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                [
+                  "literal",
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "CBLARE_RESTRICTION",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "CBLARE",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "has",
+                "RS"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "RS"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-offset": [
+                "match",
+                [
+                  "get",
+                  "RS"
+                ],
+                "ENTRES51",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -14.3
+                  ]
+                ],
+                "ENTRES61",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -13.8
+                  ]
+                ],
+                "ENTRES71",
+                [
+                  "literal",
+                  [
+                    -42.1,
+                    -14.3
+                  ]
+                ],
+                "ACHRES51",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "ACHRES61",
+                [
+                  "literal",
+                  [
+                    39.2,
+                    34.3
+                  ]
+                ],
+                "ACHRES71",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "FSHRES51",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "FSHRES61",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    -19.2
+                  ]
+                ],
+                "FSHRES71",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "CTYARE51",
+                [
+                  "literal",
+                  [
+                    -33.7,
+                    30.1
+                  ]
+                ],
+                "CTYARE71",
+                [
+                  "literal",
+                  [
+                    -38.3,
+                    30.1
+                  ]
+                ],
+                "INFARE51",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    5.6
+                  ]
+                ],
+                "RSRDEF51",
+                [
+                  "literal",
+                  [
+                    -37.4,
+                    -14.6
+                  ]
+                ],
+                "ESSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                "PSSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                [
+                  "literal",
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "DMPGRD_RESTRICTION",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "DMPGRD",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "has",
+                "RS"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "RS"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-offset": [
+                "match",
+                [
+                  "get",
+                  "RS"
+                ],
+                "ENTRES51",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -14.3
+                  ]
+                ],
+                "ENTRES61",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -13.8
+                  ]
+                ],
+                "ENTRES71",
+                [
+                  "literal",
+                  [
+                    -42.1,
+                    -14.3
+                  ]
+                ],
+                "ACHRES51",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "ACHRES61",
+                [
+                  "literal",
+                  [
+                    39.2,
+                    34.3
+                  ]
+                ],
+                "ACHRES71",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "FSHRES51",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "FSHRES61",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    -19.2
+                  ]
+                ],
+                "FSHRES71",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "CTYARE51",
+                [
+                  "literal",
+                  [
+                    -33.7,
+                    30.1
+                  ]
+                ],
+                "CTYARE71",
+                [
+                  "literal",
+                  [
+                    -38.3,
+                    30.1
+                  ]
+                ],
+                "INFARE51",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    5.6
+                  ]
+                ],
+                "RSRDEF51",
+                [
+                  "literal",
+                  [
+                    -37.4,
+                    -14.6
+                  ]
+                ],
+                "ESSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                "PSSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                [
+                  "literal",
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "DRGARE_RESTRICTION",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "DRGARE",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "has",
+                "RS"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "RS"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-offset": [
+                "match",
+                [
+                  "get",
+                  "RS"
+                ],
+                "ENTRES51",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -14.3
+                  ]
+                ],
+                "ENTRES61",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -13.8
+                  ]
+                ],
+                "ENTRES71",
+                [
+                  "literal",
+                  [
+                    -42.1,
+                    -14.3
+                  ]
+                ],
+                "ACHRES51",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "ACHRES61",
+                [
+                  "literal",
+                  [
+                    39.2,
+                    34.3
+                  ]
+                ],
+                "ACHRES71",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "FSHRES51",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "FSHRES61",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    -19.2
+                  ]
+                ],
+                "FSHRES71",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "CTYARE51",
+                [
+                  "literal",
+                  [
+                    -33.7,
+                    30.1
+                  ]
+                ],
+                "CTYARE71",
+                [
+                  "literal",
+                  [
+                    -38.3,
+                    30.1
+                  ]
+                ],
+                "INFARE51",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    5.6
+                  ]
+                ],
+                "RSRDEF51",
+                [
+                  "literal",
+                  [
+                    -37.4,
+                    -14.6
+                  ]
+                ],
+                "ESSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                "PSSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                [
+                  "literal",
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "DWRTPT_RESTRICTION",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "DWRTPT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "has",
+                "RS"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "RS"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-offset": [
+                "match",
+                [
+                  "get",
+                  "RS"
+                ],
+                "ENTRES51",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -14.3
+                  ]
+                ],
+                "ENTRES61",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -13.8
+                  ]
+                ],
+                "ENTRES71",
+                [
+                  "literal",
+                  [
+                    -42.1,
+                    -14.3
+                  ]
+                ],
+                "ACHRES51",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "ACHRES61",
+                [
+                  "literal",
+                  [
+                    39.2,
+                    34.3
+                  ]
+                ],
+                "ACHRES71",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "FSHRES51",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "FSHRES61",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    -19.2
+                  ]
+                ],
+                "FSHRES71",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "CTYARE51",
+                [
+                  "literal",
+                  [
+                    -33.7,
+                    30.1
+                  ]
+                ],
+                "CTYARE71",
+                [
+                  "literal",
+                  [
+                    -38.3,
+                    30.1
+                  ]
+                ],
+                "INFARE51",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    5.6
+                  ]
+                ],
+                "RSRDEF51",
+                [
+                  "literal",
+                  [
+                    -37.4,
+                    -14.6
+                  ]
+                ],
+                "ESSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                "PSSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                [
+                  "literal",
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "FAIRWY_RESTRICTION",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "FAIRWY",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "has",
+                "RS"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "RS"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-offset": [
+                "match",
+                [
+                  "get",
+                  "RS"
+                ],
+                "ENTRES51",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -14.3
+                  ]
+                ],
+                "ENTRES61",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -13.8
+                  ]
+                ],
+                "ENTRES71",
+                [
+                  "literal",
+                  [
+                    -42.1,
+                    -14.3
+                  ]
+                ],
+                "ACHRES51",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "ACHRES61",
+                [
+                  "literal",
+                  [
+                    39.2,
+                    34.3
+                  ]
+                ],
+                "ACHRES71",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "FSHRES51",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "FSHRES61",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    -19.2
+                  ]
+                ],
+                "FSHRES71",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "CTYARE51",
+                [
+                  "literal",
+                  [
+                    -33.7,
+                    30.1
+                  ]
+                ],
+                "CTYARE71",
+                [
+                  "literal",
+                  [
+                    -38.3,
+                    30.1
+                  ]
+                ],
+                "INFARE51",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    5.6
+                  ]
+                ],
+                "RSRDEF51",
+                [
+                  "literal",
+                  [
+                    -37.4,
+                    -14.6
+                  ]
+                ],
+                "ESSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                "PSSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                [
+                  "literal",
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "ICNARE_RESTRICTION",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "ICNARE",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "has",
+                "RS"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "RS"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-offset": [
+                "match",
+                [
+                  "get",
+                  "RS"
+                ],
+                "ENTRES51",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -14.3
+                  ]
+                ],
+                "ENTRES61",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -13.8
+                  ]
+                ],
+                "ENTRES71",
+                [
+                  "literal",
+                  [
+                    -42.1,
+                    -14.3
+                  ]
+                ],
+                "ACHRES51",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "ACHRES61",
+                [
+                  "literal",
+                  [
+                    39.2,
+                    34.3
+                  ]
+                ],
+                "ACHRES71",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "FSHRES51",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "FSHRES61",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    -19.2
+                  ]
+                ],
+                "FSHRES71",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "CTYARE51",
+                [
+                  "literal",
+                  [
+                    -33.7,
+                    30.1
+                  ]
+                ],
+                "CTYARE71",
+                [
+                  "literal",
+                  [
+                    -38.3,
+                    30.1
+                  ]
+                ],
+                "INFARE51",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    5.6
+                  ]
+                ],
+                "RSRDEF51",
+                [
+                  "literal",
+                  [
+                    -37.4,
+                    -14.6
+                  ]
+                ],
+                "ESSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                "PSSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                [
+                  "literal",
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "ISTZNE_RESTRICTION",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "ISTZNE",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "has",
+                "RS"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "RS"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-offset": [
+                "match",
+                [
+                  "get",
+                  "RS"
+                ],
+                "ENTRES51",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -14.3
+                  ]
+                ],
+                "ENTRES61",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -13.8
+                  ]
+                ],
+                "ENTRES71",
+                [
+                  "literal",
+                  [
+                    -42.1,
+                    -14.3
+                  ]
+                ],
+                "ACHRES51",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "ACHRES61",
+                [
+                  "literal",
+                  [
+                    39.2,
+                    34.3
+                  ]
+                ],
+                "ACHRES71",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "FSHRES51",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "FSHRES61",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    -19.2
+                  ]
+                ],
+                "FSHRES71",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "CTYARE51",
+                [
+                  "literal",
+                  [
+                    -33.7,
+                    30.1
+                  ]
+                ],
+                "CTYARE71",
+                [
+                  "literal",
+                  [
+                    -38.3,
+                    30.1
+                  ]
+                ],
+                "INFARE51",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    5.6
+                  ]
+                ],
+                "RSRDEF51",
+                [
+                  "literal",
+                  [
+                    -37.4,
+                    -14.6
+                  ]
+                ],
+                "ESSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                "PSSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                [
+                  "literal",
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "MARCUL_RESTRICTION",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "MARCUL",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "has",
+                "RS"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "RS"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-offset": [
+                "match",
+                [
+                  "get",
+                  "RS"
+                ],
+                "ENTRES51",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -14.3
+                  ]
+                ],
+                "ENTRES61",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -13.8
+                  ]
+                ],
+                "ENTRES71",
+                [
+                  "literal",
+                  [
+                    -42.1,
+                    -14.3
+                  ]
+                ],
+                "ACHRES51",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "ACHRES61",
+                [
+                  "literal",
+                  [
+                    39.2,
+                    34.3
+                  ]
+                ],
+                "ACHRES71",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "FSHRES51",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "FSHRES61",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    -19.2
+                  ]
+                ],
+                "FSHRES71",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "CTYARE51",
+                [
+                  "literal",
+                  [
+                    -33.7,
+                    30.1
+                  ]
+                ],
+                "CTYARE71",
+                [
+                  "literal",
+                  [
+                    -38.3,
+                    30.1
+                  ]
+                ],
+                "INFARE51",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    5.6
+                  ]
+                ],
+                "RSRDEF51",
+                [
+                  "literal",
+                  [
+                    -37.4,
+                    -14.6
+                  ]
+                ],
+                "ESSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                "PSSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                [
+                  "literal",
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "MIPARE_RESTRICTION",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "MIPARE",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "has",
+                "RS"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "RS"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-offset": [
+                "match",
+                [
+                  "get",
+                  "RS"
+                ],
+                "ENTRES51",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -14.3
+                  ]
+                ],
+                "ENTRES61",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -13.8
+                  ]
+                ],
+                "ENTRES71",
+                [
+                  "literal",
+                  [
+                    -42.1,
+                    -14.3
+                  ]
+                ],
+                "ACHRES51",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "ACHRES61",
+                [
+                  "literal",
+                  [
+                    39.2,
+                    34.3
+                  ]
+                ],
+                "ACHRES71",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "FSHRES51",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "FSHRES61",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    -19.2
+                  ]
+                ],
+                "FSHRES71",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "CTYARE51",
+                [
+                  "literal",
+                  [
+                    -33.7,
+                    30.1
+                  ]
+                ],
+                "CTYARE71",
+                [
+                  "literal",
+                  [
+                    -38.3,
+                    30.1
+                  ]
+                ],
+                "INFARE51",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    5.6
+                  ]
+                ],
+                "RSRDEF51",
+                [
+                  "literal",
+                  [
+                    -37.4,
+                    -14.6
+                  ]
+                ],
+                "ESSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                "PSSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                [
+                  "literal",
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "OSPARE_RESTRICTION",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "OSPARE",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "has",
+                "RS"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "RS"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-offset": [
+                "match",
+                [
+                  "get",
+                  "RS"
+                ],
+                "ENTRES51",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -14.3
+                  ]
+                ],
+                "ENTRES61",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -13.8
+                  ]
+                ],
+                "ENTRES71",
+                [
+                  "literal",
+                  [
+                    -42.1,
+                    -14.3
+                  ]
+                ],
+                "ACHRES51",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "ACHRES61",
+                [
+                  "literal",
+                  [
+                    39.2,
+                    34.3
+                  ]
+                ],
+                "ACHRES71",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "FSHRES51",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "FSHRES61",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    -19.2
+                  ]
+                ],
+                "FSHRES71",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "CTYARE51",
+                [
+                  "literal",
+                  [
+                    -33.7,
+                    30.1
+                  ]
+                ],
+                "CTYARE71",
+                [
+                  "literal",
+                  [
+                    -38.3,
+                    30.1
+                  ]
+                ],
+                "INFARE51",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    5.6
+                  ]
+                ],
+                "RSRDEF51",
+                [
+                  "literal",
+                  [
+                    -37.4,
+                    -14.6
+                  ]
+                ],
+                "ESSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                "PSSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                [
+                  "literal",
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "PIPARE_RESTRICTION",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "PIPARE",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "has",
+                "RS"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "RS"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-offset": [
+                "match",
+                [
+                  "get",
+                  "RS"
+                ],
+                "ENTRES51",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -14.3
+                  ]
+                ],
+                "ENTRES61",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -13.8
+                  ]
+                ],
+                "ENTRES71",
+                [
+                  "literal",
+                  [
+                    -42.1,
+                    -14.3
+                  ]
+                ],
+                "ACHRES51",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "ACHRES61",
+                [
+                  "literal",
+                  [
+                    39.2,
+                    34.3
+                  ]
+                ],
+                "ACHRES71",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "FSHRES51",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "FSHRES61",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    -19.2
+                  ]
+                ],
+                "FSHRES71",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "CTYARE51",
+                [
+                  "literal",
+                  [
+                    -33.7,
+                    30.1
+                  ]
+                ],
+                "CTYARE71",
+                [
+                  "literal",
+                  [
+                    -38.3,
+                    30.1
+                  ]
+                ],
+                "INFARE51",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    5.6
+                  ]
+                ],
+                "RSRDEF51",
+                [
+                  "literal",
+                  [
+                    -37.4,
+                    -14.6
+                  ]
+                ],
+                "ESSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                "PSSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                [
+                  "literal",
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "PRCARE_RESTRICTION",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "PRCARE",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "has",
+                "RS"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "RS"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-offset": [
+                "match",
+                [
+                  "get",
+                  "RS"
+                ],
+                "ENTRES51",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -14.3
+                  ]
+                ],
+                "ENTRES61",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -13.8
+                  ]
+                ],
+                "ENTRES71",
+                [
+                  "literal",
+                  [
+                    -42.1,
+                    -14.3
+                  ]
+                ],
+                "ACHRES51",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "ACHRES61",
+                [
+                  "literal",
+                  [
+                    39.2,
+                    34.3
+                  ]
+                ],
+                "ACHRES71",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "FSHRES51",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "FSHRES61",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    -19.2
+                  ]
+                ],
+                "FSHRES71",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "CTYARE51",
+                [
+                  "literal",
+                  [
+                    -33.7,
+                    30.1
+                  ]
+                ],
+                "CTYARE71",
+                [
+                  "literal",
+                  [
+                    -38.3,
+                    30.1
+                  ]
+                ],
+                "INFARE51",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    5.6
+                  ]
+                ],
+                "RSRDEF51",
+                [
+                  "literal",
+                  [
+                    -37.4,
+                    -14.6
+                  ]
+                ],
+                "ESSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                "PSSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                [
+                  "literal",
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "SPLARE_RESTRICTION",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "SPLARE",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "has",
+                "RS"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "RS"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-offset": [
+                "match",
+                [
+                  "get",
+                  "RS"
+                ],
+                "ENTRES51",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -14.3
+                  ]
+                ],
+                "ENTRES61",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -13.8
+                  ]
+                ],
+                "ENTRES71",
+                [
+                  "literal",
+                  [
+                    -42.1,
+                    -14.3
+                  ]
+                ],
+                "ACHRES51",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "ACHRES61",
+                [
+                  "literal",
+                  [
+                    39.2,
+                    34.3
+                  ]
+                ],
+                "ACHRES71",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "FSHRES51",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "FSHRES61",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    -19.2
+                  ]
+                ],
+                "FSHRES71",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "CTYARE51",
+                [
+                  "literal",
+                  [
+                    -33.7,
+                    30.1
+                  ]
+                ],
+                "CTYARE71",
+                [
+                  "literal",
+                  [
+                    -38.3,
+                    30.1
+                  ]
+                ],
+                "INFARE51",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    5.6
+                  ]
+                ],
+                "RSRDEF51",
+                [
+                  "literal",
+                  [
+                    -37.4,
+                    -14.6
+                  ]
+                ],
+                "ESSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                "PSSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                [
+                  "literal",
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "SUBTLN_RESTRICTION",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "SUBTLN",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "has",
+                "RS"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "RS"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-offset": [
+                "match",
+                [
+                  "get",
+                  "RS"
+                ],
+                "ENTRES51",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -14.3
+                  ]
+                ],
+                "ENTRES61",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -13.8
+                  ]
+                ],
+                "ENTRES71",
+                [
+                  "literal",
+                  [
+                    -42.1,
+                    -14.3
+                  ]
+                ],
+                "ACHRES51",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "ACHRES61",
+                [
+                  "literal",
+                  [
+                    39.2,
+                    34.3
+                  ]
+                ],
+                "ACHRES71",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "FSHRES51",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "FSHRES61",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    -19.2
+                  ]
+                ],
+                "FSHRES71",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "CTYARE51",
+                [
+                  "literal",
+                  [
+                    -33.7,
+                    30.1
+                  ]
+                ],
+                "CTYARE71",
+                [
+                  "literal",
+                  [
+                    -38.3,
+                    30.1
+                  ]
+                ],
+                "INFARE51",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    5.6
+                  ]
+                ],
+                "RSRDEF51",
+                [
+                  "literal",
+                  [
+                    -37.4,
+                    -14.6
+                  ]
+                ],
+                "ESSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                "PSSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                [
+                  "literal",
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "TSSCRS_RESTRICTION",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "TSSCRS",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "has",
+                "RS"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "RS"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-offset": [
+                "match",
+                [
+                  "get",
+                  "RS"
+                ],
+                "ENTRES51",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -14.3
+                  ]
+                ],
+                "ENTRES61",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -13.8
+                  ]
+                ],
+                "ENTRES71",
+                [
+                  "literal",
+                  [
+                    -42.1,
+                    -14.3
+                  ]
+                ],
+                "ACHRES51",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "ACHRES61",
+                [
+                  "literal",
+                  [
+                    39.2,
+                    34.3
+                  ]
+                ],
+                "ACHRES71",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "FSHRES51",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "FSHRES61",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    -19.2
+                  ]
+                ],
+                "FSHRES71",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "CTYARE51",
+                [
+                  "literal",
+                  [
+                    -33.7,
+                    30.1
+                  ]
+                ],
+                "CTYARE71",
+                [
+                  "literal",
+                  [
+                    -38.3,
+                    30.1
+                  ]
+                ],
+                "INFARE51",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    5.6
+                  ]
+                ],
+                "RSRDEF51",
+                [
+                  "literal",
+                  [
+                    -37.4,
+                    -14.6
+                  ]
+                ],
+                "ESSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                "PSSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                [
+                  "literal",
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "TSSLPT_RESTRICTION",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "TSSLPT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "has",
+                "RS"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "RS"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-offset": [
+                "match",
+                [
+                  "get",
+                  "RS"
+                ],
+                "ENTRES51",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -14.3
+                  ]
+                ],
+                "ENTRES61",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -13.8
+                  ]
+                ],
+                "ENTRES71",
+                [
+                  "literal",
+                  [
+                    -42.1,
+                    -14.3
+                  ]
+                ],
+                "ACHRES51",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "ACHRES61",
+                [
+                  "literal",
+                  [
+                    39.2,
+                    34.3
+                  ]
+                ],
+                "ACHRES71",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "FSHRES51",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "FSHRES61",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    -19.2
+                  ]
+                ],
+                "FSHRES71",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "CTYARE51",
+                [
+                  "literal",
+                  [
+                    -33.7,
+                    30.1
+                  ]
+                ],
+                "CTYARE71",
+                [
+                  "literal",
+                  [
+                    -38.3,
+                    30.1
+                  ]
+                ],
+                "INFARE51",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    5.6
+                  ]
+                ],
+                "RSRDEF51",
+                [
+                  "literal",
+                  [
+                    -37.4,
+                    -14.6
+                  ]
+                ],
+                "ESSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                "PSSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                [
+                  "literal",
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "TSSRON_RESTRICTION",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "TSSRON",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "has",
+                "RS"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "RS"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-offset": [
+                "match",
+                [
+                  "get",
+                  "RS"
+                ],
+                "ENTRES51",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -14.3
+                  ]
+                ],
+                "ENTRES61",
+                [
+                  "literal",
+                  [
+                    -37.6,
+                    -13.8
+                  ]
+                ],
+                "ENTRES71",
+                [
+                  "literal",
+                  [
+                    -42.1,
+                    -14.3
+                  ]
+                ],
+                "ACHRES51",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "ACHRES61",
+                [
+                  "literal",
+                  [
+                    39.2,
+                    34.3
+                  ]
+                ],
+                "ACHRES71",
+                [
+                  "literal",
+                  [
+                    35.3,
+                    34.3
+                  ]
+                ],
+                "FSHRES51",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "FSHRES61",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    -19.2
+                  ]
+                ],
+                "FSHRES71",
+                [
+                  "literal",
+                  [
+                    39.1,
+                    -19.2
+                  ]
+                ],
+                "CTYARE51",
+                [
+                  "literal",
+                  [
+                    -33.7,
+                    30.1
+                  ]
+                ],
+                "CTYARE71",
+                [
+                  "literal",
+                  [
+                    -38.3,
+                    30.1
+                  ]
+                ],
+                "INFARE51",
+                [
+                  "literal",
+                  [
+                    41.6,
+                    5.6
+                  ]
+                ],
+                "RSRDEF51",
+                [
+                  "literal",
+                  [
+                    -37.4,
+                    -14.6
+                  ]
+                ],
+                "ESSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                "PSSARE01",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    14.2
+                  ]
+                ],
+                [
+                  "literal",
+                  [
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "symbol-placement": "point"
             }
           },
           {
@@ -5396,12 +8897,7 @@
             }
           },
           {
-            "id": "OBSTRN_fathoms_deep",
-            "paint": {
-              "text-color": "#4C5B63",
-              "text-halo-color": "#000000",
-              "text-halo-width": 2.5
-            },
+            "id": "OBSTRN_line_point_3",
             "type": "symbol",
             "source": "src_senc",
             "source-layer": "OBSTRN",
@@ -5410,141 +8906,23 @@
               [
                 "==",
                 "$type",
-                "Point"
+                "LineString"
               ],
               [
-                ">",
-                "METERS",
-                6.0
-              ],
-              [
-                ">=",
-                "METERS",
-                9.0
+                "!=",
+                "EA",
+                true
               ]
             ],
             "layout": {
-              "text-font": [
-                "Roboto Bold"
-              ],
-              "text-anchor": "center",
-              "text-justify": "center",
-              "text-field": [
-                "to-string",
-                [
-                  "abs",
-                  [
-                    "get",
-                    "FATHOMS"
-                  ]
-                ]
-              ],
-              "text-allow-overlap": false,
-              "text-ignore-placement": false,
-              "text-size": 16.0,
-              "symbol-placement": "point",
-              "symbol-sort-key": [
+              "icon-image": [
                 "get",
-                "METERS"
-              ]
-            }
-          },
-          {
-            "id": "OBSTRN_fathoms_medium",
-            "paint": {
-              "text-color": "#4C5B63",
-              "text-halo-color": "#000000",
-              "text-halo-width": 2.5
-            },
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "OBSTRN",
-            "filter": [
-              "all",
-              [
-                "==",
-                "$type",
-                "Point"
+                "SY"
               ],
-              [
-                ">",
-                "METERS",
-                6.0
-              ],
-              [
-                "<",
-                "METERS",
-                9.0
-              ]
-            ],
-            "layout": {
-              "text-font": [
-                "Roboto Bold"
-              ],
-              "text-anchor": "center",
-              "text-justify": "center",
-              "text-field": [
-                "format",
-                [
-                  "to-string",
-                  [
-                    "abs",
-                    [
-                      "get",
-                      "FATHOMS"
-                    ]
-                  ]
-                ],
-                {},
-                [
-                  "case",
-                  [
-                    "==",
-                    [
-                      "get",
-                      "FATHOMS_FT"
-                    ],
-                    0
-                  ],
-                  "",
-                  [
-                    "at",
-                    [
-                      "abs",
-                      [
-                        "get",
-                        "FATHOMS_FT"
-                      ]
-                    ],
-                    [
-                      "literal",
-                      [
-                        "₀",
-                        "₁",
-                        "₂",
-                        "₃",
-                        "₄",
-                        "₅",
-                        "₆",
-                        "₇",
-                        "₈",
-                        "₉"
-                      ]
-                    ]
-                  ]
-                ],
-                {
-                  "font-scale": 0.75
-                }
-              ],
-              "text-allow-overlap": false,
-              "text-ignore-placement": false,
-              "text-size": 16.0,
-              "symbol-placement": "point",
-              "symbol-sort-key": [
-                "get",
-                "METERS"
-              ]
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-rotation-alignment": "viewport",
+              "symbol-placement": "line-center"
             }
           },
           {
@@ -5719,6 +9097,322 @@
             }
           },
           {
+            "id": "COALNE_LOWACC_line_1",
+            "paint": {
+              "line-color": "#6B7F89",
+              "line-width": 4.0,
+              "line-dasharray": [
+                1.0,
+                1.5
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "COALNE",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "LineString"
+              ],
+              [
+                "in",
+                "QUAPOS",
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9
+              ]
+            ]
+          },
+          {
+            "id": "LNDARE_LOWACC_line_1",
+            "paint": {
+              "line-color": "#6B7F89",
+              "line-width": 4.0,
+              "line-dasharray": [
+                1.0,
+                1.5
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LNDARE",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "LineString"
+              ],
+              [
+                "in",
+                "QUAPOS",
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9
+              ]
+            ]
+          },
+          {
+            "id": "LNDARE_LOWACC_point_2",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "LNDARE",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Point"
+              ],
+              [
+                "in",
+                "QUAPOS",
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9
+              ]
+            ],
+            "layout": {
+              "icon-image": "LOWACC01",
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-offset": [
+                -23.2,
+                -25.1
+              ],
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "SLCONS_LOWACC_line_1",
+            "paint": {
+              "line-color": "#6B7F89",
+              "line-width": 4.0,
+              "line-dasharray": [
+                1.0,
+                1.5
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "SLCONS",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "LineString"
+              ],
+              [
+                "in",
+                "QUAPOS",
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9
+              ]
+            ]
+          },
+          {
+            "id": "SLCONS_LOWACC_point_2",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "SLCONS",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Point"
+              ],
+              [
+                "in",
+                "QUAPOS",
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9
+              ]
+            ],
+            "layout": {
+              "icon-image": "LOWACC01",
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-offset": [
+                -23.2,
+                -25.1
+              ],
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "OBSTRN_LOWACC_line_1",
+            "paint": {
+              "line-color": "#6B7F89",
+              "line-width": 4.0,
+              "line-dasharray": [
+                1.0,
+                1.5
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "OBSTRN",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "LineString"
+              ],
+              [
+                "in",
+                "QUAPOS",
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9
+              ]
+            ]
+          },
+          {
+            "id": "OBSTRN_LOWACC_point_2",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "OBSTRN",
+            "filter": [
+              "all",
+              [
+                "!=",
+                "$type",
+                "LineString"
+              ],
+              [
+                "in",
+                "QUAPOS",
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9
+              ]
+            ],
+            "layout": {
+              "icon-image": "LOWACC01",
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-offset": [
+                -23.2,
+                -25.1
+              ],
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "WRECKS_LOWACC_point_1",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "WRECKS",
+            "filter": [
+              "all",
+              [
+                "!=",
+                "$type",
+                "LineString"
+              ],
+              [
+                "in",
+                "QUAPOS",
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9
+              ]
+            ],
+            "layout": {
+              "icon-image": "LOWACC01",
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-offset": [
+                -23.2,
+                -25.1
+              ],
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "UWTROC_LOWACC_point_1",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "UWTROC",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Point"
+              ],
+              [
+                "in",
+                "QUAPOS",
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9
+              ]
+            ],
+            "layout": {
+              "icon-image": "LOWACC01",
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-offset": [
+                -23.2,
+                -25.1
+              ],
+              "symbol-placement": "point"
+            }
+          },
+          {
             "id": "LNDARELABEL_area_label1",
             "paint": {
               "text-color": "#6B7F89",
@@ -5776,6 +9470,100 @@
               ],
               "text-optional": true,
               "text-size": 14.0
+            }
+          },
+          {
+            "id": "Generic_line_1",
+            "paint": {
+              "line-color": "#826CA1",
+              "line-width": 1.0,
+              "line-dasharray": [
+                6.0,
+                3.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "Generic",
+            "filter": [
+              "!=",
+              "$type",
+              "Point"
+            ]
+          },
+          {
+            "id": "Generic_line_point_2",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "Generic",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "LineString"
+              ],
+              [
+                "!=",
+                "EA",
+                true
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "SY"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-rotation-alignment": "viewport",
+              "symbol-placement": "line-center"
+            }
+          },
+          {
+            "id": "Generic_point_3",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "Generic",
+            "filter": [
+              "any",
+              [
+                "==",
+                "$type",
+                "Point"
+              ]
+            ],
+            "layout": {
+              "icon-image": "QUESMRK1",
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "Generic_area_point4",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "Generic",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Polygon"
+              ],
+              [
+                "!=",
+                "EA",
+                true
+              ]
+            ],
+            "layout": {
+              "icon-image": "QUESMRK1",
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-keep-upright": false,
+              "symbol-placement": "point"
             }
           },
           {
@@ -6462,6 +10250,468 @@
             }
           },
           {
+            "id": "UWTROC_fathoms_deep",
+            "paint": {
+              "text-color": "#4C5B63",
+              "text-halo-color": "#000000",
+              "text-halo-width": 2.5
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "UWTROC",
+            "filter": [
+              "all",
+              [
+                "!=",
+                "$type",
+                "LineString"
+              ],
+              [
+                ">",
+                "METERS",
+                6.0
+              ],
+              [
+                ">=",
+                "METERS",
+                9.0
+              ]
+            ],
+            "layout": {
+              "text-font": [
+                "Roboto Bold"
+              ],
+              "text-anchor": "center",
+              "text-justify": "center",
+              "text-field": [
+                "to-string",
+                [
+                  "abs",
+                  [
+                    "get",
+                    "FATHOMS"
+                  ]
+                ]
+              ],
+              "text-allow-overlap": false,
+              "text-ignore-placement": false,
+              "text-size": 16.0,
+              "symbol-placement": "point",
+              "symbol-sort-key": [
+                "get",
+                "METERS"
+              ]
+            }
+          },
+          {
+            "id": "UWTROC_fathoms_medium",
+            "paint": {
+              "text-color": "#4C5B63",
+              "text-halo-color": "#000000",
+              "text-halo-width": 2.5
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "UWTROC",
+            "filter": [
+              "all",
+              [
+                "!=",
+                "$type",
+                "LineString"
+              ],
+              [
+                ">",
+                "METERS",
+                6.0
+              ],
+              [
+                "<",
+                "METERS",
+                9.0
+              ]
+            ],
+            "layout": {
+              "text-font": [
+                "Roboto Bold"
+              ],
+              "text-anchor": "center",
+              "text-justify": "center",
+              "text-field": [
+                "format",
+                [
+                  "to-string",
+                  [
+                    "abs",
+                    [
+                      "get",
+                      "FATHOMS"
+                    ]
+                  ]
+                ],
+                {},
+                [
+                  "case",
+                  [
+                    "==",
+                    [
+                      "get",
+                      "FATHOMS_FT"
+                    ],
+                    0
+                  ],
+                  "",
+                  [
+                    "at",
+                    [
+                      "abs",
+                      [
+                        "get",
+                        "FATHOMS_FT"
+                      ]
+                    ],
+                    [
+                      "literal",
+                      [
+                        "₀",
+                        "₁",
+                        "₂",
+                        "₃",
+                        "₄",
+                        "₅",
+                        "₆",
+                        "₇",
+                        "₈",
+                        "₉"
+                      ]
+                    ]
+                  ]
+                ],
+                {
+                  "font-scale": 0.75
+                }
+              ],
+              "text-allow-overlap": false,
+              "text-ignore-placement": false,
+              "text-size": 16.0,
+              "symbol-placement": "point",
+              "symbol-sort-key": [
+                "get",
+                "METERS"
+              ]
+            }
+          },
+          {
+            "id": "OBSTRN_fathoms_deep_line",
+            "paint": {
+              "text-color": "#4C5B63",
+              "text-halo-color": "#000000",
+              "text-halo-width": 2.5
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "OBSTRN",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "LineString"
+              ],
+              [
+                ">",
+                "METERS",
+                6.0
+              ],
+              [
+                ">=",
+                "METERS",
+                9.0
+              ]
+            ],
+            "layout": {
+              "icon-rotation-alignment": "viewport",
+              "text-font": [
+                "Roboto Bold"
+              ],
+              "text-anchor": "center",
+              "text-justify": "center",
+              "text-field": [
+                "to-string",
+                [
+                  "abs",
+                  [
+                    "get",
+                    "FATHOMS"
+                  ]
+                ]
+              ],
+              "text-allow-overlap": false,
+              "text-ignore-placement": false,
+              "text-size": 16.0,
+              "text-rotation-alignment": "viewport",
+              "text-max-angle": 180.0,
+              "symbol-placement": "line-center",
+              "symbol-sort-key": [
+                "get",
+                "METERS"
+              ]
+            }
+          },
+          {
+            "id": "OBSTRN_fathoms_deep",
+            "paint": {
+              "text-color": "#4C5B63",
+              "text-halo-color": "#000000",
+              "text-halo-width": 2.5
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "OBSTRN",
+            "filter": [
+              "all",
+              [
+                "!=",
+                "$type",
+                "LineString"
+              ],
+              [
+                ">",
+                "METERS",
+                6.0
+              ],
+              [
+                ">=",
+                "METERS",
+                9.0
+              ]
+            ],
+            "layout": {
+              "text-font": [
+                "Roboto Bold"
+              ],
+              "text-anchor": "center",
+              "text-justify": "center",
+              "text-field": [
+                "to-string",
+                [
+                  "abs",
+                  [
+                    "get",
+                    "FATHOMS"
+                  ]
+                ]
+              ],
+              "text-allow-overlap": false,
+              "text-ignore-placement": false,
+              "text-size": 16.0,
+              "symbol-placement": "point",
+              "symbol-sort-key": [
+                "get",
+                "METERS"
+              ]
+            }
+          },
+          {
+            "id": "OBSTRN_fathoms_medium_line",
+            "paint": {
+              "text-color": "#4C5B63",
+              "text-halo-color": "#000000",
+              "text-halo-width": 2.5
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "OBSTRN",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "LineString"
+              ],
+              [
+                ">",
+                "METERS",
+                6.0
+              ],
+              [
+                "<",
+                "METERS",
+                9.0
+              ]
+            ],
+            "layout": {
+              "icon-rotation-alignment": "viewport",
+              "text-font": [
+                "Roboto Bold"
+              ],
+              "text-anchor": "center",
+              "text-justify": "center",
+              "text-field": [
+                "format",
+                [
+                  "to-string",
+                  [
+                    "abs",
+                    [
+                      "get",
+                      "FATHOMS"
+                    ]
+                  ]
+                ],
+                {},
+                [
+                  "case",
+                  [
+                    "==",
+                    [
+                      "get",
+                      "FATHOMS_FT"
+                    ],
+                    0
+                  ],
+                  "",
+                  [
+                    "at",
+                    [
+                      "abs",
+                      [
+                        "get",
+                        "FATHOMS_FT"
+                      ]
+                    ],
+                    [
+                      "literal",
+                      [
+                        "₀",
+                        "₁",
+                        "₂",
+                        "₃",
+                        "₄",
+                        "₅",
+                        "₆",
+                        "₇",
+                        "₈",
+                        "₉"
+                      ]
+                    ]
+                  ]
+                ],
+                {
+                  "font-scale": 0.75
+                }
+              ],
+              "text-allow-overlap": false,
+              "text-ignore-placement": false,
+              "text-size": 16.0,
+              "text-rotation-alignment": "viewport",
+              "text-max-angle": 180.0,
+              "symbol-placement": "line-center",
+              "symbol-sort-key": [
+                "get",
+                "METERS"
+              ]
+            }
+          },
+          {
+            "id": "OBSTRN_fathoms_medium",
+            "paint": {
+              "text-color": "#4C5B63",
+              "text-halo-color": "#000000",
+              "text-halo-width": 2.5
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "OBSTRN",
+            "filter": [
+              "all",
+              [
+                "!=",
+                "$type",
+                "LineString"
+              ],
+              [
+                ">",
+                "METERS",
+                6.0
+              ],
+              [
+                "<",
+                "METERS",
+                9.0
+              ]
+            ],
+            "layout": {
+              "text-font": [
+                "Roboto Bold"
+              ],
+              "text-anchor": "center",
+              "text-justify": "center",
+              "text-field": [
+                "format",
+                [
+                  "to-string",
+                  [
+                    "abs",
+                    [
+                      "get",
+                      "FATHOMS"
+                    ]
+                  ]
+                ],
+                {},
+                [
+                  "case",
+                  [
+                    "==",
+                    [
+                      "get",
+                      "FATHOMS_FT"
+                    ],
+                    0
+                  ],
+                  "",
+                  [
+                    "at",
+                    [
+                      "abs",
+                      [
+                        "get",
+                        "FATHOMS_FT"
+                      ]
+                    ],
+                    [
+                      "literal",
+                      [
+                        "₀",
+                        "₁",
+                        "₂",
+                        "₃",
+                        "₄",
+                        "₅",
+                        "₆",
+                        "₇",
+                        "₈",
+                        "₉"
+                      ]
+                    ]
+                  ]
+                ],
+                {
+                  "font-scale": 0.75
+                }
+              ],
+              "text-allow-overlap": false,
+              "text-ignore-placement": false,
+              "text-size": 16.0,
+              "symbol-placement": "point",
+              "symbol-sort-key": [
+                "get",
+                "METERS"
+              ]
+            }
+          },
+          {
             "id": "WRECKS_fathoms_deep",
             "paint": {
               "text-color": "#4C5B63",
@@ -6631,12 +10881,13 @@
                 "get",
                 "SY"
               ],
-              "icon-anchor": "bottom",
+              "icon-anchor": "center",
               "icon-allow-overlap": true,
               "icon-rotate": [
                 "get",
                 "ORIENT"
               ],
+              "icon-rotation-alignment": "map",
               "symbol-placement": "point"
             }
           },
@@ -6761,6 +11012,16 @@
               [
                 "!has",
                 "SI"
+              ],
+              [
+                "!has",
+                "FR"
+              ],
+              [
+                "!in",
+                "SY",
+                "LIGHTS81",
+                "LIGHTS82"
               ]
             ],
             "layout": {
@@ -6771,6 +11032,92 @@
               "icon-anchor": "bottom",
               "icon-allow-overlap": true,
               "icon-rotate": 135.0,
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "LIGHTS_point_2",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "LIGHTS",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Point"
+              ],
+              [
+                "has",
+                "FR"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "SY"
+              ],
+              "icon-anchor": "bottom",
+              "icon-allow-overlap": true,
+              "icon-rotate": [
+                "get",
+                "FR"
+              ],
+              "icon-rotation-alignment": "map",
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "LIGHTS_point_3",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "LIGHTS",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Point"
+              ],
+              [
+                "in",
+                "SY",
+                "LIGHTS81",
+                "LIGHTS82"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "SY"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-offset": [
+                "case",
+                [
+                  "==",
+                  [
+                    "get",
+                    "SY"
+                  ],
+                  "LIGHTS82"
+                ],
+                [
+                  "literal",
+                  [
+                    -13.9,
+                    -7.2
+                  ]
+                ],
+                [
+                  "literal",
+                  [
+                    0.0,
+                    0.0
+                  ]
+                ]
+              ],
               "symbol-placement": "point"
             }
           },
@@ -6801,6 +11148,46 @@
               "icon-ignore-placement": true,
               "icon-size": 1.0,
               "icon-rotation-alignment": "map",
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "LIGHTS_text_4",
+            "paint": {
+              "text-color": "#8CA6B3",
+              "text-halo-color": "#000000",
+              "text-halo-width": 2.5
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "LIGHTS",
+            "filter": [
+              "all",
+              [
+                "==",
+                "$type",
+                "Point"
+              ],
+              [
+                "has",
+                "_LB"
+              ]
+            ],
+            "layout": {
+              "text-font": [
+                "Roboto Bold"
+              ],
+              "text-anchor": "top",
+              "text-justify": "center",
+              "text-field": [
+                "get",
+                "_LB"
+              ],
+              "text-offset": [
+                0.0,
+                1.0
+              ],
+              "text-size": 14.0,
               "symbol-placement": "point"
             }
           },
@@ -7168,7 +11555,122 @@
             }
           },
           {
-            "id": "OBSTRN_fathoms_shallow",
+            "id": "UWTROC_fathoms_shallow",
+            "paint": {
+              "text-color": "#8CA6B3",
+              "text-halo-color": "#000000",
+              "text-halo-width": 2.5
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "UWTROC",
+            "filter": [
+              "all",
+              [
+                "!=",
+                "$type",
+                "LineString"
+              ],
+              [
+                "<=",
+                "METERS",
+                6.0
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "case",
+                [
+                  "<",
+                  [
+                    "get",
+                    "METERS"
+                  ],
+                  0
+                ],
+                "SOUNDSA1",
+                ""
+              ],
+              "icon-text-fit": "both",
+              "icon-text-fit-padding": [
+                0.0,
+                0.0,
+                3.0,
+                0.0
+              ],
+              "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
+              "text-font": [
+                "Roboto Bold"
+              ],
+              "text-anchor": "center",
+              "text-justify": "center",
+              "text-field": [
+                "format",
+                [
+                  "to-string",
+                  [
+                    "abs",
+                    [
+                      "get",
+                      "FATHOMS"
+                    ]
+                  ]
+                ],
+                {},
+                [
+                  "case",
+                  [
+                    "==",
+                    [
+                      "get",
+                      "FATHOMS_FT"
+                    ],
+                    0
+                  ],
+                  "",
+                  [
+                    "at",
+                    [
+                      "abs",
+                      [
+                        "get",
+                        "FATHOMS_FT"
+                      ]
+                    ],
+                    [
+                      "literal",
+                      [
+                        "₀",
+                        "₁",
+                        "₂",
+                        "₃",
+                        "₄",
+                        "₅",
+                        "₆",
+                        "₇",
+                        "₈",
+                        "₉"
+                      ]
+                    ]
+                  ]
+                ],
+                {
+                  "font-scale": 0.75
+                }
+              ],
+              "text-allow-overlap": false,
+              "text-ignore-placement": false,
+              "text-size": 16.0,
+              "symbol-placement": "point",
+              "symbol-sort-key": [
+                "get",
+                "METERS"
+              ]
+            }
+          },
+          {
+            "id": "OBSTRN_fathoms_shallow_line",
             "paint": {
               "text-color": "#8CA6B3",
               "text-halo-color": "#000000",
@@ -7182,7 +11684,125 @@
               [
                 "==",
                 "$type",
-                "Point"
+                "LineString"
+              ],
+              [
+                "<=",
+                "METERS",
+                6.0
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "case",
+                [
+                  "<",
+                  [
+                    "get",
+                    "METERS"
+                  ],
+                  0
+                ],
+                "SOUNDSA1",
+                ""
+              ],
+              "icon-text-fit": "both",
+              "icon-text-fit-padding": [
+                0.0,
+                0.0,
+                3.0,
+                0.0
+              ],
+              "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
+              "icon-rotation-alignment": "viewport",
+              "text-font": [
+                "Roboto Bold"
+              ],
+              "text-anchor": "center",
+              "text-justify": "center",
+              "text-field": [
+                "format",
+                [
+                  "to-string",
+                  [
+                    "abs",
+                    [
+                      "get",
+                      "FATHOMS"
+                    ]
+                  ]
+                ],
+                {},
+                [
+                  "case",
+                  [
+                    "==",
+                    [
+                      "get",
+                      "FATHOMS_FT"
+                    ],
+                    0
+                  ],
+                  "",
+                  [
+                    "at",
+                    [
+                      "abs",
+                      [
+                        "get",
+                        "FATHOMS_FT"
+                      ]
+                    ],
+                    [
+                      "literal",
+                      [
+                        "₀",
+                        "₁",
+                        "₂",
+                        "₃",
+                        "₄",
+                        "₅",
+                        "₆",
+                        "₇",
+                        "₈",
+                        "₉"
+                      ]
+                    ]
+                  ]
+                ],
+                {
+                  "font-scale": 0.75
+                }
+              ],
+              "text-allow-overlap": false,
+              "text-ignore-placement": false,
+              "text-size": 16.0,
+              "text-rotation-alignment": "viewport",
+              "text-max-angle": 180.0,
+              "symbol-placement": "line-center",
+              "symbol-sort-key": [
+                "get",
+                "METERS"
+              ]
+            }
+          },
+          {
+            "id": "OBSTRN_fathoms_shallow",
+            "paint": {
+              "text-color": "#8CA6B3",
+              "text-halo-color": "#000000",
+              "text-halo-width": 2.5
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "OBSTRN",
+            "filter": [
+              "all",
+              [
+                "!=",
+                "$type",
+                "LineString"
               ],
               [
                 "<=",
@@ -10172,6 +14792,11 @@
             "maxzoom": 10
           }
         ],
+        "metadata": {
+          "njord:shallowDepth": 3.0,
+          "njord:safetyDepth": 6.0,
+          "njord:deepDepth": 9.0
+        },
         "name": "dusk_simplified",
         "sources": {
           "src_senc": {

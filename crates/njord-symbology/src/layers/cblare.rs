@@ -7,6 +7,7 @@
 //! Code: 20
 
 use crate::layers::prelude::*;
+use crate::layers::restriction;
 
 const LINE_COLOR: Color = Color::CHMGD;
 
@@ -15,6 +16,7 @@ pub struct Cblare;
 
 impl Layerable for Cblare {
     fn pre_tile_encode(&self, feature: &mut ChartFeature, _cx: &Context) {
+        restriction::mark(feature);
         feature.point_symbol(Sprite::CBLARE51);
         feature.line_color(LINE_COLOR);
     }

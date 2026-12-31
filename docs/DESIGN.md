@@ -142,7 +142,7 @@ When a tile request arrives at `/v1/tile/{z}/{x}/{y}`, `TileEncoder` assembles t
 
 ### Style JSON
 
-`StyleHandler` returns a MapLibre GL style JSON at `/v1/style/{depth}/{theme}`. The style references:
+`StyleHandler` returns a MapLibre GL style JSON at `/v1/style/{depth}/{theme}`. With `?date=YYYYMMDD` the style leaves out the objects that are not there on that day, such as a buoy lifted in winter. Its `metadata` states the depths it was drawn with. The style references:
 - The tile source at `/v1/tile_json`
 - Sprites from `/v1/content/sprites/...`
 - Fonts (glyphs) from `/v1/content/fonts/...`

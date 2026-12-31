@@ -1,9 +1,10 @@
 {
   "pins": "D14: the FeatureCollection the port serves for GET /v1/geojson?chart_name=US5WA22M.000&layer_name=LIGHTS, where Kotlin answers 404. Built from the seeded database with Kotlin's own GeoJsonDao.fetchAsync query (row_to_json of id, layer, type, geometry, properties); ids masked (database sequence values)",
   "decisions": [
-    "D14"
+    "D14",
+    "D29"
   ],
-  "source": "database seeded through the Kotlin server from testdata/fixtures (conformance/lib/seed.py), 2026-10-30",
+  "source": "database seeded through the Kotlin server from testdata/fixtures (conformance/lib/seed.py), 2026-10-30; QUAPOS added from testdata/s57/US5WA22M/features/LIGHTS.json (D29), 2026-12-30",
   "body": {
     "features": [
       {
@@ -39,7 +40,8 @@
           "SIGPER": 4.0,
           "SIGSEQ": "00.4+(03.6)",
           "SORDAT": "19950805",
-          "SORIND": "US,US,graph,Chart 18453"
+          "SORIND": "US,US,graph,Chart 18453",
+          "QUAPOS": 4
         }
       },
       {
@@ -109,7 +111,8 @@
           "LITCHR": 1,
           "SCAMIN": 29999,
           "SORDAT": "20030701",
-          "SORIND": "US,US,reprt,13thCGD,LNM 26/03"
+          "SORIND": "US,US,reprt,13thCGD,LNM 26/03",
+          "QUAPOS": 4
         }
       },
       {
@@ -253,7 +256,8 @@
           "LITCHR": 1,
           "SCAMIN": 29999,
           "SORDAT": "20030401",
-          "SORIND": "US,US,reprt,13thCGD,LNM 13/03"
+          "SORIND": "US,US,reprt,13thCGD,LNM 13/03",
+          "QUAPOS": 4
         }
       },
       {
@@ -326,7 +330,8 @@
           "SIGPER": 4.0,
           "SIGSEQ": "00.4+(03.6)",
           "SORDAT": "20111011",
-          "SORIND": "US,US,reprt,13thCGD,LNM 41/11"
+          "SORIND": "US,US,reprt,13thCGD,LNM 41/11",
+          "QUAPOS": 4
         }
       },
       {
@@ -362,7 +367,8 @@
           "SIGPER": 4.0,
           "SIGSEQ": "00.4+(03.6)",
           "SORDAT": "20030107",
-          "SORIND": "US,US,graph,Chart 18453"
+          "SORIND": "US,US,graph,Chart 18453",
+          "QUAPOS": 4
         }
       },
       {
@@ -471,7 +477,8 @@
           "LITCHR": 1,
           "SCAMIN": 29999,
           "SORDAT": "20030701",
-          "SORIND": "US,US,reprt,13thCGD,LNM 26/03"
+          "SORIND": "US,US,reprt,13thCGD,LNM 26/03",
+          "QUAPOS": 4
         }
       },
       {
@@ -507,7 +514,8 @@
           "SIGPER": 4.0,
           "SIGSEQ": "00.4+(03.6)",
           "SORDAT": "20040720",
-          "SORIND": "US,US,reprt,13thCGD,LNM 29/04"
+          "SORIND": "US,US,reprt,13thCGD,LNM 29/04",
+          "QUAPOS": 4
         }
       },
       {
@@ -692,7 +700,8 @@
           "SIGSEQ": "00.4+(03.6)",
           "SORDAT": "20030107",
           "SORIND": "US,US,graph,Chart 18453",
-          "VALNMR": 4.0
+          "VALNMR": 4.0,
+          "QUAPOS": 4
         }
       },
       {
@@ -725,7 +734,8 @@
           "LITCHR": 1,
           "SCAMIN": 29999,
           "SORDAT": "20030401",
-          "SORIND": "US,US,reprt,13thCGD,LNM 13/03"
+          "SORIND": "US,US,reprt,13thCGD,LNM 13/03",
+          "QUAPOS": 4
         }
       },
       {
@@ -833,7 +843,8 @@
           "SIGPER": 4.0,
           "SIGSEQ": "00.4+(03.6)",
           "SORDAT": "19900925",
-          "SORIND": "US,US,reprt,13thCGD,LNM 39/90"
+          "SORIND": "US,US,reprt,13thCGD,LNM 39/90",
+          "QUAPOS": 4
         }
       },
       {
@@ -939,7 +950,8 @@
           "LITCHR": 1,
           "SCAMIN": 29999,
           "SORDAT": "20030701",
-          "SORIND": "US,US,reprt,13thCGD,LNM 26/03"
+          "SORIND": "US,US,reprt,13thCGD,LNM 26/03",
+          "QUAPOS": 4
         }
       },
       {

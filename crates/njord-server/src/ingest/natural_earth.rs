@@ -20,7 +20,7 @@ use crate::state::AppState;
 ///
 /// Does nothing when this instance does not hold the lock; the outcome goes to the status file.
 pub async fn ingest(state: &AppState, claim_dir: &Path, zip_file: &str) {
-    if !state.lock.acquired() {
+    if !state.lock.still_acquired().await {
         tracing::info!("NE ingest noop {zip_file} - lock not acquired");
         return;
     }
@@ -28,7 +28,7 @@ pub async fn ingest(state: &AppState, claim_dir: &Path, zip_file: &str) {
         Ok(mut report) => {
             tracing::info!("Natural Earth ingestion complete {zip_file}");
             cleanup(state, claim_dir).await;
-            if !state.lock.acquired() {
+            if !state.lock.still_acquired().await {
                 report.abort();
             }
             state.status.write(&report.completion());
@@ -97,7 +97,7 @@ async fn ingest_internal(
     state.status.write(&report.progress());
 
     for (name, shp) in opened {
-        if !state.lock.acquired() {
+        if !state.lock.still_acquired().await {
             report.abort();
             return Ok(report);
         }
@@ -161,7 +161,7 @@ async fn process_shapefile(
     };
     let mut shp = shp;
     for layer in shp.layer_names() {
-        if !state.lock.acquired() {
+        if !state.lock.still_acquired().await {
             report.abort();
             return event(after, Some("aborted".to_owned()));
         }
@@ -185,7 +185,7 @@ async fn process_shapefile(
         let mut count = 0i64;
         total += rows.len() as i64;
         for (props, wkb) in &rows {
-            if !state.lock.acquired() {
+            if !state.lock.still_acquired().await {
                 report.abort();
                 break;
             }

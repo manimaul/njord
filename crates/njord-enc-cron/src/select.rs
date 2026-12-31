@@ -17,6 +17,8 @@ const UNCOMPRESSED_RATIO: f64 = 4.0;
 /// Keys are compared as opaque strings and never parsed as numbers: `"1.10"` and `"1.1"` are
 /// distinct S-57 states but equal as floats. A cell with no revision key is always re-fetched.
 /// Sorted by cell, so a capped run makes the same progress every time.
+///
+/// A chart the server holds without features has an empty key there, so it is always stale.
 pub fn select_stale<'a>(
     catalog: &'a [EncCatalogEntry],
     have: &IndexMap<String, String>,

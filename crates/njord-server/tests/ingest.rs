@@ -632,6 +632,95 @@ async fn worker_claims_and_ingests_through_the_production_path() {
     db.pool().close().await;
 }
 
+/// Runs `act` once the ingest that `worker` performs has stored part of a chart's features.
+async fn during_ingest(
+    state: &Arc<AppState>,
+    worker: &IngestWorker,
+    act: impl Future<Output = ()>,
+) {
+    let (claimed, ()) = tokio::join!(worker.try_claim_and_ingest(), async {
+        while !matches!(
+            serde_json::from_str(&state.status.read()),
+            Ok(WsMsg::Info { feature: 1.., .. })
+        ) {
+            tokio::time::sleep(std::time::Duration::from_millis(1)).await;
+        }
+        act.await;
+    });
+    assert!(claimed);
+}
+
+/// An ingest cut short in the middle of a chart leaves the chart as it was, and a lock that
+/// cannot be read for a moment does not cut it short.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn an_interrupted_ingest_never_leaves_an_empty_chart() {
+    let db = fresh_db_named("njord_rust_server_interrupted").await;
+    let state = common::state_with(
+        "ingest_interrupted",
+        db.clone(),
+        &json!({"regionExports": []}).to_string(),
+    );
+    let worker = IngestWorker::new(state.clone());
+    let zip = zip_cell_dir(&testdata().join("fixtures/US5WA22M"), "US5WA22M");
+    let abort = async || {
+        assert!(state.lock.try_clear());
+    };
+    let error = |attempted: &str, zip_file: &str| {
+        row([
+            "error",
+            attempted,
+            "chart",
+            "US5WA22M.000",
+            "0",
+            "admin",
+            "aborted",
+            zip_file,
+        ])
+    };
+
+    drop_zip(&state, "first.zip", &zip);
+    during_ingest(&state, &worker, abort()).await;
+    assert!(
+        db.find_chart("US5WA22M.000").await.unwrap().is_none(),
+        "no chart row without its features"
+    );
+    assert_eq!(events(&db).await, [error("new", "first.zip")]);
+
+    // Reads of the lock fail again and again while the chart is installed.
+    drop_zip(&state, "second.zip", &zip);
+    let replace_lock = |content: &[u8]| {
+        let tmp = state.lock.path().with_extension("tmp");
+        std::fs::write(&tmp, content).unwrap();
+        std::fs::rename(&tmp, state.lock.path()).unwrap();
+    };
+    during_ingest(&state, &worker, async {
+        for _ in 0..5 {
+            assert!(state.lock.acquired(), "the ingest is still running");
+            replace_lock(&[0xff]);
+            tokio::time::sleep(std::time::Duration::from_millis(40)).await;
+            replace_lock(state.lock.uuid().as_bytes());
+            tokio::time::sleep(std::time::Duration::from_millis(2)).await;
+        }
+    })
+    .await;
+    let WsMsg::CompletionReport { failed_charts, .. } = status(&state) else {
+        panic!("{:?}", status(&state));
+    };
+    assert!(failed_charts.is_empty(), "{failed_charts:?}");
+    let installed = db.find_chart("US5WA22M.000").await.unwrap().unwrap();
+    assert_eq!(installed.feature_count, 5158);
+
+    drop_zip(&state, "third.zip", &zip);
+    during_ingest(&state, &worker, abort()).await;
+    assert_eq!(
+        db.find_chart("US5WA22M.000").await.unwrap(),
+        Some(installed),
+        "an aborted update keeps the chart it would have replaced"
+    );
+    assert_eq!(events(&db).await[2], error("update", "third.zip"));
+    db.pool().close().await;
+}
+
 /// The handlers' events: `POST /v1/chart` (a row without features), `DELETE /v1/chart` with
 /// its `cause`, and `DELETE /v1/nuke`, which records itself and keeps what came before.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

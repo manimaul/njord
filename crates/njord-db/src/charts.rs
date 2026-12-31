@@ -182,6 +182,56 @@ async fn delete_chart(conn: &mut PgConnection, name: &str) -> Result<Option<i64>
     Ok((deleted > 0).then_some(features as i64))
 }
 
+/// Writes the chart row of `insert` in the caller's transaction and returns it, with no layers
+/// and zero features, and the feature count of the chart it replaced (`None` when there was none).
+///
+/// With `overwrite`, the chart of the same name and its features are deleted first; without it,
+/// an existing name is a duplicate key. Writers of one name take turns until their transactions
+/// end, so of two installs of the same chart the later one replaces the earlier.
+pub(crate) async fn write_chart(
+    conn: &mut PgConnection,
+    insert: &ChartInsert,
+    overwrite: bool,
+    unrestricted_producers: &[i32],
+) -> Result<(Chart, Option<i64>)> {
+    sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0));")
+        .bind(&insert.name)
+        .execute(&mut *conn)
+        .await?;
+    let before = if overwrite {
+        delete_chart(conn, &insert.name).await?
+    } else {
+        None
+    };
+    let covr = insert
+        .covr
+        .geometry
+        .as_ref()
+        .map(serde_json::to_string)
+        .transpose()?;
+    let restricted = restricted_sql("$8::jsonb", "$10");
+    let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+        "INSERT INTO charts (name, scale, file_name, updated, issued, zoom, covr, dsid_props,
+                             chart_txt, restricted)
+         VALUES ($1, $2, $3, $4, $5, $6, st_setsrid(st_geomfromgeojson($7), 4326), $8::jsonb, $9,
+                 {restricted})
+         RETURNING {CHART_COLUMNS};"
+    )))
+    .bind(&insert.name)
+    .bind(insert.scale)
+    .bind(&insert.file_name)
+    .bind(&insert.updated)
+    .bind(&insert.issued)
+    .bind(insert.zoom)
+    .bind(covr)
+    .bind(sqlx::types::Json(&insert.dsid_props))
+    .bind(sqlx::types::Json(&insert.chart_txt))
+    .bind(unrestricted_producers)
+    .fetch_one(&mut *conn)
+    .await?;
+    Ok((chart_from_row(&row, Vec::new(), 0)?, before))
+}
+
 impl Db {
     /// The chart named `name` (`GET /v1/chart?name=`), or `None` for an unknown name.
     ///
@@ -375,6 +425,9 @@ impl Db {
     /// Charts are in name order. A chart with any of the parts missing or blank is left out.
     /// `DSID_UPDN` is read with `->>`, so a number reads like a string.
     ///
+    /// A chart that has no features is listed with an empty key, which matches no revision: the
+    /// NOAA update job downloads it again, and can still delete it when NOAA has withdrawn it.
+    ///
     /// # Errors
     ///
     /// [`Error::Connection`](crate::Error::Connection) when no connection could be acquired,
@@ -382,7 +435,9 @@ impl Db {
     pub async fn chart_editions(&self) -> Result<ChartEditions> {
         let mut conn = self.conn().await?;
         let rows = sqlx::query(
-            "SELECT name, dsid_props->>'DSID_UPDN', updated, issued FROM charts ORDER BY name;",
+            "SELECT name, dsid_props->>'DSID_UPDN', updated, issued,
+                    EXISTS (SELECT 1 FROM features WHERE chart_name = charts.name)
+             FROM charts ORDER BY name;",
         )
         .fetch_all(&mut *conn)
         .await?;
@@ -392,13 +447,19 @@ impl Db {
             let updn: Option<String> = row.try_get(1)?;
             let updated: String = row.try_get(2)?;
             let issued: String = row.try_get(3)?;
+            let has_features: bool = row.try_get(4)?;
             let blank = |s: &str| s.trim().is_empty();
             if let Some(updn) = updn.filter(|u| !blank(u))
                 && !blank(&name)
                 && !blank(&updated)
                 && !blank(&issued)
             {
-                editions.insert(name, format!("{updn}:{updated}:{issued}"));
+                let key = if has_features {
+                    format!("{updn}:{updated}:{issued}")
+                } else {
+                    String::new()
+                };
+                editions.insert(name, key);
             }
         }
         Ok(ChartEditions { editions })
@@ -439,40 +500,10 @@ impl Db {
         overwrite: bool,
     ) -> Result<(Chart, Option<i64>)> {
         let mut tx = self.begin().await?;
-        let before = if overwrite {
-            delete_chart(&mut tx, &insert.name).await?
-        } else {
-            None
-        };
-        let covr = insert
-            .covr
-            .geometry
-            .as_ref()
-            .map(serde_json::to_string)
-            .transpose()?;
-        let restricted = restricted_sql("$8::jsonb", "$10");
-        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
-            "INSERT INTO charts (name, scale, file_name, updated, issued, zoom, covr, dsid_props,
-                                 chart_txt, restricted)
-             VALUES ($1, $2, $3, $4, $5, $6, st_setsrid(st_geomfromgeojson($7), 4326), $8::jsonb, $9,
-                     {restricted})
-             RETURNING {CHART_COLUMNS};"
-        )))
-        .bind(&insert.name)
-        .bind(insert.scale)
-        .bind(&insert.file_name)
-        .bind(&insert.updated)
-        .bind(&insert.issued)
-        .bind(insert.zoom)
-        .bind(covr)
-        .bind(sqlx::types::Json(&insert.dsid_props))
-        .bind(sqlx::types::Json(&insert.chart_txt))
-        .bind(self.unrestricted_producers())
-        .fetch_one(&mut *tx)
-        .await?;
-        let chart = chart_from_row(&row, Vec::new(), 0)?;
+        let written =
+            write_chart(&mut tx, insert, overwrite, self.unrestricted_producers()).await?;
         tx.commit().await?;
-        Ok((chart, before))
+        Ok(written)
     }
 
     /// Deletes the chart named `name` (`DSID_DSNM`) and its features, in one transaction, and

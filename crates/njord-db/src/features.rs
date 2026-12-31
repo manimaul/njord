@@ -1,10 +1,9 @@
 //! Feature rows: the feature routes' queries, the TOPMAR association lookup and the feature
 //! insert ingest uses.
 //!
-//! Ingest installs a chart as [`Db::insert_chart`] (overwrite) followed by one
-//! [`FeatureInstall`] transaction for its features, which is not retried and whose features are
-//! counted only once committed; [`Db::install_chart`] does both for a chart whose features are
-//! already read. Fixtures: `db/lnam_refs.json` and, after ingest, `s57/*/db_state.json`.
+//! Ingest installs a chart in one [`ChartInstall`] transaction, its row and its features
+//! together, which is not retried and whose features are counted only once committed;
+//! [`Db::install_chart`] is the same for a chart whose features are already read. Fixtures: `db/lnam_refs.json` and, after ingest, `s57/*/db_state.json`.
 
 use njord_model::{
     Chart, ChartInsert, FeatureRecord, JsonObject, LayerQueryResult, LayerQueryResultPage,
@@ -13,7 +12,7 @@ use serde_json::Value;
 use sqlx::postgres::{PgConnection, Postgres};
 use sqlx::{Row, Transaction};
 
-use crate::charts::lnam;
+use crate::charts::{lnam, write_chart};
 use crate::{Db, Error, Result};
 
 /// The `MINZ` prop when it reads as an `i32` (an integer number, or a string holding one), else 0.
@@ -129,21 +128,29 @@ fn id_windows(mut ranges: Vec<(i64, i64)>) -> Vec<(i64, i64)> {
     windows
 }
 
-/// The feature insert of one chart, in one transaction.
+/// The install of one chart, its row and its features, in one transaction.
 ///
-/// Dropping it without [`commit`](FeatureInstall::commit) rolls every insert back, which is how
-/// an aborted ingest leaves nothing behind. Start one with [`Db::begin_feature_install`].
-pub struct FeatureInstall {
+/// Until [`commit`](ChartInstall::commit) everyone else sees the chart it replaces, whole, or no
+/// chart. Dropping it uncommitted rolls all of it back, so an install that fails, is aborted or
+/// is killed never leaves a chart without features. Such a chart would claim its coverage in the
+/// tiles and hide the smaller-scale charts below it. Start one with [`Db::begin_chart_install`].
+pub struct ChartInstall {
     tx: Transaction<'static, Postgres>,
-    chart_name: String,
+    chart: Chart,
+    before: Option<i64>,
     inserted: u64,
     failed: bool,
 }
 
-impl FeatureInstall {
-    /// The chart the features belong to.
-    pub fn chart_name(&self) -> &str {
-        &self.chart_name
+impl ChartInstall {
+    /// The chart row being installed, with no layers and zero features.
+    pub fn chart(&self) -> &Chart {
+        &self.chart
+    }
+
+    /// The feature count of the chart this install replaces, `None` when it replaces none.
+    pub fn before(&self) -> Option<i64> {
+        self.before
     }
 
     /// Features inserted so far; nothing is visible to others until [`commit`](Self::commit).
@@ -161,13 +168,13 @@ impl FeatureInstall {
     ///
     /// [`Error::Sql`] when the insert fails, e.g. for bytes that are not WKB.
     pub async fn insert(&mut self, layer: &str, props: &JsonObject, wkb: &[u8]) -> Result<u64> {
-        let inserted = insert_feature(&mut self.tx, layer, &self.chart_name, wkb, props).await;
+        let inserted = insert_feature(&mut self.tx, layer, &self.chart.name, wkb, props).await;
         let n = inserted.inspect_err(|_| self.failed = true)?;
         self.inserted += n;
         Ok(n)
     }
 
-    /// Records `event` in this transaction, so it commits or rolls back with the features.
+    /// Records `event` in this transaction, so it commits or rolls back with the chart.
     ///
     /// # Errors
     ///
@@ -179,7 +186,7 @@ impl FeatureInstall {
             .inspect_err(|_| self.failed = true)
     }
 
-    /// Commits and returns the number of features installed: the count ingest reports.
+    /// Commits the chart and returns the number of features installed: the count ingest reports.
     ///
     /// The chart's `chart_layer_counts` rows are rewritten in the same transaction, so the layer
     /// totals change with the features or not at all.
@@ -192,14 +199,14 @@ impl FeatureInstall {
     pub async fn commit(mut self) -> Result<u64> {
         if self.failed {
             self.tx.rollback().await?;
-            return Err(Error::Aborted(self.chart_name));
+            return Err(Error::Aborted(self.chart.name));
         }
-        recount_chart_layers(&mut self.tx, &self.chart_name).await?;
+        recount_chart_layers(&mut self.tx, &self.chart.name).await?;
         self.tx.commit().await?;
         Ok(self.inserted)
     }
 
-    /// Rolls every insert back.
+    /// Rolls everything back: the chart this install would have replaced stays as it was.
     ///
     /// # Errors
     ///
@@ -219,43 +226,47 @@ pub struct InstalledChart {
 }
 
 impl Db {
-    /// Starts the feature install of `chart_name`, a chart row already written by
-    /// [`insert_chart`](Db::insert_chart).
+    /// Starts the install of `insert`, replacing the chart of the same name and its features.
+    ///
+    /// Installs of the same chart take turns: a second one waits here until the first ends.
     ///
     /// # Errors
     ///
-    /// [`Error::Connection`] when no connection could be acquired, [`Error::Sql`] when `BEGIN`
-    /// fails.
-    pub async fn begin_feature_install(&self, chart_name: &str) -> Result<FeatureInstall> {
-        Ok(FeatureInstall {
-            tx: self.begin().await?,
-            chart_name: chart_name.to_owned(),
+    /// [`Error::Connection`] when no connection could be acquired, and any error of
+    /// [`insert_chart`](Db::insert_chart) for a row that cannot be written. Nothing has changed
+    /// then.
+    pub async fn begin_chart_install(&self, insert: &ChartInsert) -> Result<ChartInstall> {
+        let mut tx = self.begin().await?;
+        let (chart, before) =
+            write_chart(&mut tx, insert, true, self.unrestricted_producers()).await?;
+        Ok(ChartInstall {
+            tx,
+            chart,
+            before,
             inserted: 0,
             failed: false,
         })
     }
 
-    /// Installs one read cell: its chart row, then its features.
+    /// Installs one read cell: its chart row and its features, in one [`ChartInstall`].
     ///
-    /// That is [`insert_chart`](Db::insert_chart) with overwrite, then every
-    /// `(layer, props, wkb)` in one [`FeatureInstall`]. Features without a geometry are the
-    /// caller's to skip; only made-valid geometries are passed in.
+    /// Features without a geometry are the caller's to skip; only made-valid geometries are
+    /// passed in.
     ///
     /// # Errors
     ///
-    /// Any error of [`insert_chart`](Db::insert_chart), [`FeatureInstall::insert`] or
-    /// [`FeatureInstall::commit`]. A failure after the chart row was written leaves the chart
-    /// without features.
+    /// Any error of [`begin_chart_install`](Db::begin_chart_install), [`ChartInstall::insert`] or
+    /// [`ChartInstall::commit`]. The chart of the same name, if there was one, is unchanged then.
     pub async fn install_chart<'a>(
         &self,
         insert: &ChartInsert,
         features: impl IntoIterator<Item = (&'a str, &'a JsonObject, &'a [u8])>,
     ) -> Result<InstalledChart> {
-        let chart = self.insert_chart(insert, true).await?;
-        let mut install = self.begin_feature_install(&chart.name).await?;
+        let mut install = self.begin_chart_install(insert).await?;
         for (layer, props, wkb) in features {
             install.insert(layer, props, wkb).await?;
         }
+        let chart = install.chart().clone();
         let feature_count = install.commit().await?;
         Ok(InstalledChart {
             chart,

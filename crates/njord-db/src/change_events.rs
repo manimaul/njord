@@ -3,7 +3,7 @@
 //!
 //! Rows are written by ingest, the chart handlers and the nuke, through
 //! [`record_change_event`] on whatever connection or transaction made the change, so a change
-//! and its record commit or roll back together ([`FeatureInstall::record`](crate::FeatureInstall::record)).
+//! and its record commit or roll back together ([`ChartInstall::record`](crate::ChartInstall::record)).
 //! Nothing deletes rows: a chart's history outlives the chart, and a nuke records itself
 //! ([`Db::truncate_all`] leaves the table alone).
 //!

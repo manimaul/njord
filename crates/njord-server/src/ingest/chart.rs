@@ -1,18 +1,19 @@
 //! S-57 cell ingest: unzip the claimed upload and install every `.000` cell in it.
 //!
-//! Each cell is read with GDAL (`njord-s57`) and installed as a chart row plus one feature
-//! transaction; progress goes through the status file. Afterwards the tile cache is cleared, the
+//! Each cell is read with GDAL (`njord-s57`) and installed as a chart row with its features, in
+//! one transaction; progress goes through the status file. Afterwards the tile cache is cleared, the
 //! lock released and the region export worker woken.
 //!
 //! - An unsafe zip entry aborts the extraction, and the upload is reported as a fatal `Error`.
-//! - A chart's features are one transaction, never retried, and counted only once committed; an
-//!   overwrite of an existing chart is one transaction in `njord-db`.
+//! - A chart and its features are one transaction ([`njord_db::ChartInstall`]), never retried,
+//!   and counted only once committed. Whatever interrupts it, a killed process included, the
+//!   chart it would have replaced stays as it was.
 //! - An ingest stops, rolling its chart back, when the lock stops naming this instance (the
 //!   operator's abort, `DELETE /v1/enc_save`).
 //! - Every cell's fate is recorded in the change history (`docs/change_reports.md`) with the
-//!   cause the zip's sidecar names ([`super::cause`]): a success inside the feature transaction,
-//!   so it commits with the features; a failure afterwards, with the change measured from what
-//!   the failure left (a chart row without features is `−before`). Cells an abort never reached
+//!   cause the zip's sidecar names ([`super::cause`]): a success inside the chart's transaction,
+//!   so it commits with the chart; a failure afterwards, with the change measured from what the
+//!   database then holds. Cells an abort never reached
 //!   are not recorded.
 //!
 //! GDAL datasets are `Send` but not `Sync`, so a cell is read on the blocking pool one layer at a
@@ -84,7 +85,7 @@ impl Upload<'_> {
 /// Does nothing when this instance does not hold the lock. The outcome, a completion report or a
 /// fatal error, is written to the status file; failures are not returned.
 pub async fn ingest(state: &AppState, claim_dir: &Path, zip_file: &str) {
-    if !state.lock.acquired() {
+    if !state.lock.still_acquired().await {
         tracing::info!("ingest noop {zip_file} - lock not acquired");
         return;
     }
@@ -92,7 +93,7 @@ pub async fn ingest(state: &AppState, claim_dir: &Path, zip_file: &str) {
         Ok(mut report) => {
             tracing::info!("ingestion complete {zip_file}");
             cleanup(state, claim_dir).await;
-            if !state.lock.acquired() {
+            if !state.lock.still_acquired().await {
                 report.abort();
             }
             state.status.write(&report.completion());
@@ -236,8 +237,8 @@ pub(super) async fn unzip(
     Ok(files)
 }
 
-/// Installs one cell: its chart row (overwriting a chart of the same name), then every layer's
-/// features in one transaction. Failures are recorded on the report under the `.000` file name,
+/// Installs one cell: its chart row (overwriting a chart of the same name) and every layer's
+/// features, in one transaction. Failures are recorded on the report under the `.000` file name,
 /// and every outcome in the change history.
 async fn install_cell(
     state: &AppState,
@@ -261,8 +262,8 @@ async fn install_cell(
             return;
         }
     };
-    let (chart, before) = match state.db.insert_chart_tracked(&insert, true).await {
-        Ok(inserted) => inserted,
+    let mut install = match state.db.begin_chart_install(&insert).await {
+        Ok(install) => install,
         Err(e) => {
             tracing::error!("{name}: chart insert: {e}");
             report.lock().unwrap().fail_chart(name, "chart insert");
@@ -272,9 +273,9 @@ async fn install_cell(
             return;
         }
     };
-    // From here the chart row is written and its old features are gone, so a failure leaves
-    // `after` at what the database holds (zero, unless something else wrote in between).
-    let chart_name = chart.name.clone();
+    let chart_name = install.chart().name.clone();
+    let before = install.before();
+    // Called after the rollback, so `after` is what the database holds without this install.
     let record_failed = |message: String| {
         let chart_name = chart_name.clone();
         async move {
@@ -294,20 +295,11 @@ async fn install_cell(
             upload.record(state, event).await;
         }
     };
-    let mut install = match state.db.begin_feature_install(&chart.name).await {
-        Ok(install) => install,
-        Err(e) => {
-            tracing::error!("{name}: {e}");
-            report.lock().unwrap().fail_chart(name, "chart insert");
-            record_failed(format!("chart insert: {e}")).await;
-            return;
-        }
-    };
     let mut cell = cell;
     let mut aborted = false;
     let mut failed: Option<String> = None;
     for layer in cell.inserted_layers() {
-        if !state.lock.acquired() {
+        if !state.lock.still_acquired().await {
             report.lock().unwrap().abort();
             aborted = true;
             break;
@@ -330,12 +322,12 @@ async fn install_cell(
             break;
         }
         let mut r = report.lock().unwrap();
-        r.add_pending(&chart.name, rows.len() as i64);
+        r.add_pending(&chart_name, rows.len() as i64);
         state.status.write(&r.progress());
     }
     drop(cell);
     if aborted || failed.is_some() {
-        report.lock().unwrap().drop_pending(&chart.name);
+        report.lock().unwrap().drop_pending(&chart_name);
         if let Err(e) = install.rollback().await {
             tracing::warn!("{name}: rollback: {e}");
         }
@@ -350,7 +342,7 @@ async fn install_cell(
     } else {
         let event = NewChangeEvent::installed(
             ChangeKind::Chart,
-            &chart.name,
+            &chart_name,
             before,
             install.inserted() as i64,
             upload.cause,
@@ -367,11 +359,11 @@ async fn install_cell(
             let mut r = report.lock().unwrap();
             match committed {
                 Ok(count) => {
-                    r.commit_pending(&chart.name, count as i64);
+                    r.commit_pending(&chart_name, count as i64);
                     None
                 }
                 Err(e) => {
-                    r.drop_pending(&chart.name);
+                    r.drop_pending(&chart_name);
                     r.fail_chart(name, &e.to_string());
                     Some(e.to_string())
                 }

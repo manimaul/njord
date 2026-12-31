@@ -76,6 +76,61 @@ async fn a_non_owner_may_clear_the_lock() {
     assert!(!owner.try_acquire().await);
 }
 
+/// Replaces the lock file by one that cannot be read as text, in one step, as an open file limit
+/// or a restarting storage server makes reads fail while the lock is held.
+fn make_unreadable(lock: &DistributedLock) {
+    replace(lock, &[0xff]);
+}
+
+fn replace(lock: &DistributedLock, content: &[u8]) {
+    let tmp = lock.path().with_extension("tmp");
+    std::fs::write(&tmp, content).unwrap();
+    std::fs::rename(&tmp, lock.path()).unwrap();
+}
+
+/// A failed read is no answer: the lock is neither held, lost nor free, and nobody takes it.
+#[tokio::test]
+async fn an_unreadable_lock_is_neither_lost_nor_free() {
+    let d = dir("unreadable");
+    let owner = Arc::new(lock(&d).with_patience(Duration::from_millis(50)));
+    let other = lock(&d).with_patience(Duration::from_millis(50));
+    assert!(owner.try_acquire().await);
+    make_unreadable(&owner);
+    assert!(!owner.acquired() && !owner.lost() && !owner.is_free());
+    assert!(!other.try_acquire().await);
+    assert_eq!(
+        std::fs::read(owner.path()).unwrap(),
+        [0xff],
+        "the lock was not taken over"
+    );
+    assert!(
+        !owner.still_acquired().await,
+        "given up when the patience runs out"
+    );
+
+    let status = IngestStatus::new(d.join("status.json"), owner.clone());
+    status.write(&WsMsg::Idle);
+    assert_eq!(status.read(), IngestStatus::idle_json(), "still written");
+}
+
+/// The holder waits for a lock it cannot read, then goes by what it says: an error that passes is
+/// not an abort, and an abort during the error is still seen.
+#[tokio::test]
+async fn the_holder_waits_for_an_unreadable_lock() {
+    for (name, cleared) in [("passes", false), ("aborted", true)] {
+        let d = dir(name);
+        let lock = lock(&d);
+        assert!(lock.try_acquire().await);
+        make_unreadable(&lock);
+        let content = if cleared { "" } else { lock.uuid() };
+        let (held, ()) = tokio::join!(lock.still_acquired(), async {
+            tokio::time::sleep(Duration::from_millis(100)).await;
+            replace(&lock, content.as_bytes());
+        });
+        assert_eq!(held, !cleared, "{name}");
+    }
+}
+
 /// Instances racing on one file settle on exactly one holder, and the settle re-read makes
 /// every loser report failure.
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]

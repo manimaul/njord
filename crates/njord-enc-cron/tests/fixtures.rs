@@ -194,6 +194,35 @@ fn cells(entries: &[&EncCatalogEntry]) -> Value {
     json!(entries.iter().map(|e| e.cell.as_str()).collect::<Vec<_>>())
 }
 
+/// The server lists a chart it holds without features with an empty edition: the chart is fetched
+/// again, and one that NOAA has withdrawn is still an orphan to delete.
+#[test]
+fn a_chart_with_an_empty_edition_is_stale_and_can_be_an_orphan() {
+    let all = cases("enc_cron/selection.json");
+    let case = all
+        .iter()
+        .find(|c| c["input"]["op"] == "selectStale")
+        .unwrap();
+    let c: SelectionCase = serde_json::from_value(case["input"].clone()).unwrap();
+    let catalog: Vec<EncCatalogEntry> = c.catalog.iter().map(EntryIn::entry).collect();
+    let config = config(Path::new("/unused"));
+    let current = catalog.iter().find(|e| e.revision_key().is_some()).unwrap();
+    let name = current.chart_name();
+    let mut have = c.have.clone();
+    let stale = |have: &_| {
+        select_stale(&catalog, have, &config)
+            .iter()
+            .any(|e| e.chart_name() == name)
+    };
+    have.insert(name.clone(), current.revision_key().unwrap());
+    assert!(!stale(&have), "up to date");
+    have.insert(name.clone(), String::new());
+    assert!(stale(&have));
+
+    have.insert("US9GONE1.000".into(), String::new());
+    assert!(select_orphans(&catalog, &have).contains(&"US9GONE1.000".to_owned()));
+}
+
 #[test]
 fn selection_logic_matches_the_committed_table() {
     let mut failures = Failures::default();

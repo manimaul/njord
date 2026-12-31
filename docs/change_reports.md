@@ -46,7 +46,7 @@ A **change event** is one row per chart or base map per action:
 
 An error also stores what was **attempted** (`new`, `update`, `delete` or `nuke`) and the failure message, so the Errors total can be broken down the same way as the Actions total.
 
-The feature count change on an error is measured because a failed install is not always free of side effects. `Db::insert_chart` commits the chart row (and deletes the old features) in its own transaction, and the features go in a second transaction (`njord-server/src/ingest/chart.rs` `install_cell`). If that second transaction fails or the ingest is aborted, the chart is left with zero features. The report should show `−before` in that case, not 0.
+The feature count change on an error is measured because a failed change is not always free of side effects: a base map load that is aborted has already replaced part of its rows (§5.4). A failed or aborted chart install has none. The chart row and its features are one transaction (`njord_db::ChartInstall`), so the previous chart stays as it was and the change is 0. Events recorded before that (until December 2026) can show `−before`: the features were then a second transaction, and a chart whose install failed was left with none.
 
 **`POST /v1/chart` is recorded.** It inserts a chart row with no features, so the chart has a feature count of 0 afterwards: an Admin `new` with change `0` when no chart of that name existed, or an Admin `update` with change `−before` when it replaced one.
 
@@ -133,7 +133,7 @@ The UI turns these into display text ("NOAA ENC Cron", "New"…), so the wire va
 
 `install_cell` already knows each chart's fate. Record one event per cell:
 
-- **Success:** write the event *inside* the feature-install transaction, just before `commit`. The change and its record then commit or roll back together. This needs a small `FeatureInstall::record(&NewChangeEvent)` in `njord-db/src/features.rs`, because the transaction is owned there.
+- **Success:** write the event *inside* the chart's install transaction, just before `commit`. The change and its record then commit or roll back together. This needs a small `ChartInstall::record(&NewChangeEvent)` in `njord-db/src/features.rs`, because the transaction is owned there.
 - **Failure** (failed to open, `chart_insert` error, chart insert, feature insert or commit failure, or an abort after the lock was lost): after the rollback, query `feature_count(chart)` for `after` and write an `error` event in its own statement. `attempted` is `new` or `update`, based on `before`. A cell that failed to open has no `DSID_DSNM`, so its `.000` file name is used, as `Report::fail_chart` does today.
 - An aborted ingest records its in-flight cells as errors with the message `aborted`. Cells that had not started are not recorded.
 
@@ -196,7 +196,7 @@ Both routes are **signed** (`handlers::Signed`), like `DELETE /v1/chart` and `/v
 | Layer | Test |
 |---|---|
 | `njord-model` | serde round trips and wire values for each enum (`noaa_enc_cron`, `base_map`, `nuke`) |
-| `njord-db` (`tests/change_events.rs`) | day aggregation and paging over 30 synthetic days; a 31-item day paged by 10 (whole-day counts on every page, the pages concatenate to the full list, a page past the end is empty, page and size clamped); `insert_chart` returns `None`, then `Some(n)`; the `delete_chart` count; `truncate_all` returns the count and leaves `change_events` alone; an event written in a rolled-back `FeatureInstall` does not persist; `day` is the UTC date of `occurred_at` under a non-UTC session time zone |
+| `njord-db` (`tests/change_events.rs`) | day aggregation and paging over 30 synthetic days; a 31-item day paged by 10 (whole-day counts on every page, the pages concatenate to the full list, a page past the end is empty, page and size clamped); `insert_chart` returns `None`, then `Some(n)`; the `delete_chart` count; `truncate_all` returns the count and leaves `change_events` alone; an event written in a rolled-back `ChartInstall` does not persist; `day` is the UTC date of `occurred_at` under a non-UTC session time zone |
 | `njord-server` ingest | Fixture `US5WA22M` installed → `new +n`. Same zip again → `update 0`. Signed delete → `delete −n`. `POST /v1/chart` of a new name → `new 0`; of an installed chart → `update −n`. A zip holding a corrupt `.000` → `error`, attempted `new`. Sidecar present, absent, and missing with an `enc_bundle-` name → the cause in each case. A Natural Earth fixture → a `base_map` event. Nuke → one `nuke` event with `−(all features)` and every earlier event still present |
 | `njord-server` routes | both routes 401 unsigned; signed `page` and `date` answers; 400 for a malformed date or page; 404 for an empty day; a report page past the end keeps the counts with no items |
 | `njord-enc-cron` | sidecar written before the zip; `cause=noaa_enc_cron` sent on delete |

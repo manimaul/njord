@@ -26,7 +26,7 @@ use flate2::read::DeflateDecoder;
 use flate2::write::DeflateEncoder;
 
 use crate::cell::{
-    MIN_LEVEL, NO_HAZARD, NO_OVERHEAD, TILE_AREA, TILE_CELLS, TileId, UNKNOWN, to_cells,
+    MIN_LEVEL, NO_HAZARD, NO_LIMIT, NO_OVERHEAD, TILE_AREA, TILE_CELLS, TileId, UNKNOWN, to_cells,
 };
 
 /// The root level of the packs of the fine levels, 10 to 14.
@@ -34,7 +34,7 @@ pub const FINE_ROOT: u8 = 10;
 /// The root level of the packs of the coarse levels, 8 and 9.
 pub const COARSE_ROOT: u8 = 6;
 
-const MAGIC: &[u8; 4] = b"NRG1";
+const MAGIC: &[u8; 4] = b"NRG2";
 const ENTRY_BYTES: usize = 21;
 /// More tiles than any pack holds (341), to refuse a damaged file before reading it.
 const MAX_TILES: usize = 4096;
@@ -88,15 +88,22 @@ pub struct Tile {
     /// the depth there with hazards counted. The coarse search reads it, so that a channel narrower
     /// than a coarse cell is not closed by its banks.
     pub best: Plane,
+    /// The greatest depth there may be anywhere the cell is shallowest: the deep end of the depth
+    /// area's range where a large scale chart says it, and [`crate::cell::NO_LIMIT`] elsewhere.
+    /// Water that is too shallow even by this is certainly too shallow.
+    pub deepest: Plane,
+    /// The greatest [`deepest`](Self::deepest), with hazards counted where they are and not in
+    /// their standoff, over the finest cells in the cell: whether there may be a way through, as [`best`](Self::best) says whether there is one.
+    pub best_deepest: Plane,
     /// The least depth over a hazard whose standoff reaches into the cell.
     pub hazard: Plane,
-    /// The distance to land or unknown water, in quarters of a cell, up to
+    /// The distance to land, in quarters of a cell, up to
     /// [`crate::raster::PAD`] cells.
     pub land: Plane,
     /// The least clearance under what crosses over the cell ([`crate::cell::overhead_code`]).
     pub overhead: Plane,
     /// The areas the cell lies in ([`crate::cell::flag`]); of finer cells, the ones at least two of
-    /// the four lie in.
+    /// the four lie in, and [`crate::cell::flag::HAZARD`] when any of them has it.
     pub flags: Plane,
     /// The distance to the edge of the channel the cell lies in, in quarters of a cell. 0 outside
     /// a channel.
@@ -109,8 +116,10 @@ impl Tile {
         Tile {
             depth: Plane::Same(UNKNOWN),
             best: Plane::Same(UNKNOWN),
+            deepest: Plane::Same(NO_LIMIT),
+            best_deepest: Plane::Same(NO_LIMIT),
             hazard: Plane::Same(NO_HAZARD),
-            land: Plane::Same(0),
+            land: Plane::Same((crate::raster::PAD * 4) as u8),
             overhead: Plane::Same(NO_OVERHEAD),
             flags: Plane::Same(0),
             edge: Plane::Same(0),
@@ -118,10 +127,12 @@ impl Tile {
     }
 
     /// The planes in the order they are stored in.
-    pub fn planes(&self) -> [&Plane; 7] {
+    pub fn planes(&self) -> [&Plane; 9] {
         [
             &self.depth,
             &self.best,
+            &self.deepest,
+            &self.best_deepest,
             &self.hazard,
             &self.land,
             &self.overhead,
@@ -130,11 +141,23 @@ impl Tile {
         ]
     }
 
-    fn from_planes(planes: [Plane; 7]) -> Tile {
-        let [depth, best, hazard, land, overhead, flags, edge] = planes;
+    fn from_planes(planes: [Plane; 9]) -> Tile {
+        let [
+            depth,
+            best,
+            deepest,
+            best_deepest,
+            hazard,
+            land,
+            overhead,
+            flags,
+            edge,
+        ] = planes;
         Tile {
             depth,
             best,
+            deepest,
+            best_deepest,
             hazard,
             land,
             overhead,
@@ -175,7 +198,7 @@ impl Tile {
     ///
     /// [`io::ErrorKind::InvalidData`] or an unexpected end when `bytes` are not one.
     pub fn decode(mut bytes: &[u8]) -> io::Result<Tile> {
-        let mut planes = [const { Plane::Same(0) }; 7];
+        let mut planes = [const { Plane::Same(0) }; 9];
         for plane in &mut planes {
             *plane = match take::<1>(&mut bytes)? {
                 [0] => Plane::Same(take::<1>(&mut bytes)?[0]),

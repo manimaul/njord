@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 use njord_db::Db;
 use njord_db::sqlx;
 use njord_router::cell::{MAX_LEVEL, TILE_CELLS, TileId, code_depth, to_cells};
-use njord_router::cost::Budget;
+use njord_router::cost::{Budget, Rules};
 use njord_router::search::{along, routes};
 use njord_router::store::Grid;
 use njord_server::AppState;
@@ -204,12 +204,8 @@ async fn a_route_over_a_real_chart_crosses_no_hazard() {
             .iter()
             .map(|p| (p.longitude, p.latitude))
             .collect();
-        let score = along(&grid, &line).unwrap();
-        assert!(
-            score.shallowest >= 2.3 && score.shallowest_hazard >= 2.3,
-            "{score:?}"
-        );
-        assert_eq!(score.forbidden_meters, 0.0);
+        let score = along(&grid, &Rules::new(Some(1.8), None), &line).unwrap();
+        assert_eq!(score.blocked_meters, 0.0, "{score:?}");
     }
 }
 

@@ -117,11 +117,11 @@ async fn a_refusal_has_its_status_and_its_code() {
     let grid = sea(vec![]);
     let service = serve(Some(&grid), json!({}));
     let signature = service.signature();
-    let far = serde_json::to_string(&request((0.0, 0.0), (20_000.0, 0.0))).unwrap();
+    let far = serde_json::to_string(&request((0.0, 0.0), (1_500_000.0, 0.0))).unwrap();
     for (body, status, code) in [
         ("{".to_owned(), StatusCode::BAD_REQUEST, "invalidRequest"),
         ("{}".to_owned(), StatusCode::BAD_REQUEST, "invalidRequest"),
-        (far, StatusCode::UNPROCESSABLE_ENTITY, "uncharted"),
+        (far, StatusCode::UNPROCESSABLE_ENTITY, "tooFar"),
     ] {
         let response = service.post(Some(&signature), body).await;
         assert_eq!(response.status(), status);

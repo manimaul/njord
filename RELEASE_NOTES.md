@@ -4,8 +4,9 @@
 
 - **Automatic routes: `POST /v1/route`** (`docs/AUTO_ROUTE.md`). A new service, `njord-router`, finds up to
   three clearly different routes between two positions for a draft and a height. It keeps clear of land,
-  shoals, hazards, low bridges, separation zones and closed areas, and out of traffic lanes. It takes the
-  admin signature.
+  shoals, hazards, low bridges and closed areas. Only what a large scale chart shows to be too shallow
+  closes a way: elsewhere it does its best, and says how much of a route is doubtful or uncharted. It takes
+  the admin signature.
   - `njord-ingest` builds the grid it searches when `enableRoutingGrid` is on, and after a chart update
     draws only what changed. It is **off by default and in both environments**.
   - The image has the new binary. Nothing runs it until `cargo xtask --execute apply router`.

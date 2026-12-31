@@ -5,12 +5,14 @@ mod common;
 use std::time::Duration;
 
 use common::*;
+use geo_types::Geometry;
 use njord_model::RouteErrorCode;
 use njord_router::cell::{MAX_LEVEL, TILE_CELLS, TileId, code_depth, to_cells};
 use njord_router::cost::Stop;
 use njord_router::pack::write_generation;
+use njord_router::raster::ChartObject;
 use njord_router::search::{Failure, routes};
-use serde_json::json;
+use serde_json::{Value, json};
 
 const WEST: (f64, f64) = (-4000.0, 0.0);
 const EAST: (f64, f64) = (4000.0, 0.0);
@@ -26,7 +28,7 @@ fn open_water_is_one_straight_leg() {
     assert_eq!(routes.len(), 1, "there is no second way through open water");
     assert_eq!(routes[0].points.len(), 2);
     assert!((routes[0].distance_meters - 8000.0).abs() < 20.0);
-    assert_eq!(routes[0].shallowest_meters, 30.0);
+    assert_eq!(routes[0].shallowest_meters, Some(30.0));
     assert_eq!(routes[0].relative_cost, 1.0);
     let asked = request(WEST, EAST);
     assert_eq!(routes[0].points, [asked.start, asked.end]);
@@ -102,7 +104,7 @@ fn the_draft_decides_what_is_too_shallow() {
                 "sea",
                 "DEPARE",
                 area(-200.0, -HALF, 200.0, 3600.0),
-                json!({"DRVAL1": 4.0}),
+                json!({"DRVAL1": 4.0, "DRVAL2": 4.5}),
             ),
             object(
                 "sea",
@@ -114,15 +116,19 @@ fn the_draft_decides_what_is_too_shallow() {
     );
     asked.draft = Some(1.0);
     assert!(
-        bar.best(&asked).0.shallowest_meters < 5.0,
+        bar.best(&asked).0.shallowest_meters < Some(5.0),
         "1 m of draft crosses the bar"
     );
     asked.draft = Some(4.0);
     let (route, _) = bar.best(&asked);
-    assert_eq!(route.shallowest_meters, 30.0, "4 m of draft goes round it");
+    assert_eq!(
+        route.shallowest_meters,
+        Some(30.0),
+        "4 m of draft goes round it"
+    );
     // Without a draft the least depth is 5 m.
     asked.draft = None;
-    assert_eq!(bar.best(&asked).0.shallowest_meters, 30.0);
+    assert_eq!(bar.best(&asked).0.shallowest_meters, Some(30.0));
 }
 
 #[test]
@@ -150,14 +156,24 @@ fn at_meters(x: f64) -> (f64, f64) {
 }
 
 #[test]
-fn a_separation_zone_is_never_crossed() {
-    let sea = sea(vec![(
-        "TSEZNE",
-        area(-3000.0, -300.0, 2000.0, 300.0),
-        json!({}),
-    )]);
-    let (_, places) = sea.best(&request((0.0, -2000.0), (0.0, 2000.0)));
-    assert_eq!(inside(&places, -3000.0, -300.0, 2000.0, 300.0), 0.0);
+fn a_separation_zone_is_crossed_with_its_lanes() {
+    let sea = sea(vec![
+        (
+            "TSSLPT",
+            area(-HALF, 200.0, HALF, 700.0),
+            json!({"ORIENT": 270}),
+        ),
+        ("TSEZNE", area(-HALF, -200.0, HALF, 200.0), json!({})),
+        (
+            "TSSLPT",
+            area(-HALF, -700.0, HALF, -200.0),
+            json!({"ORIENT": 90}),
+        ),
+    ]);
+    let (route, places) = sea.best(&request((0.0, -2000.0), (0.0, 2000.0)));
+    assert!(route.distance_meters < 4010.0, "straight across");
+    assert!(inside(&places, -HALF, -200.0, HALF, 200.0) > 390.0);
+    assert!((route.lane_meters - 1400.0).abs() < 30.0);
 }
 
 #[test]
@@ -172,16 +188,16 @@ fn an_area_that_may_not_be_entered_is_gone_round() {
 }
 
 #[test]
-fn a_traffic_lane_is_crossed_nearly_square() {
+fn a_traffic_lane_is_crossed_where_that_is_shorter() {
+    // Round the end of the lane it is more than twice as far.
     let sea = sea(vec![(
         "TSSLPT",
-        area(-HALF, -500.0, HALF, 500.0),
+        area(-3000.0, -500.0, 3000.0, 500.0),
         json!({"ORIENT": 90}),
     )]);
-    let (route, places) = sea.best(&request((-3000.0, -2500.0), (3000.0, 2500.0)));
-    // Straight across the corner would be 1560 m in the lane; square is 1000 m.
-    assert!(inside(&places, -HALF, -500.0, HALF, 500.0) < 1100.0);
-    assert!(route.lane_meters < 1100.0);
+    let (route, _) = sea.best(&request((-500.0, -1000.0), (500.0, 1000.0)));
+    assert!(route.distance_meters < 2300.0, "{}", route.distance_meters);
+    assert!(route.lane_meters > 990.0);
 }
 
 #[test]
@@ -229,8 +245,11 @@ fn a_bridge_is_passed_only_where_the_mast_fits() {
     assert_eq!(route.lowest_overhead_meters, Some(40.0));
     asked.height = Some(9.0);
     assert_eq!(sea.best(&asked).0.lowest_overhead_meters, Some(12.0));
+    // Nothing is known of the part in the north. It is the last resort, and the answer says 0.
     asked.height = Some(60.0);
-    assert_eq!(refusal(sea.routes(&asked)), RouteErrorCode::NoRoute);
+    let (route, places) = sea.best(&asked);
+    assert!(places.iter().any(|p| p.0.abs() < 20.0 && p.1 > 2500.0));
+    assert_eq!(route.lowest_overhead_meters, Some(0.0));
     // Of a height nobody gave, the answer says how low the bridge is.
     asked.height = None;
     assert_eq!(sea.best(&asked).0.lowest_overhead_meters, Some(12.0));
@@ -247,13 +266,13 @@ fn a_channel_is_followed_near_its_middle() {
                 "sea",
                 "DEPARE",
                 area(-HALF, 60.0, HALF, HALF),
-                json!({"DRVAL1": 0.0}),
+                json!({"DRVAL1": 0.0, "DRVAL2": 1.8}),
             ),
             object(
                 "sea",
                 "DEPARE",
                 area(-HALF, -HALF, HALF, -60.0),
-                json!({"DRVAL1": 0.0}),
+                json!({"DRVAL1": 0.0, "DRVAL2": 1.8}),
             ),
             object(
                 "sea",
@@ -280,7 +299,12 @@ fn the_most_detailed_chart_decides() {
         ],
         &[
             object("coast", "DEPARE", whole, json!({"DRVAL1": 30.0})),
-            object("harbor", "DEPARE", harbor, json!({"DRVAL1": 1.0})),
+            object(
+                "harbor",
+                "DEPARE",
+                harbor,
+                json!({"DRVAL1": 1.0, "DRVAL2": 1.8}),
+            ),
             // Under the harbor chart, which knows better: nothing is there.
             object(
                 "coast",
@@ -291,7 +315,7 @@ fn the_most_detailed_chart_decides() {
         ],
     );
     let (route, places) = grid.best(&request(WEST, EAST));
-    assert_eq!(route.shallowest_meters, 30.0);
+    assert_eq!(route.shallowest_meters, Some(30.0));
     assert_eq!(inside(&places, -990.0, -990.0, 990.0, 990.0), 0.0);
     // The water of the harbor chart is 1 m deep where the coast chart has land.
     let position = at(700.0, 0.0);
@@ -321,7 +345,7 @@ fn an_end_is_moved_to_water_only_when_some_is_near() {
     ]);
     let near = sea.best(&request((-3100.0, 0.0), EAST)).0;
     assert_eq!(near.points[0], request((-3100.0, 0.0), EAST).start);
-    assert!(near.shallowest_meters > 0.0);
+    assert_eq!(near.doubtful_meters + near.uncharted_meters, 0.0);
     assert_eq!(
         refusal(sea.routes(&request((-4000.0, 0.0), EAST))),
         RouteErrorCode::StartNotNavigable
@@ -334,18 +358,18 @@ fn an_end_is_moved_to_water_only_when_some_is_near() {
 
 #[test]
 fn what_cannot_be_searched_is_refused_with_the_reason() {
-    let sea = sea(vec![(
-        "LNDARE",
-        area(-200.0, -HALF, 200.0, HALF),
-        json!({}),
-    )]);
+    let sea = lake(vec![
+        object(
+            "sea",
+            "DEPARE",
+            area(-HALF, -HALF, HALF, HALF),
+            json!({"DRVAL1": 30.0}),
+        ),
+        object("sea", "LNDARE", area(-200.0, -HALF, 200.0, HALF), json!({})),
+    ]);
     assert_eq!(
         refusal(sea.routes(&request(WEST, EAST))),
         RouteErrorCode::NoRoute
-    );
-    assert_eq!(
-        refusal(sea.routes(&request(EAST, (20_000.0, 0.0)))),
-        RouteErrorCode::Uncharted
     );
     assert_eq!(
         refusal(sea.routes(&request(EAST, (1_500_000.0, 0.0)))),
@@ -381,4 +405,140 @@ fn a_new_generation_drops_the_cached_grid() {
     write_generation(&sea.dir, "2").unwrap();
     assert!(sea.grid.refresh());
     assert_eq!(sea.grid.stats().bytes, 0);
+}
+
+#[test]
+fn a_hazard_closes_only_its_own_place() {
+    // A passage 60 m wide with a dolphin at each side, closer than hazards are passed otherwise.
+    let gate = |extra: Vec<(&'static str, Geometry, Value)>| {
+        let mut objects = vec![
+            ("LNDARE", area(-200.0, 30.0, 200.0, HALF), json!({})),
+            ("LNDARE", area(-200.0, -HALF, 200.0, -30.0), json!({})),
+            ("OBSTRN", point(0.0, 25.0), json!({})),
+            ("OBSTRN", point(0.0, -25.0), json!({})),
+        ];
+        objects.extend(extra);
+        sea(objects)
+    };
+    let (route, places) = gate(vec![]).best(&request(WEST, EAST));
+    assert!(inside(&places, -200.0, -30.0, 200.0, 30.0) > 390.0);
+    assert!(closest(&places, (0.0, 25.0)) > 10.0);
+    assert!(route.doubtful_meters > 40.0, "and the answer says so");
+    // A boom right across it closes it.
+    let boom = line(&[(0.0, -40.0), (0.0, 40.0)]);
+    let (_, places) = gate(vec![("OBSTRN", boom, json!({}))]).best(&request(WEST, EAST));
+    assert_eq!(inside(&places, -200.0, -30.0, 200.0, 30.0), 0.0);
+}
+
+/// The grid of `objects` on a 1:12000 chart named `sea`, with land all around it on another.
+fn lake(mut objects: Vec<ChartObject>) -> TestGrid {
+    let around = area(-1.9 * HALF, -1.9 * HALF, 1.9 * HALF, 1.9 * HALF);
+    objects.push(object("coast", "LNDARE", around.clone(), json!({})));
+    draw(
+        &[
+            chart("coast", 180_000, around),
+            chart("sea", 12_000, area(-HALF, -HALF, HALF, HALF)),
+        ],
+        &objects,
+    )
+}
+
+/// A sea with a bar across it whose charted depth is from 1.8 to 5.4 m, on a chart of `scale`, and
+/// in the north a gap of deep water from `gap` on.
+fn bar(scale: i32, range: [f64; 2], gap: f64) -> TestGrid {
+    let whole = area(-HALF, -HALF, HALF, HALF);
+    let deep = |west, south, east, north| {
+        object(
+            "sea",
+            "DEPARE",
+            area(west, south, east, north),
+            json!({"DRVAL1": 30.0, "DRVAL2": 50.0}),
+        )
+    };
+    draw(
+        &[chart("sea", scale, whole)],
+        &[
+            deep(-HALF, -HALF, -200.0, HALF),
+            deep(200.0, -HALF, HALF, HALF),
+            deep(-200.0, gap, 200.0, HALF),
+            object(
+                "sea",
+                "DEPARE",
+                area(-200.0, -HALF, 200.0, gap),
+                json!({"DRVAL1": range[0], "DRVAL2": range[1]}),
+            ),
+        ],
+    )
+}
+
+#[test]
+fn water_that_may_be_deep_enough_is_the_last_resort_and_not_a_refusal() {
+    // 2 m of draft needs 2.5 m.
+    let asked = request(WEST, EAST);
+    let (route, _) = bar(12_000, [1.8, 5.4], HALF).best(&asked);
+    assert!((route.doubtful_meters - 400.0).abs() < 30.0);
+    assert_eq!(route.shallowest_meters, Some(1.8));
+    // With deep water not far away it goes there.
+    let (route, _) = bar(12_000, [1.8, 5.4], 1000.0).best(&asked);
+    assert_eq!(route.doubtful_meters, 0.0);
+    assert_eq!(route.shallowest_meters, Some(30.0));
+}
+
+#[test]
+fn only_a_large_scale_chart_closes_water_that_is_too_shallow() {
+    let asked = request(WEST, EAST);
+    let depths = |west, east, range: [f64; 2]| {
+        let props = json!({"DRVAL1": range[0], "DRVAL2": range[1]});
+        object("sea", "DEPARE", area(west, -HALF, east, HALF), props)
+    };
+    let large = lake(vec![
+        depths(-HALF, -200.0, [30.0, 50.0]),
+        depths(-200.0, 200.0, [0.0, 1.8]),
+        depths(200.0, HALF, [30.0, 50.0]),
+    ]);
+    assert_eq!(refusal(large.routes(&asked)), RouteErrorCode::NoRoute);
+    let (route, _) = bar(180_000, [0.0, 1.8], HALF).best(&asked);
+    assert!(route.doubtful_meters > 400.0);
+}
+
+#[test]
+fn uncharted_water_is_no_reason_to_refuse() {
+    // From the chart into the open, and between two places no chart covers.
+    let sea = sea(vec![]);
+    let (route, _) = sea.best(&request(EAST, (20_000.0, 0.0)));
+    assert!((route.uncharted_meters - 15_000.0).abs() < 300.0);
+    assert_eq!(route.shallowest_meters, Some(30.0));
+    let (route, _) = sea.best(&request((30_000.0, 0.0), (35_000.0, 0.0)));
+    assert!(route.uncharted_meters > 4900.0);
+    assert_eq!(route.shallowest_meters, None);
+    // An unsurveyed area is gone round where there is charted water beside it.
+    let hole = draw(
+        &[chart("sea", 12_000, area(-HALF, -HALF, HALF, HALF))],
+        &[
+            object(
+                "sea",
+                "DEPARE",
+                area(-HALF, -HALF, HALF, HALF),
+                json!({"DRVAL1": 30.0}),
+            ),
+            object(
+                "sea",
+                "UNSARE",
+                area(-500.0, -500.0, 500.0, 500.0),
+                json!({}),
+            ),
+        ],
+    );
+    let (route, _) = hole.best(&request(WEST, EAST));
+    assert_eq!(route.uncharted_meters, 0.0);
+}
+
+#[test]
+fn a_gap_narrower_than_the_distance_kept_from_land_is_still_a_way() {
+    let sea = sea(vec![
+        ("LNDARE", area(-200.0, 20.0, 200.0, HALF), json!({})),
+        ("LNDARE", area(-200.0, -HALF, 200.0, -20.0), json!({})),
+    ]);
+    let (_, places) = sea.best(&request(WEST, EAST));
+    assert!(inside(&places, -200.0, -20.0, 200.0, 20.0) > 390.0);
 }

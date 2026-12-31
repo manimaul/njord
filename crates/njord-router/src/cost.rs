@@ -12,8 +12,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 
 use crate::cell::{
-    TILE_AREA, TILE_CELLS, TileId, UNKNOWN, cell_meters, code_depth, code_overhead, flag,
-    to_degrees,
+    TILE_AREA, TILE_CELLS, TileId, UNKNOWN, UNKNOWN_OVERHEAD, cell_meters, code_depth,
+    code_overhead, flag, to_degrees,
 };
 use crate::pack::Tile;
 use crate::raster::distances;
@@ -26,6 +26,10 @@ pub const OPEN: u8 = 16;
 /// The least cost there is, along the edge of a traffic lane: what an estimate of the way ahead
 /// must assume to never be too high.
 pub const LEAST: u8 = 15;
+/// From this cost on a cell is a last resort: water that may be too shallow, or has no charted
+/// depth, a place within [`LAND_STANDOFF`] of land or the standoff of a hazard, or one under something of unknown clearance.
+/// Every other cell costs less, whatever comes together in it.
+pub const STEEP: u8 = 160;
 
 /// The least depth used without a draft, in meters, as the apps' own search has it.
 const DEFAULT_DEPTH: f64 = 5.0;
@@ -34,19 +38,33 @@ const UNDER_KEEL_SHARE: f64 = 0.2;
 const LEAST_UNDER_KEEL: f64 = 0.5;
 /// The air kept above the mast, in meters.
 const ABOVE_MAST: f64 = 1.0;
-/// Closer to land than this is blocked, in meters.
+/// The cost of water whose charted range begins too shallow, and may still be deep enough.
+const DOUBTFUL_FACTOR: f64 = 10.0;
+/// The cost of water no chart gives a depth for.
+const UNCHARTED_FACTOR: f64 = 12.0;
+/// Closer to land than this is a last resort, in meters, and its cost.
 const LAND_STANDOFF: f64 = 25.0;
+const LAND_STANDOFF_FACTOR: f64 = 10.0;
+/// The cost of a place within the standoff of a hazard, beside the hazard itself.
+const HAZARD_STANDOFF_FACTOR: f64 = 12.0;
+/// The cost of passing under something charted without its clearance, for a vessel of known height.
+const UNKNOWN_OVERHEAD_FACTOR: f64 = 10.0;
+/// The cost, to the coarse search, of a cell with something too low over a part of it.
+const PARTLY_LOW_FACTOR: f64 = 3.0;
 /// Closer than this to land or to water too shallow costs more, in meters.
 const PREFERRED_CLEARANCE: f64 = 100.0;
 /// What the least usable depth, and the closest usable distance to an edge, add to a cost of 1.
 /// Both fade: the first to nothing at twice the least depth, the second at the preferred clearance.
 const SHALLOW_EXTRA: f64 = 2.0;
 const NEAR_EDGE_EXTRA: f64 = 2.0;
-/// The cost of a traffic lane. The cheapest way across a strip that costs three times as much
-/// enters it at most 20° off square.
-const LANE_FACTOR: f64 = 3.0;
-/// The cost of an area where entry is restricted, or that is to be avoided.
-const CAUTION_FACTOR: f64 = 2.0;
+/// The cost of a traffic lane or a separation zone. A vessel may cross them, and does where that is
+/// the shorter way; where it costs little, a route goes round or beside them.
+const LANE_FACTOR: f64 = 1.2;
+/// The cost of an area that is to be avoided.
+const AVOID_FACTOR: f64 = 2.0;
+/// The cost of an area where entry is restricted. It is little, because the charts mark whole
+/// regions so in which all traffic is regulated, all of Puget Sound for one.
+const RESTRICTED_FACTOR: f64 = 1.1;
 /// What being at the edge of a channel adds to a cost of 1, and the distance from the edge at which
 /// half of it is left, in meters.
 const CHANNEL_EDGE_EXTRA: f64 = 0.6;
@@ -55,7 +73,8 @@ const CHANNEL_HALF_DISTANCE: f64 = 20.0;
 /// The water one vessel can use.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Rules {
-    /// The least depth it can cross, in meters.
+    /// The depth it needs, in meters. Water that may be shallower is crossed only where there is no
+    /// better way, and water that certainly is, never.
     pub least_depth: f64,
     /// The least clearance it fits under, in meters; `None` when its height is not known.
     pub least_overhead: Option<f64>,
@@ -70,6 +89,13 @@ impl Rules {
             }),
             least_overhead: height.map(|h| h + ABOVE_MAST),
         }
+    }
+
+    /// The least [`crate::cell::depth_code`] that is deep enough.
+    pub fn least_code(&self) -> u8 {
+        (2..=254)
+            .find(|&code| code_depth(code) >= self.least_depth)
+            .unwrap_or(255)
     }
 }
 
@@ -158,7 +184,7 @@ pub enum View {
 
 /// The address of a tile within its level.
 type Key = (i32, i32);
-/// The costs of a tile's cells, `None` where there is no chart.
+/// The costs of a tile's cells, `None` outside the world and where the grid cannot be read.
 type TileCosts = Option<Rc<[u8]>>;
 
 /// The costs of the cells of one level for one vessel, worked out a tile at a time.
@@ -168,7 +194,7 @@ pub struct Costs<'a> {
     rules: Rules,
     level: u8,
     view: View,
-    /// The least [`crate::cell::depth_code`] the vessel can cross.
+    /// [`Rules::least_code`].
     least_code: u8,
     tiles: RefCell<HashMap<Key, TileCosts>>,
     last: RefCell<(Key, TileCosts)>,
@@ -183,16 +209,13 @@ impl<'a> Costs<'a> {
         level: u8,
         view: View,
     ) -> Costs<'a> {
-        let least_code = (2..=254)
-            .find(|&code| code_depth(code) >= rules.least_depth)
-            .unwrap_or(255);
         Costs {
             grid,
             budget,
             rules,
             level,
             view,
-            least_code,
+            least_code: rules.least_code(),
             tiles: RefCell::new(HashMap::new()),
             last: RefCell::new(((-1, -1), None)),
             error: RefCell::new(None),
@@ -255,7 +278,8 @@ impl<'a> Costs<'a> {
             return Ok(None);
         }
         let Some(middle) = Covering::of(self.grid, id)? else {
-            return Ok(None);
+            let uncharted = (UNCHARTED_FACTOR * f64::from(OPEN)) as u8;
+            return Ok(Some(vec![uncharted; TILE_AREA].into()));
         };
         let (_, y0) = id.origin();
         let latitude = to_degrees(self.level, 0.0, f64::from(y0 + TILE_CELLS / 2)).1;
@@ -279,42 +303,68 @@ impl<'a> Costs<'a> {
     fn cell_cost(&self, covering: &Covering, i: usize, meters: f64, shoal: Option<f64>) -> u8 {
         let tile = &covering.tile;
         let flags = tile.flags.get(i);
-        let code = match self.view {
-            View::Safe => tile.depth.get(i),
-            View::Hopeful => tile.best.get(i),
+        let (code, deepest) = match self.view {
+            View::Safe => (tile.depth.get(i), tile.deepest.get(i)),
+            View::Hopeful => (tile.best.get(i), tile.best_deepest.get(i)),
         };
-        if code < self.least_code || flags & (flag::SEPARATION | flag::NO_ENTRY) != 0 {
+        if deepest < self.least_code || flags & flag::NO_ENTRY != 0 {
             return BLOCKED;
         }
         let quarter = meters * f64::from(1u32 << covering.shift) / 4.0;
         let land = f64::from(tile.land.get(i)) * quarter;
         let mut cost = 1.0;
+        let enough = code >= self.least_code;
+        let mut last_resort = !enough;
+        let overhead = tile.overhead.get(i);
         let too_low = self
             .rules
             .least_overhead
-            .is_some_and(|least| code_overhead(tile.overhead.get(i)) < least);
+            .is_some_and(|least| code_overhead(overhead) < least);
+        if self.rules.least_overhead.is_some() && overhead == UNKNOWN_OVERHEAD {
+            cost *= UNKNOWN_OVERHEAD_FACTOR;
+            last_resort = true;
+        }
         match self.view {
             View::Safe => {
-                if too_low || tile.hazard.get(i) < self.least_code || land < LAND_STANDOFF {
+                let hazard = tile.hazard.get(i) < self.least_code;
+                if too_low || hazard && flags & flag::HAZARD != 0 {
                     return BLOCKED;
+                }
+                if hazard {
+                    cost *= HAZARD_STANDOFF_FACTOR;
+                    last_resort = true;
+                }
+                if land < LAND_STANDOFF {
+                    cost *= LAND_STANDOFF_FACTOR;
+                    last_resort = true;
                 }
             }
             // A bridge has a higher span beside a low one: the finer search finds out.
-            View::Hopeful if too_low => cost *= LANE_FACTOR,
+            View::Hopeful if too_low => cost *= PARTLY_LOW_FACTOR,
             View::Hopeful => {}
         }
         let least = self.rules.least_depth;
-        cost *= 1.0 + SHALLOW_EXTRA * (1.0 - (code_depth(code) - least) / least).clamp(0.0, 1.0);
+        cost *= if enough {
+            1.0 + SHALLOW_EXTRA * (1.0 - (code_depth(code) - least) / least).clamp(0.0, 1.0)
+        } else if code == UNKNOWN {
+            UNCHARTED_FACTOR
+        } else {
+            DOUBTFUL_FACTOR
+        };
         // A channel runs between shoals. How far to keep from them is what its edge says.
         if flags & flag::CHANNEL == 0 {
-            let edge = shoal.unwrap_or(land).min(land);
+            // Doubtful water has no edge to itself, only to land.
+            let edge = shoal.filter(|_| enough).unwrap_or(land).min(land);
             cost *= 1.0 + NEAR_EDGE_EXTRA * (1.0 - edge / PREFERRED_CLEARANCE).clamp(0.0, 1.0);
         }
-        if flags & flag::LANE != 0 {
+        if flags & (flag::LANE | flag::SEPARATION) != 0 {
             cost *= LANE_FACTOR;
         }
-        if flags & flag::CAUTION != 0 {
-            cost *= CAUTION_FACTOR;
+        if flags & flag::AVOID != 0 {
+            cost *= AVOID_FACTOR;
+        }
+        if flags & flag::RESTRICTED != 0 {
+            cost *= RESTRICTED_FACTOR;
         }
         if flags & flag::CHANNEL != 0 && self.view == View::Safe {
             let from_edge = f64::from(tile.edge.get(i)) * quarter;
@@ -324,10 +374,11 @@ impl<'a> Costs<'a> {
         if cost == 1.0 && flags & flag::LANE_EDGE != 0 {
             return LEAST;
         }
-        (cost * f64::from(OPEN)).round().min(255.0) as u8
+        let most = if last_resort { 255 } else { STEEP - 1 };
+        (cost * f64::from(OPEN)).round().min(f64::from(most)) as u8
     }
 
-    /// The distance of the tile's cells to water too shallow, or land.
+    /// The distance of the tile's cells to land, and to water that is or may be too shallow.
     fn shoals(&self, id: TileId, meters: f64) -> std::io::Result<Shoals> {
         let pad = ((PREFERRED_CLEARANCE / meters).ceil() as i32 + 1).min(TILE_CELLS);
         let side = TILE_CELLS + 2 * pad;

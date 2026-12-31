@@ -36,7 +36,7 @@ use crate::state::AppState;
 
 /// The version of the grid's rules and files. A change to either raises it, and every pack is then
 /// drawn again.
-const GRID_VERSION: u32 = 1;
+const GRID_VERSION: u32 = 2;
 
 /// The level whose tiles are each read from the database once and drawn with everything below.
 const READ_LEVEL: u8 = 12;

@@ -17,7 +17,7 @@ pub struct RouteRequest {
     pub start: RoutePosition,
     pub end: RoutePosition,
     /// The vessel's draft in meters. The search adds a margin under the keel to it. Absent, the
-    /// search stays in water charted at least 5 m deep.
+    /// search looks for water charted at least 5 m deep.
     #[serde(default)]
     pub draft: Option<f64>,
     /// The vessel's height above the water in meters, to which the search adds a margin. Absent,
@@ -48,10 +48,17 @@ pub struct RouteCandidate {
     pub distance_meters: f64,
     /// The route's cost relative to the cheapest one's, which is 1.
     pub relative_cost: f64,
-    /// How much of the route lies inside a traffic lane, in meters.
+    /// How much of the route lies inside a traffic lane or a separation zone, in meters.
     pub lane_meters: f64,
-    /// The least charted depth along the route in meters, at chart datum.
-    pub shallowest_meters: f64,
+    /// How much of the route, in meters, lies in water that may be too shallow for the vessel: the
+    /// charted range of depths begins below what it needs, or a hazard is close by. Such water, and uncharted water, is used
+    /// only where there is no better way, and the user should be told to check it.
+    pub doubtful_meters: f64,
+    /// How much of the route, in meters, lies where no chart gives a depth.
+    pub uncharted_meters: f64,
+    /// The least charted depth along the route in meters, at chart datum. `null` when no part of it
+    /// has one.
+    pub shallowest_meters: Option<f64>,
     /// The least charted overhead clearance along the route in meters, `null` when nothing charted
     /// crosses over it. 0 stands for a structure charted without its clearance.
     pub lowest_overhead_meters: Option<f64>,
@@ -67,13 +74,12 @@ pub enum RouteErrorCode {
     /// The positions are more than 500 nautical miles apart, or on both sides of the
     /// antimeridian.
     TooFar,
-    /// No chart covers one of the positions.
-    Uncharted,
     /// There is no water the vessel can use within 250 m of the start.
     StartNotNavigable,
     /// There is no water the vessel can use within 250 m of the end.
     EndNotNavigable,
-    /// Land, depth, a clearance or an area that must not be entered closes every way.
+    /// Land, water a large scale chart shows to be too shallow, a hazard, a clearance or an area that
+    /// must not be entered closes every way.
     NoRoute,
     /// The search needed more memory than one search may use.
     TooComplex,

@@ -118,6 +118,10 @@ pub const UNKNOWN: u8 = 1;
 /// The depth code of an area that dries, or is charted from 0 m.
 const DRYING: u8 = 2;
 
+/// The code for the greatest depth of water no large scale chart sets a limit to: it may be as deep
+/// as any vessel needs.
+pub const NO_LIMIT: u8 = 255;
+
 /// The hazard code of a cell no hazard is near.
 pub const NO_HAZARD: u8 = 255;
 /// The hazard code of a hazard every vessel keeps clear of: a mark, or a danger of unknown depth.
@@ -125,6 +129,10 @@ pub const SOLID_HAZARD: u8 = 0;
 
 /// The overhead code of a cell nothing crosses over.
 pub const NO_OVERHEAD: u8 = 255;
+/// The overhead code of a cell something crosses over that is charted without its clearance. Below
+/// [`NO_OVERHEAD`] and above every clearance, so the least of several codes is a clearance if one
+/// is known.
+pub const UNKNOWN_OVERHEAD: u8 = 254;
 
 /// Codes a depth in meters in one byte, rounded to the shallower side: steps of 0.1 m to 12 m, of
 /// 0.5 m to 40 m, and of 5 m beyond. A deeper depth never has a lower code, so codes compare as
@@ -158,12 +166,13 @@ pub fn code_depth(code: u8) -> f64 {
 
 /// Codes an overhead clearance in meters in one byte, in steps of a third of a meter rounded down.
 pub fn overhead_code(meters: f64) -> u8 {
-    ((meters + 1e-6) * 3.0).floor().clamp(0.0, 254.0) as u8
+    ((meters + 1e-6) * 3.0).floor().clamp(0.0, 253.0) as u8
 }
 
-/// The clearance in meters an [`overhead_code`] stands for; [`NO_OVERHEAD`] is infinity.
+/// The clearance in meters an [`overhead_code`] stands for; [`NO_OVERHEAD`] and
+/// [`UNKNOWN_OVERHEAD`], which set no known limit, are infinity.
 pub fn code_overhead(code: u8) -> f64 {
-    if code == NO_OVERHEAD {
+    if code >= UNKNOWN_OVERHEAD {
         f64::INFINITY
     } else {
         f64::from(code) / 3.0
@@ -180,10 +189,14 @@ pub mod flag {
     pub const SEPARATION: u8 = 4;
     /// Where entry is prohibited.
     pub const NO_ENTRY: u8 = 8;
-    /// Where entry is restricted, or that is to be avoided.
-    pub const CAUTION: u8 = 16;
+    /// In an area that is to be avoided.
+    pub const AVOID: u8 = 16;
     /// In a dredged channel or a fairway.
     pub const CHANNEL: u8 = 32;
+    /// Where entry is restricted: allowed under conditions.
+    pub const RESTRICTED: u8 = 64;
+    /// Where a hazard itself is, and not only its standoff.
+    pub const HAZARD: u8 = 128;
 }
 
 #[cfg(test)]

@@ -8,7 +8,7 @@
   {"name": "La Conner - Anacortes", "draft": 1.2, "height": 15.0, "points": [[48.3870, -122.4990], [48.5200, -122.6000]]},
   {"name": "Everett - Langley", "draft": 1.8, "points": [[47.9900, -122.2290], [48.0380, -122.4020]]},
   {"name": "Poulsbo - Shilshole", "draft": 1.8, "height": 17.0, "points": [[47.7280, -122.6460], [47.6815, -122.4125]]},
-  {"name": "Gig Harbor - Des Moines, too deep for the entrance", "draft": 1.8, "noRoute": true, "points": [[47.3330, -122.5780], [47.4000, -122.3330]]},
+  {"name": "Gig Harbor - Des Moines, doubtful entrance", "draft": 1.8, "points": [[47.3330, -122.5780], [47.4000, -122.3330]]},
   {"name": "Gig Harbor - Des Moines", "draft": 1.2, "points": [[47.3330, -122.5780], [47.4000, -122.3330]]},
   {"name": "Seattle - Port Angeles", "draft": 3.0, "points": [[47.6040, -122.3480], [48.1260, -123.4400]]},
   {"name": "Bellingham - Friday Harbor", "draft": 1.8, "points": [[48.7530, -122.5080], [48.5385, -123.0090]]},

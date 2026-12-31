@@ -15,8 +15,9 @@ use njord_model::JsonObject;
 use serde_json::Value;
 
 use crate::cell::{
-    LAND, MAX_LEVEL, NO_HAZARD, NO_OVERHEAD, SOLID_HAZARD, TILE_AREA, TILE_CELLS, TileId, UNKNOWN,
-    cell_meters, depth_code, flag, native_level, overhead_code, to_cells, to_degrees,
+    LAND, MAX_LEVEL, NO_HAZARD, NO_LIMIT, NO_OVERHEAD, SOLID_HAZARD, TILE_AREA, TILE_CELLS, TileId,
+    UNKNOWN, UNKNOWN_OVERHEAD, cell_meters, depth_code, flag, native_level, overhead_code,
+    to_cells, to_degrees,
 };
 use crate::pack::{Plane, Tile};
 
@@ -25,6 +26,11 @@ pub const PAD: i32 = 40;
 
 /// How far outside a traffic lane its edge reaches ([`flag::LANE_EDGE`]), in meters (judgment).
 const LANE_EDGE_METERS: f64 = 200.0;
+
+/// A chart of this compilation scale (as its denominator) or a larger one is trusted when it says
+/// that water is too shallow (judgment). On a smaller scale a depth area takes in the deeper water
+/// inside it.
+pub const LARGE_SCALE: i32 = 50_000;
 
 /// The object classes the grid is drawn from.
 pub const LAYERS: &[&str] = &[
@@ -38,8 +44,8 @@ pub const LAYERS: &[&str] = &[
 
 /// The attributes [`ChartObject::props`] needs of an object. Others are ignored.
 pub const ATTRIBUTES: &[&str] = &[
-    "DRVAL1", "VALSOU", "WATLEV", "CATOBS", "CATWRK", "CATBRG", "VERCLR", "VERCCL", "VERCOP",
-    "RESTRN",
+    "DRVAL1", "DRVAL2", "VALSOU", "WATLEV", "CATOBS", "CATWRK", "CATBRG", "VERCLR", "VERCCL",
+    "VERCOP", "RESTRN", "CATOFP",
 ];
 
 /// A chart, as far as it decides which objects count where.
@@ -68,8 +74,12 @@ pub struct ChartObject {
 /// What an object does to the cells it touches.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Effect {
-    /// Water at least this deep, in a depth or dredged area.
-    Depth { code: u8, dredged: bool },
+    /// Water at least this deep, in a depth or dredged area, and the most it may be.
+    Depth {
+        code: u8,
+        deepest: u8,
+        dredged: bool,
+    },
     /// Water swept clear to this depth, whatever the depth area under it says.
     Swept(u8),
     /// Water of unknown depth.
@@ -116,11 +126,12 @@ const DANGER_STANDOFF: f64 = 40.0;
 /// How far a vessel keeps from a mark, a pile or a light, in meters (judgment). Marks stand at the
 /// edges of narrow channels, which a wider standoff would close.
 const MARK_STANDOFF: f64 = 15.0;
-/// How far a vessel keeps from an offshore platform, in meters (judgment).
+/// How far a vessel keeps from an oil or gas platform, in meters (judgment).
 const PLATFORM_STANDOFF: f64 = 200.0;
 
-/// What `object` does to the grid; `None` when it does not matter to a route.
-fn effect(object: &ChartObject) -> Option<Effect> {
+/// What `object`, of a chart of compilation scale 1:`scale`, does to the grid; `None` when it does
+/// not matter to a route.
+fn effect(object: &ChartObject, scale: i32) -> Option<Effect> {
     let props = &object.props;
     let hazard = |standoff| {
         Some(Effect::Hazard {
@@ -129,18 +140,34 @@ fn effect(object: &ChartObject) -> Option<Effect> {
         })
     };
     match object.layer.as_str() {
-        "DEPARE" | "DRGARE" => Some(Effect::Depth {
-            code: number(props, "DRVAL1").map_or(UNKNOWN, depth_code),
-            dredged: object.layer == "DRGARE",
-        }),
+        "DEPARE" | "DRGARE" => {
+            let code = number(props, "DRVAL1").map_or(UNKNOWN, depth_code);
+            let deepest = number(props, "DRVAL2")
+                .filter(|_| scale <= LARGE_SCALE)
+                .map_or(NO_LIMIT, |d| depth_code(d).max(code));
+            Some(Effect::Depth {
+                code,
+                deepest,
+                dredged: object.layer == "DRGARE",
+            })
+        }
         "SWPARE" => number(props, "DRVAL1").map(|d| Effect::Swept(depth_code(d))),
         "UNSARE" => Some(Effect::Unsurveyed),
         "LNDARE" | "SLCONS" | "PONTON" | "HULKES" | "FLODOC" | "DAMCON" | "CAUSWY" | "DYKCON" => {
             Some(Effect::Solid)
         }
         "OBSTRN" | "WRECKS" | "UWTROC" => danger(object),
-        "MARCUL" | "FSHFAC" | "LOGPON" | "OILBAR" => hazard(DANGER_STANDOFF),
-        "OFSPLF" => hazard(PLATFORM_STANDOFF),
+        "MARCUL" | "FSHFAC" | "OILBAR" => hazard(DANGER_STANDOFF),
+        // Charts have floats, swimming platforms and the like in this class too.
+        "OFSPLF" => {
+            const OIL_OR_GAS: [i64; 2] = [1, 2];
+            let kinds = integers(props, "CATOFP");
+            hazard(if kinds.iter().any(|kind| OIL_OR_GAS.contains(kind)) {
+                PLATFORM_STANDOFF
+            } else {
+                DANGER_STANDOFF
+            })
+        }
         "BRIDGE" | "CBLOHD" | "PIPOHD" | "CONVYR" => overhead(object).map(Effect::Overhead),
         "TSSLPT" | "TSSRON" | "DWRTPT" => Some(Effect::Flags(flag::LANE | restriction(props))),
         "TSEZNE" => Some(Effect::Flags(flag::SEPARATION)),
@@ -150,7 +177,8 @@ fn effect(object: &ChartObject) -> Option<Effect> {
                 .filter(|&flags| flags != 0)
                 .map(Effect::Flags)
         }
-        // What is left of the layers are marks, piles and lights.
+        // What is left of the layers are marks, piles and lights, and the log storage areas that
+        // boats are kept beside.
         layer if LAYERS.contains(&layer) => hazard(MARK_STANDOFF),
         _ => None,
     }
@@ -180,7 +208,7 @@ fn danger(object: &ChartObject) -> Option<Effect> {
 }
 
 /// The clearance code under a bridge, cable, pipe or conveyor. `None` for one that opens and has no
-/// limit when open. One charted without a clearance has code 0.
+/// limit when open. One charted without a clearance has [`UNKNOWN_OVERHEAD`].
 fn overhead(object: &ChartObject) -> Option<u8> {
     /// `CATBRG`: opening, swing, lifting, bascule and draw bridges.
     const OPENING: [i64; 5] = [2, 3, 4, 5, 7];
@@ -193,7 +221,7 @@ fn overhead(object: &ChartObject) -> Option<u8> {
         return number(props, "VERCOP").map(overhead_code);
     }
     let clearance = number(props, "VERCLR").or_else(|| number(props, "VERCCL"));
-    Some(clearance.map_or(0, overhead_code))
+    Some(clearance.map_or(UNKNOWN_OVERHEAD, overhead_code))
 }
 
 /// The flags of an area's restrictions (`RESTRN`).
@@ -205,7 +233,8 @@ fn restriction(props: &JsonObject) -> u8 {
         .into_iter()
         .fold(0, |flags, value| match value {
             ENTRY_PROHIBITED => flags | flag::NO_ENTRY,
-            ENTRY_RESTRICTED | TO_BE_AVOIDED => flags | flag::CAUTION,
+            ENTRY_RESTRICTED => flags | flag::RESTRICTED,
+            TO_BE_AVOIDED => flags | flag::AVOID,
             _ => flags,
         })
 }
@@ -238,9 +267,10 @@ impl<'a> Source<'a> {
         let mut shapes: Vec<Shape> = objects
             .iter()
             .filter_map(|object| {
+                let chart = *index.get(object.chart.as_str())?;
                 Some(Shape {
-                    chart: *index.get(object.chart.as_str())?,
-                    effect: effect(object)?,
+                    chart,
+                    effect: effect(object, sorted[chart].scale)?,
                     geometry: &object.geometry,
                     bounds: object.geometry.bounding_rect()?,
                 })
@@ -290,7 +320,7 @@ impl<'a> Source<'a> {
     /// The source must hold the objects of the [`padded_bounds`] of the tile when it has a quarter
     /// to draw.
     pub fn tile(&self, id: TileId, children: &[Option<&Tile>; 4]) -> Tile {
-        let mut planes: [Vec<u8>; 7] = std::array::from_fn(|_| vec![0; TILE_AREA]);
+        let mut planes: [Vec<u8>; 9] = std::array::from_fn(|_| vec![0; TILE_AREA]);
         let (x0, y0) = id.origin();
         let half = TILE_CELLS / 2;
         if children.iter().all(Option::is_none) {
@@ -308,10 +338,22 @@ impl<'a> Source<'a> {
                 }
             }
         }
-        let [depth, best, hazard, land, overhead, flags, edge] = planes.map(Plane::from_cells);
+        let [
+            depth,
+            best,
+            deepest,
+            best_deepest,
+            hazard,
+            land,
+            overhead,
+            flags,
+            edge,
+        ] = planes.map(Plane::from_cells);
         Tile {
             depth,
             best,
+            deepest,
+            best_deepest,
             hazard,
             land,
             overhead,
@@ -337,15 +379,19 @@ impl<'a> Source<'a> {
         // which matters only for hazards reaching over the edge of their chart.
         for shape in &shapes {
             match shape.effect {
-                Effect::Depth { code, dredged } => canvas.depth(shape, code, dredged),
-                Effect::Unsurveyed => canvas.depth(shape, UNKNOWN, false),
+                Effect::Depth {
+                    code,
+                    deepest,
+                    dredged,
+                } => canvas.depth(shape, code, deepest, dredged),
+                Effect::Unsurveyed => canvas.depth(shape, UNKNOWN, NO_LIMIT, false),
                 _ => {}
             }
         }
         canvas.close_seams();
         for shape in &shapes {
-            if let Effect::Depth { code, .. } = shape.effect {
-                canvas.shallow_border(shape, code);
+            if let Effect::Depth { code, deepest, .. } = shape.effect {
+                canvas.shallow_border(shape, code, deepest);
             }
         }
         for shape in &shapes {
@@ -398,7 +444,7 @@ fn bounds(tile: TileId, pad: i32) -> [f64; 4] {
 
 /// Writes the quarter of a tile at `(dx, dy)` that `child` covers: each cell from the four it
 /// covers, as the planes of [`Tile`] say.
-fn summarize(child: &Tile, planes: &mut [Vec<u8>; 7], dx: i32, dy: i32) {
+fn summarize(child: &Tile, planes: &mut [Vec<u8>; 9], dx: i32, dy: i32) {
     let half = TILE_CELLS / 2;
     for y in 0..half {
         for x in 0..half {
@@ -415,15 +461,23 @@ fn summarize(child: &Tile, planes: &mut [Vec<u8>; 7], dx: i32, dy: i32) {
                     common |= mask;
                 }
             }
+            if flags.iter().any(|&f| f & flag::HAZARD != 0) {
+                common |= flag::HAZARD;
+            }
             let edge = of(&child.edge).into_iter().max().expect("four cells");
             let to = ((y + dy) * TILE_CELLS + x + dx) as usize;
             planes[0][to] = least(&child.depth);
             planes[1][to] = of(&child.best).into_iter().max().expect("four cells");
-            planes[2][to] = least(&child.hazard);
-            planes[3][to] = least(&child.land) / 2;
-            planes[4][to] = least(&child.overhead);
-            planes[5][to] = common;
-            planes[6][to] = if common & flag::CHANNEL != 0 {
+            planes[2][to] = least(&child.deepest);
+            planes[3][to] = of(&child.best_deepest)
+                .into_iter()
+                .max()
+                .expect("four cells");
+            planes[4][to] = least(&child.hazard);
+            planes[5][to] = least(&child.land) / 2;
+            planes[6][to] = least(&child.overhead);
+            planes[7][to] = common;
+            planes[8][to] = if common & flag::CHANNEL != 0 {
                 (edge / 2).max(1)
             } else {
                 0
@@ -435,11 +489,11 @@ fn summarize(child: &Tile, planes: &mut [Vec<u8>; 7], dx: i32, dy: i32) {
 /// The finished planes of a square of cells.
 struct Drawing {
     side: i32,
-    planes: [Vec<u8>; 7],
+    planes: [Vec<u8>; 9],
 }
 
 impl Drawing {
-    fn copy_into(&self, planes: &mut [Vec<u8>; 7], dx: i32, dy: i32) {
+    fn copy_into(&self, planes: &mut [Vec<u8>; 9], dx: i32, dy: i32) {
         for (from, to) in self.planes.iter().zip(planes) {
             for y in 0..self.side {
                 let source = (y * self.side) as usize;
@@ -463,6 +517,7 @@ struct Canvas {
     /// The number of the chart that decides each cell, one more than its index; 0 without one.
     owner: Vec<u16>,
     depth: Vec<u8>,
+    deepest: Vec<u8>,
     /// Cells some object gave a depth or declared unknown.
     drawn: Vec<bool>,
     hazard: Vec<u8>,
@@ -487,6 +542,7 @@ impl Canvas {
             square: Rect::new((west, south), (east, north)),
             owner: vec![0; area],
             depth: vec![UNKNOWN; area],
+            deepest: vec![NO_LIMIT; area],
             drawn: vec![false; area],
             hazard: vec![NO_HAZARD; area],
             overhead: vec![NO_OVERHEAD; area],
@@ -625,15 +681,17 @@ impl Canvas {
         }
     }
 
-    fn depth(&mut self, shape: &Shape, code: u8, dredged: bool) {
+    fn depth(&mut self, shape: &Shape, code: u8, deepest: u8, dredged: bool) {
         for i in self.filled(shape) {
             // Depth areas of one chart do not overlap. If they do, the deeper claim wins, as in
             // the apps' own search.
-            self.depth[i] = if self.drawn[i] {
-                self.depth[i].max(code)
+            if self.drawn[i] {
+                self.depth[i] = self.depth[i].max(code);
+                self.deepest[i] = self.deepest[i].max(deepest);
             } else {
-                code
-            };
+                self.depth[i] = code;
+                self.deepest[i] = deepest;
+            }
             self.drawn[i] = true;
             if dredged {
                 self.flags[i] |= flag::CHANNEL;
@@ -657,20 +715,22 @@ impl Canvas {
                 for step in [1, side as usize] {
                     let (a, b) = (i - step, i + step);
                     if self.drawn[a] && self.drawn[b] {
-                        found.push((i, self.depth[a].min(self.depth[b])));
+                        let deepest = self.deepest[a].min(self.deepest[b]);
+                        found.push((i, self.depth[a].min(self.depth[b]), deepest));
                         break;
                     }
                 }
             }
         }
-        for (i, code) in found {
+        for (i, code, deepest) in found {
             self.depth[i] = code;
+            self.deepest[i] = deepest;
             self.drawn[i] = true;
         }
     }
 
     /// Gives the cells on the border of a depth area the shallower of the depths that meet there.
-    fn shallow_border(&mut self, shape: &Shape, code: u8) {
+    fn shallow_border(&mut self, shape: &Shape, code: u8, deepest: u8) {
         let owner = shape.chart as u16 + 1;
         let mut cells = Vec::new();
         self.trace(shape.geometry, 0.0, &mut |x, y| {
@@ -679,6 +739,7 @@ impl Canvas {
         for i in cells {
             if self.owner[i] == owner {
                 self.depth[i] = self.depth[i].min(code);
+                self.deepest[i] = self.deepest[i].min(deepest);
             }
         }
     }
@@ -686,6 +747,7 @@ impl Canvas {
     fn sweep(&mut self, shape: &Shape, code: u8) {
         for i in self.filled(shape) {
             self.depth[i] = self.depth[i].max(code);
+            self.deepest[i] = self.deepest[i].max(code);
         }
     }
 
@@ -697,7 +759,7 @@ impl Canvas {
 
     fn flag(&mut self, shape: &Shape, flags: u8) {
         // An area that blocks also blocks the cells on its border.
-        let cells = if flags & (flag::SEPARATION | flag::NO_ENTRY) != 0 {
+        let cells = if flags & flag::NO_ENTRY != 0 {
             self.touched(shape)
         } else {
             self.filled(shape)
@@ -710,6 +772,7 @@ impl Canvas {
     fn solid(&mut self, shape: &Shape) {
         for i in self.touched(shape) {
             self.depth[i] = LAND;
+            self.deepest[i] = LAND;
         }
     }
 
@@ -735,6 +798,9 @@ impl Canvas {
             .filter(|(dx, dy)| f64::from(dx * dx + dy * dy) <= limit)
             .collect();
         for (cx, cy) in centers {
+            if let Some(i) = self.index(cx, cy) {
+                self.flags[i] |= flag::HAZARD;
+            }
             for (dx, dy) in &disc {
                 if let Some(i) = self.index(cx + dx, cy + dy) {
                     self.hazard[i] = self.hazard[i].min(code);
@@ -743,13 +809,14 @@ impl Canvas {
         }
         for i in self.filled(shape) {
             self.hazard[i] = self.hazard[i].min(code);
+            self.flags[i] |= flag::HAZARD;
         }
     }
 
     /// Measures the distances and takes the padding off.
     fn finish(mut self, side: i32) -> Drawing {
         let full = self.side;
-        let land = distances(full, |i| self.depth[i] <= UNKNOWN);
+        let land = distances(full, |i| self.depth[i] == LAND);
         let lane = distances(full, |i| self.flags[i] & flag::LANE != 0);
         let edge = distances(full, |i| self.flags[i] & flag::CHANNEL == 0);
         let lane_edge = (LANE_EDGE_METERS / self.meters).max(1.0) as f32;
@@ -759,18 +826,24 @@ impl Canvas {
             }
         }
         let quarters = |cells: f32| (cells.min(PAD as f32) * 4.0) as u8;
-        let mut planes: [Vec<u8>; 7] =
+        let mut planes: [Vec<u8>; 9] =
             std::array::from_fn(|_| Vec::with_capacity((side * side) as usize));
         for y in PAD..PAD + side {
             for x in PAD..PAD + side {
                 let i = (y * full + x) as usize;
                 planes[0].push(self.depth[i]);
                 planes[1].push(self.depth[i].min(self.hazard[i]));
-                planes[2].push(self.hazard[i]);
-                planes[3].push(quarters(land[i]));
-                planes[4].push(self.overhead[i]);
-                planes[5].push(self.flags[i]);
-                planes[6].push(quarters(edge[i]));
+                planes[2].push(self.deepest[i]);
+                planes[3].push(if self.flags[i] & flag::HAZARD != 0 {
+                    self.deepest[i].min(self.hazard[i])
+                } else {
+                    self.deepest[i]
+                });
+                planes[4].push(self.hazard[i]);
+                planes[5].push(quarters(land[i]));
+                planes[6].push(self.overhead[i]);
+                planes[7].push(self.flags[i]);
+                planes[8].push(quarters(edge[i]));
             }
         }
         Drawing { side, planes }
@@ -943,8 +1016,21 @@ mod tests {
     }
 
     #[test]
+    fn only_a_large_scale_chart_limits_the_depth() {
+        let depths = |scale| {
+            let area = object("DEPARE", json!({"DRVAL1": 0.0, "DRVAL2": 1.8}));
+            match effect(&area, scale) {
+                Some(Effect::Depth { code, deepest, .. }) => (code, deepest),
+                other => panic!("{other:?}"),
+            }
+        };
+        assert_eq!(depths(12_000), (depth_code(0.0), depth_code(1.8)));
+        assert_eq!(depths(180_000), (depth_code(0.0), NO_LIMIT));
+    }
+
+    #[test]
     fn dangers_have_the_depth_they_are_charted_at() {
-        let code = |layer, props| match effect(&object(layer, props)) {
+        let code = |layer, props| match effect(&object(layer, props), 12_000) {
             Some(Effect::Hazard { code, .. }) => Some(code),
             None => None,
             other => panic!("{other:?}"),
@@ -961,8 +1047,18 @@ mod tests {
     }
 
     #[test]
+    fn only_an_oil_platform_is_given_a_wide_berth() {
+        let standoff = |props| match effect(&object("OFSPLF", props), 12_000) {
+            Some(Effect::Hazard { standoff, .. }) => standoff,
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(standoff(json!({"CATOFP": ["1"]})), PLATFORM_STANDOFF);
+        assert_eq!(standoff(json!({"INFORM": "Float"})), DANGER_STANDOFF);
+    }
+
+    #[test]
     fn a_bridge_that_opens_counts_as_open() {
-        let bridge = |props| effect(&object("BRIDGE", props));
+        let bridge = |props| effect(&object("BRIDGE", props), 12_000);
         assert_eq!(
             bridge(json!({"CATBRG": ["1"], "VERCLR": 42.0})),
             Some(Effect::Overhead(overhead_code(42.0)))
@@ -973,19 +1069,26 @@ mod tests {
             Some(Effect::Overhead(overhead_code(41.0)))
         );
         // Charted without a clearance: nobody knows what fits under it.
-        assert_eq!(bridge(json!({"CATBRG": ["1"]})), Some(Effect::Overhead(0)));
+        assert_eq!(
+            bridge(json!({"CATBRG": ["1"]})),
+            Some(Effect::Overhead(UNKNOWN_OVERHEAD))
+        );
     }
 
     #[test]
     fn restrictions_on_entry_are_flags_and_others_are_nothing() {
-        let area = |props| effect(&object("RESARE", props));
+        let area = |props| effect(&object("RESARE", props), 12_000);
         assert_eq!(
             area(json!({"RESTRN": ["7", "1"]})),
             Some(Effect::Flags(flag::NO_ENTRY))
         );
         assert_eq!(
             area(json!({"RESTRN": ["14"]})),
-            Some(Effect::Flags(flag::CAUTION))
+            Some(Effect::Flags(flag::AVOID))
+        );
+        assert_eq!(
+            area(json!({"RESTRN": ["8"]})),
+            Some(Effect::Flags(flag::RESTRICTED))
         );
         assert_eq!(area(json!({"RESTRN": ["1", "27"]})), None);
     }

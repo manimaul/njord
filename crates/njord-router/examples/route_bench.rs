@@ -9,7 +9,7 @@
 //! A reference is `{"name", "draft"?, "height"?, "points": [[latitude, longitude], ...]}`. Its
 //! first and last points are the trip. When it has more, the found routes are also measured
 //! against it: `off` is the farthest any point of a reference leg is from the closest candidate.
-//! `--check` fails when a route crosses a hazard or water too shallow, the 95th percentile of the
+//! `--check` fails when a route goes where the vessel must not (`block`), the 95th percentile of the
 //! search times is 5 s or more, or a trip without a route is not marked `"noRoute": true`.
 //!
 //! The baseline follows the rules of the apps' `RouteFinder` (`docs/auto_route.md` in mxmariner):
@@ -66,8 +66,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut times = Vec::new();
     let mut problems = Vec::new();
     println!(
-        "{:<32} {:>7} {:>5} {:>5} {:>6} {:>6} {:>7} {:>6} {:>7}",
-        "", "nm", "cost", "legs", "lane", "zone", "least", "hazard", "off"
+        "{:<32} {:>7} {:>5} {:>5} {:>6} {:>6} {:>6} {:>6} {:>7} {:>7}",
+        "", "nm", "cost", "legs", "lane", "block", "doubt", "unch", "least", "off"
     );
     for reference in &references {
         let trip: Line = reference.points.iter().map(|p| (p.1, p.0)).collect();
@@ -82,7 +82,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             draft: reference.draft,
             height: reference.height,
         };
-        let least = Rules::new(reference.draft, reference.height).least_depth;
+        let rules = Rules::new(reference.draft, reference.height);
         let begun = Instant::now();
         let budget = Budget::new(
             begun + Duration::from_secs(if check { 4 } else { 30 }),
@@ -98,20 +98,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             budget.peak() >> 20
         );
         let mut show = |kind: &str, line: &Line, cost: f64, off: Option<f64>| {
-            let score = along(&grid, inner(line)).expect("the grid is readable");
+            let score = along(&grid, &rules, inner(line)).expect("the grid is readable");
             println!(
-                "  {kind:<30} {:>7.1} {:>5.2} {:>5} {:>6.1} {:>6.1} {:>7.1} {:>6} {:>7}",
+                "  {kind:<30} {:>7.1} {:>5.2} {:>5} {:>6.1} {:>6.2} {:>6.2} {:>6.2} {:>7.1} {:>7}",
                 length(line) / 1852.0,
                 cost,
                 line.len() - 1,
                 score.lane_meters / 1852.0,
-                score.forbidden_meters / 1852.0,
+                score.blocked_meters / 1852.0,
+                score.doubtful_meters / 1852.0,
+                score.uncharted_meters / 1852.0,
                 score.shallowest,
-                if score.shallowest_hazard < least {
-                    "HIT"
-                } else {
-                    "-"
-                },
                 off.map_or(String::new(), |m| format!("{m:.0} m")),
             );
             features.push(json!({
@@ -139,7 +136,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         candidate.relative_cost,
                         off,
                     );
-                    if score.shallowest_hazard < least || score.shallowest < least {
+                    if score.blocked_meters > 0.0 {
                         problems.push(format!("{}: route {} is not safe", reference.name, i + 1));
                     }
                 }

@@ -4,7 +4,9 @@
 //! 2. The coarse grid gives a way, hopefully: a coarse cell is open when there is a way through
 //!    somewhere in it.
 //! 3. The fine grid proves it, only in a corridor around it. Where the corridor turns out to be
-//!    closed, the coarse steps that led through it are forbidden, and step 2 is taken again.
+//!    closed, the coarse steps that led through it are forbidden, and step 2 is taken again. Where
+//!    it only leads through water that may be too shallow, the coarse grid learns it, and step 2
+//!    looks for something better.
 //! 4. The proven path is straightened into few legs, each checked against the same costs.
 //! 5. Water near the ways found is made more expensive, and steps 2 to 4 look for another way,
 //!    until there are three or none is good enough.
@@ -13,16 +15,17 @@
 
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet, VecDeque};
+use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use njord_model::{RouteCandidate, RouteErrorCode, RoutePosition, RouteRequest};
 
 use crate::astar::{Outcome, STEPS, find};
 use crate::cell::{
-    MAX_LEVEL, MIN_LEVEL, NO_OVERHEAD, TILE_CELLS, TileId, UNKNOWN, cell_meters, code_depth,
-    code_overhead, distance_meters, flag, to_cells, to_degrees, world_cells,
+    LAND, MAX_LEVEL, MIN_LEVEL, TILE_CELLS, TileId, UNKNOWN, UNKNOWN_OVERHEAD, cell_meters,
+    code_depth, code_overhead, distance_meters, flag, to_cells, to_degrees, world_cells,
 };
-use crate::cost::{BLOCKED, Budget, Costs, Covering, OPEN, Rules, Stop, View};
+use crate::cost::{BLOCKED, Budget, Costs, Covering, OPEN, Rules, STEEP, Stop, View};
 use crate::raster::walk;
 use crate::store::Grid;
 
@@ -48,6 +51,11 @@ const PIECE_METERS: f64 = 12.0 * NAUTICAL_MILE;
 const APPROACH_METERS: f64 = 5.0 * NAUTICAL_MILE;
 /// How often a corridor may turn out to be closed before the search gives up on a way.
 const MAX_REPAIRS: usize = 40;
+/// How often the first way may be looked for again, because it led through water that may be too
+/// shallow where the coarse grid had promised better.
+const MAX_LOOKS: usize = 4;
+/// This close to an end such water is taken as it is, in meters: the vessel has to get there.
+const HARBOR_METERS: f64 = 500.0;
 /// The most routes returned.
 const MAX_ROUTES: usize = 3;
 /// No route costs more than this many times the cheapest (judgment).
@@ -56,6 +64,9 @@ const MAX_RELATIVE_COST: f64 = 1.3;
 /// open water for the turn it saves.
 const LEG_SHARE: f64 = 0.01;
 const TURN_METERS: f64 = 60.0;
+/// What entering a [`STEEP`] cell adds to the cost of a leg, in cells of open water of
+/// [`MAX_LEVEL`]: without it a leg would cut the corner of a shoal that a small turn avoids.
+const STEEP_ENTRY: f64 = 20.0;
 
 /// Finds the routes for `request`, the cheapest first.
 ///
@@ -80,14 +91,8 @@ pub fn routes(
     }
     let rules = Rules::new(request.draft, request.height);
     let fine = FineLevels::new(grid, budget, rules);
-    let from = snap(
-        grid,
-        &fine,
-        budget,
-        start,
-        RouteErrorCode::StartNotNavigable,
-    )?;
-    let to = snap(grid, &fine, budget, end, RouteErrorCode::EndNotNavigable)?;
+    let from = snap(&fine, budget, start, RouteErrorCode::StartNotNavigable)?;
+    let to = snap(&fine, budget, end, RouteErrorCode::EndNotNavigable)?;
     let search = Search::new(grid, budget, rules, fine, from, to, direct);
 
     let first = search.next_way(None)?;
@@ -109,7 +114,7 @@ pub fn routes(
     found
         .iter()
         .filter(|way| way.cost <= least * MAX_RELATIVE_COST)
-        .map(|way| describe(grid, start, end, way, (way.cost / least).max(1.0)))
+        .map(|way| describe(grid, &rules, start, end, way, (way.cost / least).max(1.0)))
         .collect()
 }
 
@@ -189,6 +194,18 @@ fn cell_of(level: u8, place: Place) -> (i32, i32) {
     )
 }
 
+/// The distance from `place` to the leg `a`–`b`.
+fn distance_to_leg(place: Place, a: Place, b: Place) -> f64 {
+    let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+    let square = dx * dx + dy * dy;
+    let t = if square > 0.0 {
+        (((place.0 - a.0) * dx + (place.1 - a.1) * dy) / square).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    (a.0 + t * dx - place.0).hypot(a.1 + t * dy - place.1)
+}
+
 /// The costs of the fine levels, each worked out as it is needed and shared by a whole search.
 struct FineLevels<'a> {
     grid: &'a Grid,
@@ -215,12 +232,17 @@ impl<'a> FineLevels<'a> {
         let size = f64::from(1u32 << (MAX_LEVEL - level));
         let costs = self.at(level);
         let mut total = 0.0;
+        let mut before = STEEP;
         let whole = walk(
             (a.0 / size, a.1 / size),
             (b.0 / size, b.1 / size),
             &mut |x, y, length| {
                 let cost = costs.at(x, y);
                 total += length * size * f64::from(cost) / f64::from(OPEN);
+                if cost >= STEEP && before < STEEP {
+                    total += STEEP_ENTRY;
+                }
+                before = cost;
                 cost != BLOCKED && total <= limit
             },
         );
@@ -247,7 +269,6 @@ impl<'a> FineLevels<'a> {
 
 /// Moves an end to the closest water the vessel can use.
 fn snap(
-    grid: &Grid,
     fine: &FineLevels,
     budget: &Budget,
     position: (f64, f64),
@@ -276,18 +297,7 @@ fn snap(
         pools.extend(water);
     }
     costs.check()?;
-    let side = TILE_CELLS;
-    let id = TileId::new(MAX_LEVEL, cx.div_euclid(side), cy.div_euclid(side));
-    let code = Covering::of(grid, id)?.map_or(UNKNOWN, |c| {
-        c.tile
-            .depth
-            .get(c.index(cx.rem_euclid(side), cy.rem_euclid(side)))
-    });
-    if code == UNKNOWN {
-        Err(RouteErrorCode::Uncharted.into())
-    } else {
-        Err(refusal.into())
-    }
+    Err(refusal.into())
 }
 
 /// The open cells connected to `from` by their sides, up to `most` of them.
@@ -378,7 +388,11 @@ struct Way {
 }
 
 /// The cells of a path and the level they are on.
-type FinePath = (Vec<(i32, i32)>, u8);
+type FinePath = (Rc<Vec<(i32, i32)>>, u8);
+
+/// What a fine path was looked for with: the coarse cells its corridor is around, the cells of
+/// [`MAX_LEVEL`] it runs between, and the level it was first tried at.
+type PieceKey = (Vec<(i32, i32)>, (i32, i32), (i32, i32), u8);
 
 /// A coarse cell and the index in [`STEPS`] of a step out of it.
 type Step = ((i32, i32), usize);
@@ -396,6 +410,11 @@ struct Search<'a> {
     meters: f64,
     /// Coarse steps the fine grid has shown to be closed.
     closed: RefCell<HashSet<Step>>,
+    /// What coarse cells have turned out to cost where that is much more than the coarse grid says.
+    learned: RefCell<HashMap<(i32, i32), u8>>,
+    /// The fine paths found so far. A way that was closed in one place is looked for again, and is
+    /// mostly the same.
+    refined: RefCell<HashMap<PieceKey, FinePath>>,
 }
 
 impl<'a> Search<'a> {
@@ -439,6 +458,8 @@ impl<'a> Search<'a> {
             direct,
             meters: cell_meters(level, latitude),
             closed: RefCell::new(HashSet::new()),
+            learned: RefCell::new(HashMap::new()),
+            refined: RefCell::new(HashMap::new()),
         }
     }
 
@@ -465,8 +486,18 @@ impl<'a> Search<'a> {
         let mut refusal = Failure::NoRoute(RouteErrorCode::NoRoute);
         for &factor in factors {
             let mut repairs = 0;
+            let mut looks = 0;
+            let mut best: Option<Way> = None;
             loop {
-                let coarse = self.coarse_path(&near, factor)?;
+                let coarse = match (self.coarse_path(&near, factor), best.take()) {
+                    (Ok(coarse), before) => {
+                        best = before;
+                        coarse
+                    }
+                    // Looking for something better does not lose what there is.
+                    (Err(_), Some(before)) => return Ok(before),
+                    (Err(e), None) => return Err(e),
+                };
                 if !found.is_empty() {
                     let cost = self.coarse_cost(&coarse);
                     let cheapest = found
@@ -481,18 +512,43 @@ impl<'a> Search<'a> {
                         break;
                     }
                 }
-                match self.refine(&coarse)? {
-                    Some(legs) => {
-                        let (legs, cost) = legs;
+                let known = self.learned.borrow().len();
+                let refined = match (self.refine(&coarse), best.take()) {
+                    (Ok(refined), before) => {
+                        best = before;
+                        refined
+                    }
+                    (Err(_), Some(before)) => return Ok(before),
+                    (Err(e), None) => return Err(e),
+                };
+                match refined {
+                    Some((legs, cost)) => {
                         if cost > least * MAX_RELATIVE_COST {
                             return Err(refusal);
                         }
-                        return Ok(Way { coarse, legs, cost });
+                        // The fine search may have come back to a way there is already.
+                        if found.iter().any(|w| self.same(&legs, &w.legs)) {
+                            break;
+                        }
+                        let way = Way { coarse, legs, cost };
+                        let way = match best.take() {
+                            Some(before) if before.cost <= way.cost => before,
+                            _ => way,
+                        };
+                        looks += 1;
+                        let surprised = self.learned.borrow().len() > known;
+                        if !found.is_empty() || !surprised || looks >= MAX_LOOKS {
+                            return Ok(way);
+                        }
+                        best = Some(way);
                     }
                     None => {
                         repairs += 1;
                         // The first way is looked for until the time is up; others are a bonus.
                         if repairs > MAX_REPAIRS || (!found.is_empty() && repairs > 6) {
+                            if let Some(best) = best {
+                                return Ok(best);
+                            }
                             refusal = RouteErrorCode::NoRoute.into();
                             return Err(refusal);
                         }
@@ -513,11 +569,18 @@ impl<'a> Search<'a> {
         let level = self.level();
         let (start, goal) = (cell_of(level, self.from), cell_of(level, self.to));
         let closed = self.closed.borrow();
+        let learned = self.learned.borrow();
         let cost = |x: i32, y: i32| {
             if self.area.index(x, y).is_none() {
                 return BLOCKED;
             }
             let mut cost = self.coarse.at(x, y);
+            if cost != BLOCKED
+                && !learned.is_empty()
+                && let Some(&known) = learned.get(&(x, y))
+            {
+                cost = cost.max(known);
+            }
             if (x, y) == start || (x, y) == goal {
                 cost = cost.max(OPEN);
             }
@@ -547,7 +610,7 @@ impl<'a> Search<'a> {
     }
 
     /// Whether `way` goes another way than `other`: somewhere it is [`apart`](Self::apart) from it,
-    /// with land or water too shallow in between. Two lines through the same open water are one way.
+    /// with land in between, or water that is or may be too shallow. Two lines through the same open water are one way.
     fn differs(&self, way: &[(i32, i32)], other: &[(i32, i32)]) -> bool {
         let apart = self.apart() / self.meters;
         let samples = (way.len() / 200).max(1);
@@ -565,7 +628,7 @@ impl<'a> Search<'a> {
             }
             let center = |x, y| (f64::from(x) + 0.5, f64::from(y) + 0.5);
             let clear = walk(center(x, y), center(ox, oy), &mut |x, y, _| {
-                self.coarse.at(x, y) != BLOCKED
+                (OPEN - 1..STEEP).contains(&self.coarse.at(x, y))
             });
             if !clear {
                 between += 1;
@@ -573,6 +636,26 @@ impl<'a> Search<'a> {
         }
         // More than one line of sight blocked, so that a single rock does not make a second way.
         between >= 3
+    }
+
+    /// Whether the legs of one way nowhere get far from those of another.
+    fn same(&self, legs: &[Place], other: &[Place]) -> bool {
+        /// How far apart the places are that are compared, in cells of [`MAX_LEVEL`].
+        const SAMPLE: f64 = 30.0;
+        // Straightening moves a way a little closer to the other than the coarse cells were.
+        let apart =
+            self.apart() * 0.6 / self.meters * f64::from(1u32 << (MAX_LEVEL - self.level()));
+        legs.windows(2).all(|leg| {
+            let (a, b) = (leg[0], leg[1]);
+            let steps = ((b.0 - a.0).hypot(b.1 - a.1) / SAMPLE).ceil().max(1.0) as i32;
+            (0..=steps).all(|i| {
+                let t = f64::from(i) / f64::from(steps);
+                let place = (a.0 + t * (b.0 - a.0), a.1 + t * (b.1 - a.1));
+                other
+                    .windows(2)
+                    .any(|leg| distance_to_leg(place, leg[0], leg[1]) < apart)
+            })
+        })
     }
 
     /// Proves a coarse way on the fine grid: the ends of its legs, and its cost.
@@ -598,6 +681,7 @@ impl<'a> Search<'a> {
             let Some((path, level)) = self.refine_piece(cells, at, goal, piece.level)? else {
                 return Ok(None);
             };
+            self.learn(&coarse[piece.first..=piece.last], &path, level);
             points.pop();
             points.extend(self.pull(&path, level).into_iter().map(|p| (p, level)));
             at = goal;
@@ -612,6 +696,51 @@ impl<'a> Search<'a> {
             .sum();
         self.fine_check()?;
         Ok(Some((points.into_iter().map(|p| p.0).collect(), cost)))
+    }
+
+    /// Remembers what the coarse cells around `cells` really cost, where the cheapest fine `path`
+    /// through them is steep and the coarse grid had promised better.
+    ///
+    /// Nothing cheaper leads through the corridor there, so all of its width is as expensive.
+    fn learn(&self, cells: &[(i32, i32)], path: &[(i32, i32)], level: u8) {
+        let shift = level - self.level();
+        let costs = self.fine.at(level);
+        let harbor = HARBOR_METERS / self.meters;
+        let ends = [self.from, self.to].map(|end| cell_of(self.level(), end));
+        let mut steep: HashMap<(i32, i32), (u32, u32)> = HashMap::new();
+        for &(x, y) in path {
+            let sum = steep.entry((x >> shift, y >> shift)).or_default();
+            sum.0 += u32::from(costs.at(x, y));
+            sum.1 += 1;
+        }
+        let radius = self.corridor_radius();
+        let mut learned = self.learned.borrow_mut();
+        for ((cx, cy), (sum, count)) in steep {
+            let cost = (sum / count) as u8;
+            let promised = self.coarse.at(cx, cy).max(OPEN);
+            let in_harbor = ends
+                .iter()
+                .any(|e| f64::from(e.0 - cx).hypot(f64::from(e.1 - cy)) <= harbor);
+            if cost < STEEP || promised >= STEEP || in_harbor {
+                continue;
+            }
+            for &(x, y) in cells {
+                if (x - cx).abs() <= radius && (y - cy).abs() <= radius {
+                    for cell in (-radius..=radius)
+                        .flat_map(|dy| (-radius..=radius).map(move |dx| (cx + dx, cy + dy)))
+                    {
+                        let known = learned.entry(cell).or_insert(cost);
+                        *known = (*known).max(cost);
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
+    /// How far around a coarse way the fine search looks, in coarse cells.
+    fn corridor_radius(&self) -> i32 {
+        ((CORRIDOR_METERS / self.meters).ceil() as i32).max(CORRIDOR_CELLS)
     }
 
     fn fine_check(&self) -> Result<(), Stop> {
@@ -679,7 +808,16 @@ impl<'a> Search<'a> {
         to: Place,
         level: u8,
     ) -> Result<Option<FinePath>, Failure> {
-        let radius = ((CORRIDOR_METERS / self.meters).ceil() as i32).max(CORRIDOR_CELLS);
+        let key = (
+            cells.to_vec(),
+            cell_of(MAX_LEVEL, from),
+            cell_of(MAX_LEVEL, to),
+            level,
+        );
+        if let Some(path) = self.refined.borrow().get(&key) {
+            return Ok(Some(path.clone()));
+        }
+        let radius = self.corridor_radius();
         let mut corridor = Cells::none(self.around(cells, radius));
         corridor.insert_around(cells, radius);
         let finest = self.fine.detail(self.level(), cells, MAX_LEVEL)?;
@@ -704,7 +842,13 @@ impl<'a> Search<'a> {
             let outcome = find(start, goal, &cost, &|_, _, _| true, 1.0, self.budget)?;
             costs.check()?;
             match outcome {
-                Outcome::Found { path, .. } => return Ok(Some((path, level))),
+                Outcome::Found { path, .. } => {
+                    self.budget
+                        .take((path.len() + key.0.len()) * size_of::<(i32, i32)>());
+                    let path = (Rc::new(path), level);
+                    self.refined.borrow_mut().insert(key, path.clone());
+                    return Ok(Some(path));
+                }
                 Outcome::Closed { .. } if level < finest => level += 1,
                 Outcome::Closed { reached } => {
                     let reached: HashSet<(i32, i32)> = reached
@@ -876,34 +1020,45 @@ struct Piece {
     level: u8,
 }
 
+/// A route touches the depth of a cell when it is in it for this long, in meters. The cells on the
+/// border of a shoal are shallow as a whole, and brushing the corner of one is not crossing it.
+const TOUCH_METERS: f64 = 2.0;
+
 /// What the finest grid says along a route.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Along {
-    /// How much of it lies in a traffic lane, in meters.
+    /// How much of it lies in a traffic lane or a separation zone, in meters.
     pub lane_meters: f64,
-    /// How much of it lies in a separation zone, or where entry is prohibited, in meters.
-    pub forbidden_meters: f64,
-    /// The least depth, in meters. Negative infinity on land and in unknown water.
+    /// How much of it lies where the vessel must not go, in meters: on land, in water that is
+    /// certainly too shallow, on a hazard, under something too low, or where entry is prohibited.
+    pub blocked_meters: f64,
+    /// How much of it lies in water whose charted range begins too shallow, or within the standoff
+    /// of a hazard, in meters.
+    pub doubtful_meters: f64,
+    /// How much of it lies where no chart gives a depth, in meters.
+    pub uncharted_meters: f64,
+    /// The least charted depth, in meters. Infinity when none is charted.
     pub shallowest: f64,
-    /// The least depth over a hazard whose standoff it enters, in meters.
-    pub shallowest_hazard: f64,
-    /// The least clearance under anything that crosses over it, in meters.
+    /// The least clearance under anything that crosses over it, in meters. 0 when one is not known.
     pub lowest_overhead: f64,
 }
 
-/// Reads the finest grid along the legs between `points`, `(longitude, latitude)` positions.
+/// Reads the finest grid along the legs between `points`, `(longitude, latitude)` positions, for a
+/// vessel with these `rules`.
 ///
 /// # Errors
 ///
 /// The grid cannot be read.
-pub fn along(grid: &Grid, points: &[(f64, f64)]) -> std::io::Result<Along> {
+pub fn along(grid: &Grid, rules: &Rules, points: &[(f64, f64)]) -> std::io::Result<Along> {
     let mut found = Along {
         lane_meters: 0.0,
-        forbidden_meters: 0.0,
+        blocked_meters: 0.0,
+        doubtful_meters: 0.0,
+        uncharted_meters: 0.0,
         shallowest: f64::INFINITY,
-        shallowest_hazard: f64::INFINITY,
         lowest_overhead: f64::INFINITY,
     };
+    let least = rules.least_code();
     let mut tiles: HashMap<(i32, i32), Option<Covering>> = HashMap::new();
     let mut error = None;
     for pair in points.windows(2) {
@@ -924,25 +1079,39 @@ pub fn along(grid: &Grid, points: &[(f64, f64)]) -> std::io::Result<Along> {
                 }
             };
             let Some(covering) = covering else {
-                found.shallowest = f64::NEG_INFINITY;
+                found.uncharted_meters += length * meters;
                 return true;
             };
             let i = covering.index(x.rem_euclid(TILE_CELLS), y.rem_euclid(TILE_CELLS));
             let tile = &covering.tile;
             let flags = tile.flags.get(i);
-            if flags & flag::LANE != 0 {
+            if flags & (flag::LANE | flag::SEPARATION) != 0 {
                 found.lane_meters += length * meters;
             }
-            if flags & (flag::SEPARATION | flag::NO_ENTRY) != 0 {
-                found.forbidden_meters += length * meters;
+            let depth = tile.depth.get(i);
+            let overhead = tile.overhead.get(i);
+            let clearance = code_overhead(overhead);
+            let hazard = tile.hazard.get(i) < least;
+            if depth == LAND
+                || tile.deepest.get(i) < least
+                || hazard && flags & flag::HAZARD != 0
+                || rules.least_overhead.is_some_and(|least| clearance < least)
+                || flags & flag::NO_ENTRY != 0
+            {
+                found.blocked_meters += length * meters;
             }
-            found.shallowest = found.shallowest.min(code_depth(tile.depth.get(i)));
-            found.shallowest_hazard = found.shallowest_hazard.min(code_depth(tile.hazard.get(i)));
-            if tile.overhead.get(i) != NO_OVERHEAD {
-                found.lowest_overhead = found
-                    .lowest_overhead
-                    .min(code_overhead(tile.overhead.get(i)));
+            if depth == UNKNOWN {
+                found.uncharted_meters += length * meters;
+            } else if length * meters >= TOUCH_METERS {
+                found.shallowest = found.shallowest.min(code_depth(depth));
+                if depth < least || hazard {
+                    found.doubtful_meters += length * meters;
+                }
             }
+            found.lowest_overhead = found.lowest_overhead.min(match overhead {
+                UNKNOWN_OVERHEAD => 0.0,
+                _ => clearance,
+            });
             true
         });
     }
@@ -952,6 +1121,7 @@ pub fn along(grid: &Grid, points: &[(f64, f64)]) -> std::io::Result<Along> {
 /// The wire form of a way, between the positions that were asked for.
 fn describe(
     grid: &Grid,
+    rules: &Rules,
     start: (f64, f64),
     end: (f64, f64),
     way: &Way,
@@ -964,7 +1134,7 @@ fn describe(
         .collect();
     // What the water says is about the part the search answers for, not about the last meters to
     // a dock.
-    let along = along(grid, &inner)?;
+    let along = along(grid, rules, &inner)?;
     let mut points = inner;
     // An end that was already in open water, to within a cell, needs no leg of its own.
     let near = |a: (f64, f64), b| distance_meters(a, b) < 1.5 * cell_meters(MAX_LEVEL, a.1);
@@ -990,8 +1160,12 @@ fn describe(
             .collect(),
         relative_cost,
         lane_meters: along.lane_meters,
-        // Finite even where the finest grid is shallower than the level the way was proven on.
-        shallowest_meters: along.shallowest.clamp(0.0, 1000.0),
+        doubtful_meters: along.doubtful_meters,
+        uncharted_meters: along.uncharted_meters,
+        shallowest_meters: along
+            .shallowest
+            .is_finite()
+            .then_some(along.shallowest.max(0.0)),
         lowest_overhead_meters: along
             .lowest_overhead
             .is_finite()

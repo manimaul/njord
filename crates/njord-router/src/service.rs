@@ -162,7 +162,6 @@ fn status(error: RouteErrorCode) -> StatusCode {
     match error {
         RouteErrorCode::InvalidRequest => StatusCode::BAD_REQUEST,
         RouteErrorCode::TooFar
-        | RouteErrorCode::Uncharted
         | RouteErrorCode::StartNotNavigable
         | RouteErrorCode::EndNotNavigable
         | RouteErrorCode::NoRoute
@@ -241,11 +240,10 @@ impl Drop for Running<'_> {
 const BUCKETS: [f64; 8] = [0.1, 0.25, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0];
 
 /// Every outcome a request can have, by the name the metrics give it.
-const OUTCOMES: [(&str, Option<RouteErrorCode>); 11] = [
+const OUTCOMES: [(&str, Option<RouteErrorCode>); 10] = [
     ("found", None),
     ("invalidRequest", Some(RouteErrorCode::InvalidRequest)),
     ("tooFar", Some(RouteErrorCode::TooFar)),
-    ("uncharted", Some(RouteErrorCode::Uncharted)),
     ("startNotNavigable", Some(RouteErrorCode::StartNotNavigable)),
     ("endNotNavigable", Some(RouteErrorCode::EndNotNavigable)),
     ("noRoute", Some(RouteErrorCode::NoRoute)),

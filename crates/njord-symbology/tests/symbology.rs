@@ -842,7 +842,7 @@ fn bearings_are_turned_with_the_map() {
             );
         }
     }
-    assert!(turned > 5, "{turned}");
+    assert!(turned > 3, "{turned}");
 }
 
 /// What a wreck draws as a point (its symbol), and as an area (fill and outline), over water that makes

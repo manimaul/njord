@@ -7,7 +7,6 @@ use crate::layers::clearance_label::ClearanceLabel;
 use crate::layers::hazard::HazardDepth;
 use crate::layers::low_accuracy::LowAccuracy;
 use crate::layers::name_label::NameLabel;
-use crate::layers::restriction::Restriction;
 use crate::layers::*;
 use crate::{ChartFeature, ColorLibrary, SymbologyConfig};
 
@@ -156,12 +155,8 @@ pub fn standard_layers() -> Vec<Entry> {
         Entry::new("BERTHS", berths::Berths),
         // over every water area and its limits, under every hazard and mark
         Entry::new("SAFCON", safcon::Safcon),
-    ];
-    // the restrictions of the areas, over all of their limits - see restriction
-    for restriction in Restriction::all() {
-        e.push(Entry::new(restriction.key(), restriction));
-    }
-    e.extend([
+        // what the areas are for, over all of their limits
+        Entry::new(sign::LAYER, sign::Signs),
         // obstructions
         Entry::new("HULKES", hulkes::Hulkes),
         Entry::new("PONTON", ponton::Ponton),
@@ -185,7 +180,7 @@ pub fn standard_layers() -> Vec<Entry> {
         Entry::new("OSPARE", ospare::Ospare),
         Entry::new("SISTAT", sistat::Sistat),
         Entry::new("SISTAW", sistaw::Sistaw),
-    ]);
+    ];
     // the marks of approximate positions, over the lines and beside the hazards they are about
     for accuracy in LowAccuracy::all() {
         e.push(Entry::new(accuracy.key(), accuracy));

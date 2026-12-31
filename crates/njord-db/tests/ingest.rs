@@ -193,27 +193,29 @@ async fn empty_chart_list_and_zoom_range() {
     let db = seeded().await;
     let tile = tile_clip(14, 2619, 5744);
     assert!(
-        db.find_layer_features_4326(&tile, &[], "BOYLAT", 14)
+        db.find_layers_features_4326(&tile, &[], &["BOYLAT"], 14)
             .await
             .unwrap()
             .is_empty()
     );
-    // One layer is what the query for every layer has of it.
+    // Two layers are what the query for every layer has of them.
     let every = db
         .find_all_chart_features_4326(&tile, &[WA.to_owned()], 14)
         .await
         .unwrap();
-    let one = db
-        .find_layer_features_4326(&tile, &[WA.to_owned()], "SOUNDG", 14)
+    let two = db
+        .find_layers_features_4326(&tile, &[WA.to_owned()], &["SOUNDG", "BOYLAT"], 14)
         .await
         .unwrap();
     let rows = |features: &[ChartFeature]| -> Vec<Value> {
-        let of_layer = features.iter().filter(|f| f.layer == "SOUNDG");
+        let of_layer = features
+            .iter()
+            .filter(|f| ["SOUNDG", "BOYLAT"].contains(&f.layer.as_str()));
         of_layer.map(|f| row(WA, f)).collect()
     };
-    assert!(!one[WA].is_empty());
-    assert_eq!(one[WA].len(), rows(&one[WA]).len());
-    assert_eq!(rows(&one[WA]), rows(&every[WA]));
+    assert!(!two[WA].is_empty());
+    assert_eq!(two[WA].len(), rows(&two[WA]).len());
+    assert_eq!(rows(&two[WA]), rows(&every[WA]));
     assert!(
         db.find_all_chart_features_4326(&tile, &[], 14)
             .await

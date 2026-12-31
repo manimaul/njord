@@ -5,6 +5,8 @@
 //! Acronym: TWRTPT
 //!
 //! Code: 152
+//!
+//! The symbol in the middle of an area is a [`sign`](crate::layers::sign).
 
 use crate::layers::prelude::*;
 
@@ -26,21 +28,13 @@ impl Layerable for Twrtpt {
     }
 
     fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {
-        vec![
-            b.line_layer_with_color(
-                LINE_COLOR,
-                LineColorOpts {
-                    width: 2.0,
-                    style: LineStyle::CustomDash(3.0, 2.0),
-                    ..Default::default()
-                },
-            ),
-            b.area_layer_with_point_symbol(AreaPointSymbolOpts {
-                icon_rotate: Some(IconRot::Property("ORIENT".into())),
-                icon_rotation_alignment: Some(IconRotationAlignment::Map),
-                icon_allow_overlap: false,
+        vec![b.line_layer_with_color(
+            LINE_COLOR,
+            LineColorOpts {
+                width: 2.0,
+                style: LineStyle::CustomDash(3.0, 2.0),
                 ..Default::default()
-            }),
-        ]
+            },
+        )]
     }
 }

@@ -10,8 +10,7 @@
 //! caution area with the note that explains it (Presentation Library 4.0, Part I, Appendix B). The limits of
 //! the lane are other objects.
 //!
-//! The arrow is drawn at points that the tile encoder adds to the layer, where it fits between the limits of
-//! the lane. A lane too narrow for it at some zoom has none there.
+//! The arrow is a [`sign`](crate::layers::sign), and only for the released apps the `SY` of the lane too.
 
 use crate::layers::prelude::*;
 use crate::layers::restriction;
@@ -30,12 +29,6 @@ impl Layerable for Tsslpt {
     fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {
         let undirected = json!(["!has", "ORIENT"]);
         vec![
-            b.point_layer_from_symbol(PointSymbolOpts {
-                anchor: Anchor::Center,
-                icon_rotate: Some(IconRot::Property("ORIENT".into())),
-                icon_rotation_alignment: Some(IconRotationAlignment::Map),
-                ..Default::default()
-            }),
             b.area_layer_with_point_symbol(AreaPointSymbolOpts {
                 symbol: Some(Sprite::CTNARE51),
                 // The sprite's pivot point.

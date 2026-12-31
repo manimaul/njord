@@ -12,7 +12,8 @@
     "D25",
     "D27",
     "D28",
-    "D29"
+    "D29",
+    "D32"
   ],
   "generator": "GoldenTilesTest.golden tiles",
   "source": "fixtures/US5WA22M (edition 40 update 4), fixtures/synthetic/US4ZZ01M+US5ZZ02M, libgdal ne_110_extract coastline at 110m; GDAL 3.13.1; shallow/safety/deep = 3.0/6.0/9.0",
@@ -20740,6 +20741,45 @@
                     [
                       153,
                       1967
+                    ]
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "SIGN",
+            "extent": 4096,
+            "features": [
+              {
+                "type": "POINT",
+                "props": {
+                  "AGEN": 550,
+                  "FIDN": 467611226,
+                  "FIDS": 1,
+                  "GRUP": 2,
+                  "INFORM": "Regulated navigation area, 33 CFR 165.1311",
+                  "LC": "CHMGD",
+                  "LNAM": "02261BDF2E5A0001",
+                  "MINZ": 13,
+                  "NAME": "US5WA22M.000",
+                  "OBJL": 112,
+                  "OBJNAM": "Olympic View Resource Area",
+                  "PRIM": 3,
+                  "RCID": 5060,
+                  "RESTRN": "[\"1\",\"9\",\"24\"]",
+                  "RVER": 1,
+                  "SCAMIN": 29999,
+                  "SORDAT": "20110701",
+                  "SORIND": "US,US,graph,Chart 18453",
+                  "SY": "ACHRES61",
+                  "_SZ": 17
+                },
+                "geometry": [
+                  [
+                    [
+                      3427,
+                      4095
                     ]
                   ]
                 ]

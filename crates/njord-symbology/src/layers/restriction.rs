@@ -4,42 +4,14 @@
 //! can carry a restriction (Presentation Library 4.0, Part I, §13.2.9 to §13.2.11). An area gets one symbol,
 //! for the gravest restriction. Two more forms of each say that there are others: an exclamation mark for one
 //! that matters to the vessel itself, an "i" for one that seldom does.
+//!
+//! This module chooses the symbol. The [`sign`](crate::layers::sign) of the area shows it.
 
 use crate::layers::prelude::*;
 
 /// The prop that holds the name of an area's restriction symbol. It is apart from `SY`, which holds the
 /// symbol of the area itself.
-const SYMBOL: &str = "RS";
-
-/// The classes that show a restriction beside their own symbols, those whose look-up rows call `RESTRN01`,
-/// and RESARE. TESARE is one of S-52's too, but nothing draws it yet.
-const CLASSES: [&str; 19] = [
-    "RESARE", "ACHARE", "CBLARE", "DMPGRD", "DRGARE", "DWRTPT", "FAIRWY", "ICNARE", "ISTZNE",
-    "MARCUL", "MIPARE", "OSPARE", "PIPARE", "PRCARE", "SPLARE", "SUBTLN", "TSSCRS", "TSSLPT",
-    "TSSRON",
-];
-
-/// Every symbol, and where its middle lies from the middle of the area, in pixels.
-///
-/// S-52 gives each kind a side of its own, so that the symbols of areas that share a middle, and the
-/// symbol of the area itself, do not cover each other. The offsets are those of the sprites' pivot points.
-const SYMBOLS: [(Sprite, [f32; 2]); 15] = [
-    (Sprite::ENTRES51, [-37.6, -14.3]),
-    (Sprite::ENTRES61, [-37.6, -13.8]),
-    (Sprite::ENTRES71, [-42.1, -14.3]),
-    (Sprite::ACHRES51, [35.3, 34.3]),
-    (Sprite::ACHRES61, [39.2, 34.3]),
-    (Sprite::ACHRES71, [35.3, 34.3]),
-    (Sprite::FSHRES51, [39.1, -19.2]),
-    (Sprite::FSHRES61, [41.6, -19.2]),
-    (Sprite::FSHRES71, [39.1, -19.2]),
-    (Sprite::CTYARE51, [-33.7, 30.1]),
-    (Sprite::CTYARE71, [-38.3, 30.1]),
-    (Sprite::INFARE51, [41.6, 5.6]),
-    (Sprite::RSRDEF51, [-37.4, -14.6]),
-    (Sprite::ESSARE01, [0.0, 14.2]),
-    (Sprite::PSSARE01, [0.0, 14.2]),
-];
+pub const SYMBOL: &str = "RS";
 
 /// Whom a restriction concerns, the gravest first. S-52 symbolizes the first that applies.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -184,53 +156,6 @@ pub fn mark_restricted_area(feature: &mut ChartFeature) {
 
 fn set(feature: &mut ChartFeature, sprite: Sprite) {
     feature.props.insert(SYMBOL.into(), sprite.as_str().into());
-}
-
-/// The restriction symbols of one class, over every water area and its limits.
-#[derive(Clone, Copy, Debug)]
-pub struct Restriction {
-    class: &'static str,
-}
-
-impl Restriction {
-    pub fn all() -> impl Iterator<Item = Restriction> {
-        CLASSES.into_iter().map(|class| Restriction { class })
-    }
-
-    pub fn key(&self) -> String {
-        format!("{}_RESTRICTION", self.class)
-    }
-}
-
-impl Layerable for Restriction {
-    fn source_layer(&self) -> Option<&str> {
-        Some(self.class)
-    }
-
-    fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {
-        let mut offset = vec![json!("match"), json!(["get", SYMBOL])];
-        for (sprite, [x, y]) in SYMBOLS {
-            offset.push(json!(sprite.as_str()));
-            offset.push(json!(["literal", Offset::Coord(x, y).property()]));
-        }
-        offset.push(json!(["literal", [0, 0]]));
-        vec![Layer {
-            filter: Some(json!([
-                filters::ALL,
-                filters::eq_type_polygon(),
-                ["has", SYMBOL]
-            ])),
-            layout: Some(Layout {
-                symbol_placement: Some(Placement::Point),
-                icon_image: Some(json!(["get", SYMBOL])),
-                icon_anchor: Some(Anchor::Center),
-                icon_offset: Some(Value::Array(offset)),
-                icon_allow_overlap: Some(true),
-                ..Default::default()
-            }),
-            ..b.layer(b.key, LayerType::Symbol)
-        }]
-    }
 }
 
 #[cfg(test)]

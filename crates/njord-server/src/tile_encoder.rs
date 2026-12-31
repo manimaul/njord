@@ -21,8 +21,8 @@
 //!    so a smaller-scale chart drawn later never paints over a larger-scale one. Every
 //!    intersecting chart, eligible or not, contributes its coverage boundary to layer `PLY`,
 //!    with the prop `restricted` saying whether the chart is a restricted one.
-//!    A traffic lane (TSSLPT) with a direction also gets the places of its arrow, as points beside its
-//!    polygon ([`add_lane_arrows`]).
+//!    Where an area of the tile has a sign, such as a lane's arrow or the symbol of a restriction, the
+//!    places of the signs are added as points of the layer `SIGN` ([`add_signs`]).
 //! 3. Where `include` is still not empty, the Natural Earth base features of the zoom's scale
 //!    inside it (not in `info` mode).
 //!
@@ -33,7 +33,7 @@
 //! boolean operations snap to a grid (about 1e-9 of the extent), rings may start at another
 //! vertex, and repair keeps only polygons. The golden tile tests tolerate exactly these.
 
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt;
 use std::sync::Arc;
 
@@ -44,11 +44,12 @@ use njord_geo::geometry::{
     to_tile_pixels,
 };
 use njord_geo::{
-    DirectedArea, PLACEMENT_REACH, TILE_SYSTEM, VectorTileEncoder, filter_props,
+    DirectedArea, PLACEMENT_REACH, SymbolAreas, TILE_SYSTEM, VectorTileEncoder, filter_props,
     find_base_map_scale, place_symbols,
 };
 use njord_model::{ChartFeatureInfo, IndexMap, JsonObject, Sprite};
-use njord_symbology::validity::add_validity;
+use njord_symbology::layers::sign::{self, Sign};
+use njord_symbology::validity::{self, add_validity};
 use njord_symbology::{ChartFeature, GeometryType, LayerFactory, WaterBelow, float_value};
 use serde_json::Value;
 
@@ -182,11 +183,11 @@ async fn assemble(
         let sym = symbology.clone();
         let mut drawn =
             tokio::task::spawn_blocking(move || add_charts(&sym, t, charts, false)).await??;
-        if drawn.has_lanes {
-            let lanes = lane_inputs(db, t, include_restricted).await?;
+        if drawn.has_signs {
+            let areas = sign_inputs(db, t, include_restricted).await?;
             let sym = symbology.clone();
             drawn = tokio::task::spawn_blocking(move || {
-                add_lane_arrows(&sym, t, lanes, &mut drawn.encoder)?;
+                add_signs(&sym, t, areas, &mut drawn.encoder)?;
                 Ok::<_, TileError>(drawn)
             })
             .await??;
@@ -263,18 +264,18 @@ async fn chart_inputs(
     })
 }
 
-/// The traffic lanes in and around tile `t`, as far as the arrows in it depend on them.
-async fn lane_inputs(
+/// The areas in and around tile `t` that can have a sign, as far as the signs in it depend on them.
+async fn sign_inputs(
     db: &Db,
     t: TileXyz,
     include_restricted: bool,
 ) -> Result<ChartInputs, TileError> {
-    let around = Geometry::Polygon(lane_window(t));
+    let around = Geometry::Polygon(sign_window(t));
     let mut charts = db.find_chart_info(&around).await?;
     charts.retain(|c| eligible(c, t.z, include_restricted));
     let names: Vec<String> = charts.iter().map(|c| c.name.clone()).collect();
     let features = db
-        .find_layer_features_4326(&around, &names, LANE, t.z as i32)
+        .find_layers_features_4326(&around, &names, &sign::CLASSES, t.z as i32)
         .await?;
     Ok(ChartInputs {
         charts,
@@ -283,7 +284,7 @@ async fn lane_inputs(
     })
 }
 
-fn lane_window(t: TileXyz) -> Polygon {
+fn sign_window(t: TileXyz) -> Polygon {
     TILE_SYSTEM.create_tile_clip_polygon(t.x, t.y, t.z, PLACEMENT_REACH)
 }
 
@@ -306,8 +307,8 @@ struct Assembled {
     infos: Vec<ChartFeatureInfo>,
     /// The producer codes of the charts that have a feature in the tile.
     producers: BTreeSet<i32>,
-    /// Whether a traffic lane with a direction is among the features.
-    has_lanes: bool,
+    /// Whether an area with a sign is among the features.
+    has_signs: bool,
 }
 
 fn add_charts(
@@ -322,7 +323,7 @@ fn add_charts(
     ]);
     let mut infos = Vec::new();
     let mut producers = BTreeSet::new();
-    let mut has_lanes = false;
+    let mut has_signs = false;
     for chart in &inputs.charts {
         if !is_empty(&Geometry::MultiPolygon(include.clone()))
             && eligible(chart, t.z, inputs.include_restricted)
@@ -360,7 +361,7 @@ fn add_charts(
                 let pixels = to_tile_pixels(&clipped, t.x, t.y, t.z, &TILE_SYSTEM);
                 encoder.add_feature(&feature.layer, &props, &pixels);
                 producers.extend(chart.producer);
-                has_lanes |= feature.layer == LANE && float_value(&props, "ORIENT").is_some();
+                has_signs |= !sign::of(&feature.layer, &props).is_empty();
             }
             if let Some(contour) = contour.map(|c| intersection(&c, &include))
                 && !is_empty(&contour)
@@ -390,63 +391,99 @@ fn add_charts(
         include,
         infos,
         producers,
-        has_lanes,
+        has_signs,
     })
 }
 
-/// The class of the parts of traffic lanes.
-const LANE: &str = "TSSLPT";
-/// The size in screen pixels of a lane's arrow, the sprite `TSSLPT51`.
-const LANE_ARROW: (f64, f64) = (24.0, 52.0);
+/// The least distance in screen pixels between two of the same arrow in neighboring tiles.
+const ARROW_SPACING: f64 = 128.0;
+/// The same for the upright signs, whose areas are seldom as narrow as a lane.
+const SIGN_SPACING: f64 = 256.0;
+/// How many zooms deeper than its own a tile is stretched and still has signs for areas that are too narrow
+/// before. One more, and a sign's place, in whole tile pixels, would be too coarse.
+const SIGN_ZOOMS: u32 = 4;
 
-/// Adds the arrow of each traffic lane in the tile, as points of the lanes' own layer with the props of the
-/// lane they are in.
+/// Adds the signs of the areas in the tile ([`sign`]), as points with the props of the area each is in.
 ///
-/// The arrows lie within the lanes and apart from each other ([`place_symbols`]). For that the lanes have to
+/// The signs lie within their areas and apart from each other ([`place_symbols`]). For that the areas have to
 /// be whole, so `inputs` holds those of the neighboring tiles too. As in [`add_charts`], a chart draws only
 /// where no larger-scale one does.
 ///
-/// The points are not in `info` mode, because they are no chart objects. The polygons keep their `SY` for
-/// the released apps, whose style draws it.
-fn add_lane_arrows(
+/// Areas with the same sign share it where they meet, whatever their class or chart, unless they are there at
+/// other dates: the style hides a sign with its area.
+///
+/// An area too narrow for its sign has one that is shown when the tile is stretched, because a region archive
+/// has no tiles deeper than the zoom of the chart.
+///
+/// The points are not in `info` mode, because they are no chart objects.
+fn add_signs(
     symbology: &Symbology,
     t: TileXyz,
     mut inputs: ChartInputs,
     encoder: &mut VectorTileEncoder,
 ) -> Result<(), TileError> {
-    let mut include = MultiPolygon(vec![lane_window(t)]);
-    let (mut lanes, mut areas) = (Vec::new(), Vec::new());
+    let mut include = MultiPolygon(vec![sign_window(t)]);
+    // The props of each area that has a sign.
+    let mut areas: Vec<JsonObject> = Vec::new();
+    // By sign and dates, in the same order in every tile. Each area is with its index in `areas`.
+    let mut signs: BTreeMap<(Sign, String), Vec<(usize, DirectedArea)>> = BTreeMap::new();
     for chart in &inputs.charts {
         for feature in inputs.features.swap_remove(&chart.name).unwrap_or_default() {
-            let (Some(bearing), Some(geometry)) =
-                (float_value(&feature.props, "ORIENT"), &feature.geometry)
-            else {
+            let Some(geometry) = &feature.geometry else {
                 continue;
             };
-            let pixels = to_tile_pixels(
-                &intersection(geometry, &include),
-                t.x,
-                t.y,
-                t.z,
-                &TILE_SYSTEM,
-            );
-            if let Some(area) = multi_polygon(&pixels) {
-                areas.push(DirectedArea {
-                    area,
-                    bearing: f64::from(bearing),
-                });
-                lanes.push((&chart.name, feature));
+            let mut props = symbolized(symbology, &feature, WaterBelow::default())?;
+            let own = sign::of(&feature.layer, &props);
+            if own.is_empty() {
+                continue;
             }
+            let visible = intersection(geometry, &include);
+            let pixels = to_tile_pixels(&visible, t.x, t.y, t.z, &TILE_SYSTEM);
+            let Some(area) = multi_polygon(&pixels) else {
+                continue;
+            };
+            let dates = validity::key(&props);
+            for sign in own {
+                let bearing = float_value(&props, "ORIENT").filter(|_| sign.is_turned());
+                let directed = DirectedArea {
+                    area: area.clone(),
+                    bearing: bearing.map_or(0.0, f64::from),
+                };
+                let of_sign = signs.entry((sign, dates.clone())).or_default();
+                of_sign.push((areas.len(), directed));
+            }
+            props.insert("NAME".into(), Value::String(chart.name.clone()));
+            areas.push(props);
         }
         if let Some(rest) = multi_polygon(&chart.covr).and_then(|c| difference(&include, &c)) {
             include = rest;
         }
     }
-    for place in place_symbols(&areas, LANE_ARROW.0, LANE_ARROW.1) {
-        let (chart, lane) = &lanes[place.area];
-        let mut props = symbolized(symbology, lane, WaterBelow::default())?;
-        props.insert("NAME".into(), Value::String((*chart).clone()));
-        encoder.add_feature(LANE, &props, &Geometry::Point(place.at.into()));
+    let (kinds, symbols): (Vec<_>, Vec<_>) = signs
+        .into_iter()
+        .map(|((sign, _), of_sign)| {
+            let (indexes, areas): (Vec<_>, Vec<_>) = of_sign.into_iter().unzip();
+            let [width, height] = sign.size().map(f64::from);
+            let spacing = if sign.is_turned() {
+                ARROW_SPACING
+            } else {
+                SIGN_SPACING
+            };
+            let symbol = SymbolAreas {
+                width,
+                height,
+                spacing,
+                areas,
+            };
+            ((sign, indexes), symbol)
+        })
+        .unzip();
+    for place in place_symbols(&symbols, SIGN_ZOOMS) {
+        let (sign, indexes) = &kinds[place.symbol];
+        let mut props = areas[indexes[place.area]].clone();
+        if sign.mark(&mut props, t.z, place.zooms) {
+            encoder.add_feature(sign::LAYER, &props, &Geometry::Point(place.at.into()));
+        }
     }
     Ok(())
 }
@@ -713,9 +750,9 @@ mod tests {
         assert_eq!(symbols["deep"], "ISODGR01");
     }
 
-    /// The arrows of the lanes in `charts`, which are in order of scale, in tile 0/0/0, as the name
-    /// of the chart each is from.
-    fn lane_arrows(charts: Vec<(&str, Geometry, Vec<DbFeature>)>) -> Vec<String> {
+    /// The signs of the areas in `charts`, which are in order of scale, in tile 0/0/0: the symbol of each and
+    /// the name of the chart it is from.
+    fn signs(charts: Vec<(&str, Geometry, Vec<DbFeature>)>) -> Vec<(String, String)> {
         let inputs = ChartInputs {
             charts: charts
                 .iter()
@@ -735,25 +772,19 @@ mod tests {
             include_restricted: false,
         };
         let mut encoder = VectorTileEncoder::new();
-        add_lane_arrows(
-            &symbology(),
-            TileXyz { z: 0, x: 0, y: 0 },
-            inputs,
-            &mut encoder,
-        )
-        .unwrap();
+        let t = TileXyz { z: 0, x: 0, y: 0 };
+        add_signs(&symbology(), t, inputs, &mut encoder).unwrap();
         let view = decode_to_json(&encoder.encode()).unwrap();
         let layers = view["layers"].as_array().unwrap();
-        let features = layers
-            .iter()
-            .flat_map(|l| l["features"].as_array().unwrap());
+        let features = layers.iter().flat_map(|l| {
+            assert_eq!(l["name"], sign::LAYER);
+            l["features"].as_array().unwrap()
+        });
         features
             .map(|f| {
-                assert_eq!(
-                    (&f["type"], &f["props"]["SY"]),
-                    (&json!("POINT"), &json!("TSSLPT51"))
-                );
-                f["props"]["NAME"].as_str().unwrap().to_owned()
+                assert_eq!(f["type"], "POINT");
+                let prop = |key: &str| f["props"][key].as_str().unwrap().to_owned();
+                (prop("SY"), prop("NAME"))
             })
             .collect()
     }
@@ -767,31 +798,74 @@ mod tests {
     #[test]
     fn a_lane_has_one_arrow_whatever_charts_it_is_on() {
         let lane = |x0, x1, orient| feature("TSSLPT", rect(x0, x1), json!({"ORIENT": orient}));
-        let arrows = lane_arrows(vec![
+        let arrows = signs(vec![
             ("EAST", rect(0.0, 30.0), vec![lane(0.0, 14.0, 1.0)]),
             ("WEST", rect(-30.0, 0.0), vec![lane(-14.0, 0.0, 359.0)]),
             ("SMALL", rect(-30.0, 30.0), vec![lane(-14.0, 14.0, 2.0)]),
         ]);
         assert_eq!(arrows.len(), 1, "{arrows:?}");
-        assert_ne!(arrows[0], "SMALL");
-        // Half the lane is too narrow, and a lane without a direction has no arrow.
-        let half = vec![lane(0.0, 14.0, 1.0)];
-        assert!(lane_arrows(vec![("EAST", rect(0.0, 30.0), half)]).is_empty());
+        assert_eq!(arrows[0].0, "TSSLPT51");
+        assert_ne!(arrows[0].1, "SMALL");
+        // A lane without a direction has no arrow.
         let undirected = vec![feature("TSSLPT", rect(-14.0, 14.0), json!({}))];
-        assert!(lane_arrows(vec![("ONE", rect(-30.0, 30.0), undirected)]).is_empty());
+        assert!(signs(vec![("ONE", rect(-30.0, 30.0), undirected)]).is_empty());
     }
 
-    /// The room an arrow is given is the size of its sprite.
+    /// Half a lane is too narrow for the arrow in the world tile. It has the arrow of a later zoom, from the
+    /// first that the style draws late.
     #[test]
-    fn the_lane_arrow_has_the_size_of_its_sprite() {
-        let sheet = njord_testdata::load(
-            &njord_testdata::repo_root()
-                .join("crates/njord-server/resources/www/sprites/day_simplified@2x.json"),
+    fn a_narrow_lane_has_its_arrow_later() {
+        let lane = feature("TSSLPT", rect(0.0, 14.0), json!({"ORIENT": 1}));
+        let areas = |z: u32| {
+            let t = TileXyz {
+                z,
+                x: (1 << z) / 2,
+                y: ((1 << z) / 2 - 1).max(0),
+            };
+            let inputs = ChartInputs {
+                charts: vec![ChartInfo {
+                    name: "ONE".into(),
+                    scale: 10_000,
+                    zoom: 0,
+                    covr: rect(0.0, 30.0),
+                    restricted: false,
+                    producer: None,
+                }],
+                features: IndexMap::from_iter([("ONE".to_owned(), vec![lane.clone()])]),
+                include_restricted: false,
+            };
+            let mut encoder = VectorTileEncoder::new();
+            add_signs(&symbology(), t, inputs, &mut encoder).unwrap();
+            let view = decode_to_json(&encoder.encode()).unwrap();
+            view["layers"][0]["features"][0]["props"]["_SZ"].clone()
+        };
+        assert_eq!(areas(0), 11);
+        assert_eq!(areas(1), Value::Null);
+    }
+
+    /// Areas with the same restriction share its symbol where they overlap. One with other dates has its
+    /// own, because it is not always there, and so has one with another restriction.
+    #[test]
+    fn overlapping_restrictions_share_a_symbol() {
+        let area = |layer, x1, props| feature(layer, rect(-60.0, x1), props);
+        let of = |features| {
+            let mut found = signs(vec![("ONE", rect(-90.0, 90.0), features)]);
+            found.sort();
+            found.into_iter().map(|(sy, _)| sy).collect::<Vec<_>>()
+        };
+        let forbidden = area("RESARE", 60.0, json!({"RESTRN": [7]}));
+        let cables = area("CBLARE", 50.0, json!({"RESTRN": [7]}));
+        assert_eq!(of(vec![forbidden.clone(), cables.clone()]), ["ENTRES51"]);
+        let summer = json!({"RESTRN": [7], "PERSTA": "--0401", "PEREND": "--1031"});
+        assert_eq!(
+            of(vec![forbidden.clone(), area("RESARE", 50.0, summer)]),
+            ["ENTRES51", "ENTRES51"]
         );
-        let sprite = &sheet["TSSLPT51"];
-        let size =
-            |side: &str| sprite[side].as_f64().unwrap() / sprite["pixelRatio"].as_f64().unwrap();
-        assert_eq!((size("width"), size("height")), LANE_ARROW);
+        let anchoring = area("PIPARE", 50.0, json!({"RESTRN": [1]}));
+        assert_eq!(
+            of(vec![forbidden, cables, anchoring]),
+            ["ACHRES51", "ENTRES51"]
+        );
     }
 
     /// The safety contour (safety depth 6 m) is the border of the first water that is deep enough, here

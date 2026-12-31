@@ -161,3 +161,35 @@ fn gd_alpha_round_trip(a: u8) -> u8 {
     let g = 127 - (a as u32 >> 1);
     (255 - ((g << 1) + (g >> 6))) as u8
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use njord_symbology::layers::sign::Sign;
+
+    /// The size and offset a sign is placed by are those of what is drawn in its sprite, in every theme.
+    #[test]
+    fn signs_have_the_size_of_their_sprites() {
+        let resources = njord_testdata::repo_root().join("crates/njord-server/resources");
+        for (theme, sheet) in SpriteSheet::new(&resources).sheets {
+            let index = sheet.load_index();
+            let image = sheet.load_image().unwrap();
+            for sign in Sign::all() {
+                let icon = &index[&sign.sprite()];
+                let (w, h) = (icon.width, icon.height);
+                let pixels = image.copy(icon.x, icon.y, w as u32, h as u32);
+                let drawn = |x: i32, y: i32| pixels[((y * w + x) * 4 + 3) as usize] > 0;
+                let xs: Vec<i32> = (0..w).filter(|x| (0..h).any(|y| drawn(*x, y))).collect();
+                let ys: Vec<i32> = (0..h).filter(|y| (0..w).any(|x| drawn(x, *y))).collect();
+                let extent = |v: &[i32]| (v[0], v[v.len() - 1] + 1);
+                let ((x0, x1), (y0, y1)) = (extent(&xs), extent(&ys));
+                let ratio = icon.pixel_ratio as f32;
+                let what = format!("{theme:?} {}", sign.sprite().as_str());
+                let size = [x1 - x0, y1 - y0].map(|v| v as f32 / ratio);
+                assert_eq!(size, sign.size(), "{what}");
+                let offset = [w - x0 - x1, h - y0 - y1].map(|v| v as f32 / 2.0 / ratio);
+                assert_eq!(offset, sign.offset(), "{what}");
+            }
+        }
+    }
+}

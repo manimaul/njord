@@ -5,7 +5,7 @@ rules (`crates/njord-symbology`), the tile encoder, the generated MapLibre style
 The MX Mariner apps, which draw the same style in their own code, are out of scope._
 
 **Status (2026-12-30):** the Critical and High findings are fixed after the audit, except that njord will not draw the zones of
-confidence (`M_QUAL`, part of H13). The fixes are decisions D21 to D31 in [`TEST_COVERAGE_AUDIT.md`](TEST_COVERAGE_AUDIT.md) §3. The findings below describe the code as it was
+confidence (`M_QUAL`, part of H13). The fixes are decisions D21 to D32 in [`TEST_COVERAGE_AUDIT.md`](TEST_COVERAGE_AUDIT.md) §3. The findings below describe the code as it was
 audited; §9 says what is done and what each fix leaves open.
 
 ## 1. Summary
@@ -162,7 +162,8 @@ Paths without a directory are under `crates/njord-symbology/src/layers/`.
 - Low accuracy is thick dashes on a line, not S-52's hollow boxes, and is not marked on soundings (D29). Pipelines have no circles
   between their dashes (D28).
 - The overscale warning is a factor in the web UI, with no pattern on the chart.
-- A traffic lane narrower than its arrow on the screen has none until the user zooms in (D31).
+- A traffic lane narrower than its arrow on the screen has none until the user zooms in (D31), and the same goes for a restricted
+  area and its symbol (D32). S-52 draws the symbol over the limits.
 - Isolated dangers in shallow water are not offered as an option; horizontal clearance is shown; heights can be in feet; a
   drying rock ledge has no `RCKLDG01` pattern.
 
@@ -213,10 +214,12 @@ when the difference is accepted on purpose; in that case add it to §7. Items ma
 - [x] **H6** Show the depths in use (D30). Decided: they stay a setting of the server, because the tiles and the region archives
   are built with them. The style states them in its `metadata`, and the web UI shows them. The MX Mariner apps do not yet
 - [x] **H7** Draw restricted area symbols, entry restrictions first (D27)
-- [x] **H8** Show `RESTRN` on the other classes that carry it (D27), but for `TESARE`, which nothing draws (M1)
+- [x] **H8** Show `RESTRN` on the other classes that carry it (D27), but for `TESARE`, which nothing draws (M1). H7's and H8's
+  symbols are placed as the arrows of H9 are: within the limits of their area, clear of each other, and one where areas with
+  the same restriction meet (D32)
 - [x] **H9** Traffic lanes: `TSSLPT51`, `CTNARE51` without a direction, and the roundabout, crossing and deep water symbols (D28).
   The arrow is drawn where it fits between the limits of its lane, clear of the next one, and not at all in a lane too narrow
-  for it at that zoom (D31)
+  for it at that zoom (D31). So are the other symbols of the route areas and `PRCARE` (D32)
 - [x] **H10** Align `CURENT` and `RDOCAL` arrows to the map, and use `RDOCAL03` for two-way (D28)
 - [x] **H11** Lights: `LITVIS`, color pairs, `CATLIT`, and no major light ring for aero lights (D26). Left out: the dashed line as
   long as a directional light's range, the question mark for one without `ORIENT`, and the second flare angle for lights that

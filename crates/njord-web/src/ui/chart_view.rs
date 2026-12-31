@@ -85,10 +85,13 @@ fn Indications() -> impl IntoView {
 
 /// The props a feature is drawn with, which are no S-57 attributes. The first six are shown apart from the
 /// attributes.
-const SKIP_KEYS: [&str; 18] = [
+const SKIP_KEYS: [&str; 19] = [
     "SY", "RS", "AP", "AC", "LC", "LP", "LS", "EA", "FR", "_LB", "_LDH", "_LDT", "_DS", "_DE",
-    "_PS", "_PE", "_WS", "_WE",
+    "_PS", "_PE", "_WS", "_WE", "_SZ",
 ];
+
+/// The tile layer that holds the signs of areas, whatever the class of each area is.
+const SIGN_LAYER: &str = "SIGN";
 
 /// `JsonPrimitive.content` for a primitive (a string unquoted), JSON text otherwise.
 fn value_str(v: &Value) -> String {
@@ -126,7 +129,12 @@ fn chart_query(features: Vec<MapFeature>) -> AnyView {
                 })
                 .collect();
             items.extend(features.into_iter().filter_map(|feature| {
-                let layer = feature.source_layer.clone()?;
+                let mut layer = feature.source_layer.clone()?;
+                if layer == SIGN_LAYER {
+                    let code = feature.properties.get("OBJL").and_then(|v| v.as_i64());
+                    let class = obj.values().find(|o| Some(i64::from(o.code)) == code);
+                    layer = class.map_or(layer, |o| o.acronym.clone());
+                }
                 let title = match obj.get(&layer) {
                     Some(o) => format!("{layer} - ({})", o.object_class),
                     None => layer,

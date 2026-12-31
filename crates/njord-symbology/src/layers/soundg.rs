@@ -26,7 +26,8 @@
 //! part - the digits are drawn positive, never with a minus sign - in the shallow band, with the
 //! SOUNDSA1 underline fitted to the label with icon-text-fit.
 //!
-//! The text layers here are `pub` because [`obstrn`](crate::layers::obstrn) reuses them.
+//! The text layers here are `pub` because [`obstrn`](crate::layers::obstrn) and
+//! [`wrecks`](crate::layers::wrecks) reuse them.
 
 use crate::SymbologyConfig;
 use crate::layers::prelude::*;
@@ -55,8 +56,8 @@ impl Layerable for Soundg {
     /// MapLibre places the last layer's labels first, so medium depths win over deep ones.
     fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {
         vec![
-            text_layer(b, DepthBand::Deep, Some(16.0)),
-            text_layer(b, DepthBand::Medium, Some(8.0)),
+            text_layer(b, DepthBand::Deep, filters::eq_type_point(), Some(16.0)),
+            text_layer(b, DepthBand::Medium, filters::eq_type_point(), Some(8.0)),
         ]
     }
 }
@@ -73,7 +74,12 @@ impl Layerable for SoundgShallow {
     }
 
     fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {
-        vec![text_layer(b, DepthBand::Shallow, None)]
+        vec![text_layer(
+            b,
+            DepthBand::Shallow,
+            filters::eq_type_point(),
+            None,
+        )]
     }
 }
 
@@ -89,26 +95,23 @@ pub enum DepthBand {
 }
 
 impl DepthBand {
-    /// The band's depths, as a filter on the METERS prop. A feature without one is in no band.
-    fn filter(self, config: &SymbologyConfig) -> Value {
+    /// The band's depths, as a filter on the METERS prop, on features `geometry` lets through. A
+    /// feature without the prop is in no band.
+    fn filter(self, config: &SymbologyConfig, geometry: Value) -> Value {
         let safety = float_json(config.safety_depth);
         // A deep depth configured below the safety depth must not claim a dangerous sounding.
         let deep = float_json(config.deep_depth.max(config.safety_depth));
         match self {
-            DepthBand::Shallow => json!([
-                filters::ALL,
-                filters::eq_type_point(),
-                ["<=", "METERS", safety]
-            ]),
+            DepthBand::Shallow => json!([filters::ALL, geometry, ["<=", "METERS", safety]]),
             DepthBand::Medium => json!([
                 filters::ALL,
-                filters::eq_type_point(),
+                geometry,
                 [">", "METERS", safety],
                 ["<", "METERS", deep]
             ]),
             DepthBand::Deep => json!([
                 filters::ALL,
-                filters::eq_type_point(),
+                geometry,
                 [">", "METERS", safety],
                 [">=", "METERS", deep]
             ]),
@@ -134,12 +137,18 @@ impl DepthBand {
 /// One band's depth labels in the builder's depth unit, `<class>_<unit>_<band>`.
 ///
 /// Labels are placed in ascending METERS, across tiles too, so within the band the shallower of two
-/// that collide is the one that shows. `padding` is the clear space in pixels a label keeps around
+/// that collide is the one that shows. `geometry` filters the geometry types that are labeled; an
+/// area gets one label, inside it. `padding` is the clear space in pixels a label keeps around
 /// it (MapLibre's default of 2 when `None`): the wider, the fewer labels.
 ///
 /// The whole number and its fraction are one label, so that collisions can neither hide half a depth
 /// nor let the fraction of a deeper one win.
-pub fn text_layer(b: &LayerBuilder, band: DepthBand, padding: Option<f32>) -> Layer {
+pub fn text_layer(
+    b: &LayerBuilder,
+    band: DepthBand,
+    geometry: Value,
+    padding: Option<f32>,
+) -> Layer {
     let (unit, whole, fraction) = match b.depth {
         Depth::Fathoms => ("fathoms", "FATHOMS", Some("FATHOMS_FT")),
         Depth::Meters => ("meters", "METERS_W", Some("METERS_T")),
@@ -169,7 +178,7 @@ pub fn text_layer(b: &LayerBuilder, band: DepthBand, padding: Option<f32>) -> La
         ..Default::default()
     };
     Layer {
-        filter: Some(band.filter(b.config())),
+        filter: Some(band.filter(b.config(), geometry)),
         layout: Some(match band {
             DepthBand::Shallow => drying_underline(layout),
             DepthBand::Medium | DepthBand::Deep => layout,

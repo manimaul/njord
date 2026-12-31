@@ -1,7 +1,8 @@
 {
   "pins": "preTileEncode over every BCNSPP feature of US5WA22M: props exactly as GDAL maps them in, symbology props out",
   "decisions": [
-    "SY-10"
+    "SY-10",
+    "D24"
   ],
   "generator": "PreTileEncodeCellFixtureTest.everyFeatureOfTheCell",
   "source": "fixtures/US5WA22M/US5WA22M.000 (edition 40, update 4) read with GDAL 3.13.1",
@@ -177,6 +178,33 @@
         "SORDAT": "201303",
         "SORIND": "US,US,reprt,Chart 18453",
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "RCID": 8,
+          "PRIM": 1,
+          "GRUP": 2,
+          "OBJL": 9,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 106532,
+          "FIDS": 1,
+          "LNAM": "02260001A0240001",
+          "BCNSHP": 1,
+          "CATSPM": [
+            "52"
+          ],
+          "COLOUR": [],
+          "STATUS": [
+            "12"
+          ],
+          "MINZ": 13,
+          "SCAMIN": 29999,
+          "SORDAT": "201303",
+          "SORIND": "US,US,reprt,Chart 18453",
+          "SY": "BCNSPP21"
+        }
       }
     },
     {
@@ -230,6 +258,33 @@
         "SORDAT": "201303",
         "SORIND": "US,US,reprt,Chart 18453",
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "RCID": 9,
+          "PRIM": 1,
+          "GRUP": 2,
+          "OBJL": 9,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 106530,
+          "FIDS": 1,
+          "LNAM": "02260001A0220001",
+          "BCNSHP": 1,
+          "CATSPM": [
+            "52"
+          ],
+          "COLOUR": [],
+          "STATUS": [
+            "12"
+          ],
+          "MINZ": 13,
+          "SCAMIN": 29999,
+          "SORDAT": "201303",
+          "SORIND": "US,US,reprt,Chart 18453",
+          "SY": "BCNSPP21"
+        }
       }
     },
     {
@@ -417,6 +472,33 @@
         "SORDAT": "201303",
         "SORIND": "US,US,reprt,Chart 18453",
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "RCID": 12,
+          "PRIM": 1,
+          "GRUP": 2,
+          "OBJL": 9,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 106509,
+          "FIDS": 1,
+          "LNAM": "02260001A00D0001",
+          "BCNSHP": 1,
+          "CATSPM": [
+            "52"
+          ],
+          "COLOUR": [],
+          "STATUS": [
+            "12"
+          ],
+          "MINZ": 13,
+          "SCAMIN": 29999,
+          "SORDAT": "201303",
+          "SORIND": "US,US,reprt,Chart 18453",
+          "SY": "BCNSPP21"
+        }
       }
     },
     {
@@ -799,6 +881,33 @@
         "SORDAT": "201303",
         "SORIND": "US,US,reprt,Chart 18453",
         "SY": "BCNDEF13"
+      },
+      "port": {
+        "decision": "D24",
+        "expected": {
+          "RCID": 18,
+          "PRIM": 1,
+          "GRUP": 2,
+          "OBJL": 9,
+          "RVER": 1,
+          "AGEN": 550,
+          "FIDN": 106507,
+          "FIDS": 1,
+          "LNAM": "02260001A00B0001",
+          "BCNSHP": 1,
+          "CATSPM": [
+            "52"
+          ],
+          "COLOUR": [],
+          "STATUS": [
+            "12"
+          ],
+          "MINZ": 13,
+          "SCAMIN": 29999,
+          "SORDAT": "201303",
+          "SORIND": "US,US,reprt,Chart 18453",
+          "SY": "BCNSPP21"
+        }
       }
     },
     {

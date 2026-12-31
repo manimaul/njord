@@ -13,7 +13,9 @@
 //!    symbology props (`pre_tile_encode`; a hazard's depend on the chart's depth areas under it,
 //!    see `njord_symbology::isolated_danger`), the prop filter and `NAME` = the chart, and its geometry
 //!    intersected with `include` (LIGHTS are not intersected, so a light keeps its full sector
-//!    geometry); a valid non-empty result is encoded. Then `include` loses the chart's coverage,
+//!    geometry); a valid non-empty result is encoded. The chart's safety contour, which no feature
+//!    holds, is built from its depth areas and encoded the same way into layer `SAFCON`
+//!    ([`safety_contour`]). Then `include` loses the chart's coverage,
 //!    so a smaller-scale chart drawn later never paints over a larger-scale one. Every
 //!    intersecting chart, eligible or not, contributes its coverage boundary to layer `PLY`,
 //!    with the prop `restricted` saying whether the chart is a restricted one.
@@ -34,7 +36,8 @@ use std::sync::Arc;
 use geo_types::{Geometry, MultiPolygon, Rect};
 use njord_db::{ChartFeature as DbFeature, ChartInfo, Db};
 use njord_geo::geometry::{
-    boundary, difference, envelope, intersection, is_empty, is_valid, lies_in, to_tile_pixels,
+    boundary, difference, envelope, intersection, is_empty, is_valid, lies_in, shared_edges,
+    to_tile_pixels,
 };
 use njord_geo::{TILE_SYSTEM, VectorTileEncoder, filter_props, find_base_map_scale};
 use njord_model::{ChartFeatureInfo, IndexMap, JsonObject};
@@ -282,6 +285,9 @@ fn add_charts(
         {
             let features = inputs.features.swap_remove(&chart.name).unwrap_or_default();
             let mut waters = waters_below(&features);
+            let contour = (!info)
+                .then(|| safety_contour(&features, symbology.layers.cx.config.safety_depth))
+                .flatten();
             for (i, feature) in features.into_iter().enumerate() {
                 let water = waters.remove(&i).unwrap_or_default();
                 let mut props = symbolized(symbology, &feature, water)?;
@@ -307,6 +313,14 @@ fn add_charts(
                 let pixels = to_tile_pixels(&clipped, t.x, t.y, t.z, &TILE_SYSTEM);
                 encoder.add_feature(&feature.layer, &props, &pixels);
                 producers.extend(chart.producer);
+            }
+            if let Some(contour) = contour.map(|c| intersection(&c, &include))
+                && !is_empty(&contour)
+            {
+                let mut props = JsonObject::new();
+                props.insert("NAME".into(), Value::String(chart.name.clone()));
+                let pixels = to_tile_pixels(&contour, t.x, t.y, t.z, &TILE_SYSTEM);
+                encoder.add_feature("SAFCON", &props, &pixels);
             }
             if let Some(covr) = multi_polygon(&chart.covr)
                 && let Some(rest) = difference(&include, &covr)
@@ -348,6 +362,31 @@ fn render_base_map(
         }
     }
     Ok(())
+}
+
+/// The safety contour of one chart: the edges between its depth areas that are shallower than
+/// `safety_depth` and those that are not. `None` when it has none in the tile.
+///
+/// This is how S-52 finds it (`DEPARE03`, Presentation Library 4.0, Part I, §13.2.1). A chart seldom
+/// has a contour of exactly `safety_depth`, and these edges are then its next deeper contour. An area is
+/// as shallow as its DRVAL1, and one that states none counts as drying.
+///
+/// The edge between safe water and land or an unsurveyed area is not part of it: the coastline and the
+/// area's own symbols mark that.
+fn safety_contour(features: &[DbFeature], safety_depth: f32) -> Option<Geometry> {
+    let areas = features
+        .iter()
+        .filter(|f| matches!(f.layer.as_str(), "DEPARE" | "DRGARE"))
+        .filter_map(|f| Some((float_value(&f.props, "DRVAL1"), f.geometry.as_ref()?)));
+    let (mut safe, mut shallow) = (Vec::new(), Vec::new());
+    for (depth, geometry) in areas {
+        if depth.is_some_and(|d| d >= safety_depth) {
+            safe.push(geometry);
+        } else {
+            shallow.push(geometry);
+        }
+    }
+    shared_edges(&safe, &shallow)
 }
 
 /// The water under each hazard (OBSTRN, UWTROC, WRECKS) among one chart's `features`, by index.
@@ -519,5 +558,30 @@ mod tests {
         ] {
             assert_eq!(symbols[lnam], symbol, "{lnam}");
         }
+    }
+
+    /// The safety contour (safety depth 6 m) is the border of the first water that is deep enough, here
+    /// 9.1 m because the chart has no 6 m contour, with a dredged area and an area without a DRVAL1 on
+    /// its shallow side. Neither the border between two shallow areas nor the shore is part of it.
+    #[test]
+    fn the_safety_contour_is_the_next_deeper_contour_of_the_chart() {
+        let features = [
+            feature("LNDARE", square(-0.2, 0.0), json!({})),
+            feature("DEPARE", square(0.0, 0.1), json!({"DRVAL1": 0.0})),
+            feature("DRGARE", square(0.1, 0.2), json!({"DRVAL1": 5.4})),
+            feature("DEPARE", square(0.2, 0.3), json!({"DRVAL1": 9.1})),
+            feature("DEPARE", square(0.3, 0.4), json!({"DRVAL1": 18.2})),
+            feature("DEPARE", square(0.4, 0.5), json!({"DRVAL1": null})),
+        ];
+        let Some(Geometry::MultiLineString(lines)) = safety_contour(&features, 6.0) else {
+            panic!("two lines expected");
+        };
+        let mut at: Vec<f64> = lines.iter().map(|l| l.0[0].x).collect();
+        at.sort_by(f64::total_cmp);
+        assert_eq!(at, [0.2, 0.4]);
+        assert!(lines.iter().all(|l| l.0.len() == 2 && l.0[0].x == l.0[1].x));
+        // Water as deep as the safety depth is safe.
+        assert!(safety_contour(&features[..3], 5.4).is_some());
+        assert!(safety_contour(&features[..2], 6.0).is_none());
     }
 }

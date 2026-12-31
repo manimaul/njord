@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- **The five critical findings of the S-52 audit are fixed** (`docs/S52_ADHERENCE_AUDIT.md`).
+  - Wrecks: a wreck of known depth shows it, in the danger symbol for its depth. One deeper than
+    `safetyDepth` used to look non-dangerous. A wreck of unknown depth and category is now drawn as
+    dangerous. Wrecks charted as areas, which were not drawn at all, have a fill, an outline and their
+    depth.
+  - **Water without a chart is gray with a dash pattern, no longer the blue of safe deep water.** This
+    changes how the map looks from afar more than anything else here.
+  - Depth contours are drawn, and the safety contour stands out among them as a thicker line. It is the
+    border of the water at least `safetyDepth` deep, so on a chart without that contour it is the next
+    deeper one. It is the new tile layer `SAFCON`.
+  - Safe water and special purpose buoys and beacons no longer take a lateral mark's symbol from their
+    color.
+  - **Both the tiles and the style change.** After the deploy, clear the tile cache and render each
+    region again, as below. A client that bundles the style must fetch it again. Until both are
+    renewed the safety contour, and the outlines and depths of wrecks, are missing.
+
 - **The isolated danger symbol (`ISODGR01`) marks isolated dangers, as S-52 defines them**: an
   obstruction, rock or wreck no deeper than `safetyDepth` that lies in water at least that deep.
   - It used to go to every snag and stump, however shallow the water around it, and never to a rock.

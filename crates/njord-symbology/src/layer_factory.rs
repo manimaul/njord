@@ -43,7 +43,6 @@ pub fn base_layers() -> Vec<Entry> {
     vec![
         Entry::new("BACKGROUND", background::Background),
         Entry::new("ocean", base::ocean::Ocean),
-        Entry::new("bathymetry", base::bathymetry::Bathymetry),
         Entry::new("glaciated_areas", base::glaciated_areas::GlaciatedAreas),
         Entry::new("reefs", base::reefs::Reefs),
         Entry::new("LAND", base::land::Land),
@@ -94,6 +93,8 @@ pub fn standard_layers() -> Vec<Entry> {
         Entry::new("CGUSTA", cgusta::Cgusta),
         // water boundary layers
         Entry::new("UNSARE", unsare::Unsare),
+        Entry::new("WRECKSAREA", wrecks::WrecksArea),
+        Entry::new("DEPCNT", depcnt::Depcnt),
         Entry::new("LOKBSN", lokbsn::Lokbsn),
         Entry::new("TSSLPT", tsslpt::Tsslpt),
         Entry::new("TSSBND", tssbnd::Tssbnd),
@@ -149,6 +150,8 @@ pub fn standard_layers() -> Vec<Entry> {
         Entry::new("SBDARE", sbdare::Sbdare),
         Entry::new("TIDEWY", tidewy::Tidewy),
         Entry::new("BERTHS", berths::Berths),
+        // over every water area and its limits, under every hazard and mark
+        Entry::new("SAFCON", safcon::Safcon),
         // obstructions
         Entry::new("HULKES", hulkes::Hulkes),
         Entry::new("PONTON", ponton::Ponton),
@@ -195,6 +198,7 @@ pub fn standard_layers() -> Vec<Entry> {
         Entry::new("TOPMAR", topmar::Topmar),
         // high pri labels
         Entry::new("SOUNDG", soundg::Soundg),
+        Entry::new("WRECKS_DEPTH", wrecks::WrecksDepth),
     ];
     e.extend([
         Entry::new("CURENT", curent::Curent),
@@ -210,8 +214,9 @@ pub fn standard_layers() -> Vec<Entry> {
         e.push(Entry::new(label.key(), label));
     }
     // the dangerous depths, after the light descriptions and names so that they win placement,
-    // and soundings over obstructions' - see soundg
+    // and soundings over the hazards' - see soundg
     e.push(Entry::new("OBSTRN_SHALLOW", obstrn::ObstrnShallow));
+    e.push(Entry::new("WRECKS_SHALLOW", wrecks::WrecksShallow));
     e.push(Entry::new("SOUNDG_SHALLOW", soundg::SoundgShallow));
     // clearance text is S-52 display-base and "important text", so it goes above everything it
     // could collide with - see clearance_label

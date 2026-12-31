@@ -53,6 +53,11 @@ where the two legitimately differ keeps the Kotlin value in `expected` and adds
 the header's `decisions`. The Rust tests assert `port.expected` when present. Conformance cases
 that only pass on the port are tagged `port_only` and skipped against a Kotlin server.
 
+D21 to D24 follow S-52 where Kotlin did not, after `docs/S52_ADHERENCE_AUDIT.md`: wrecks (D21), water without a
+chart (D22), the depth contours and the safety contour (D23), and safe water and special purpose marks (D24).
+`symbology/pre_tile_encode*` has them as `port` blocks; `symbology/style/*` and `geo/tiles/*` were edited in
+place. The layer `SAFCON` in `geo/tiles/*` is therefore the port's, not Kotlin's.
+
 D20 is a Kotlin defect found after the port: the two rock symbols were swapped
 (`symbology/pre_tile_encode*/UWTROC.json` as `port` blocks, `geo/tiles/14_2619_5741` in place).
 

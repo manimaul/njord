@@ -54,8 +54,8 @@ impl Layerable for Obstrn {
                 icon_rotation_alignment: Some(IconRotationAlignment::Map),
                 ..Default::default()
             }),
-            soundg::text_layer(b, DepthBand::Deep, None),
-            soundg::text_layer(b, DepthBand::Medium, None),
+            soundg::text_layer(b, DepthBand::Deep, filters::eq_type_point(), None),
+            soundg::text_layer(b, DepthBand::Medium, filters::eq_type_point(), None),
         ]
     }
 
@@ -170,7 +170,12 @@ impl Layerable for ObstrnShallow {
     }
 
     fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {
-        vec![soundg::text_layer(b, DepthBand::Shallow, None)]
+        vec![soundg::text_layer(
+            b,
+            DepthBand::Shallow,
+            filters::eq_type_point(),
+            None,
+        )]
     }
 }
 

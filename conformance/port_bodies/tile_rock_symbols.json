@@ -1,0 +1,15 @@
+{
+ "pins": "what decision D20 changes in the api_03_tiles goldens: the two rock symbols, which the recorded Kotlin tile has the wrong way around",
+ "decisions": [
+  "D20"
+ ],
+ "source": "each golden's UWTROC features whose symbol does not follow from their WATLEV, 2026-12-30",
+ "patches": {
+  "tile_14_2619_5741": [
+   {
+    "path": "/decoded/UWTROC/features/0/properties/SY",
+    "value": "UWTROC04"
+   }
+  ]
+ }
+}

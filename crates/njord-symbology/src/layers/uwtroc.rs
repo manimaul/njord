@@ -7,7 +7,8 @@
 //! Code: 152
 //!
 //! An isolated danger gets ISODGR01 ([`is_isolated_danger`]). Any other rock's symbol goes by
-//! WATLEV: covers and uncovers, awash or flooding is UWTROC03, everything else UWTROC04.
+//! WATLEV, as in S-52's `OBSTRN` procedure: UWTROC03 (a dangerous underwater rock of uncertain depth)
+//! when it is always under water, else UWTROC04 (a rock that covers and uncovers or is awash).
 
 use crate::isolated_danger::is_isolated_danger;
 use crate::layers::prelude::*;
@@ -22,14 +23,8 @@ impl Layerable for Uwtroc {
             return;
         }
         match Watlev::of(&feature.props) {
-            Some(
-                Watlev::AWASH
-                | Watlev::SUBJECT_TO_INUNDATION_OR_FLOODING
-                | Watlev::PARTLY_SUBMERGED_AT_HIGH_WATER
-                | Watlev::COVERS_AND_UNCOVERS,
-            ) => feature.point_symbol(Sprite::UWTROC03),
-            Some(Watlev::ALWAYS_UNDER_WATER_SUBMERGED | Watlev::ALWAYS_DRY | Watlev::FLOATING)
-            | None => feature.point_symbol(Sprite::UWTROC04),
+            Some(Watlev::ALWAYS_UNDER_WATER_SUBMERGED) => feature.point_symbol(Sprite::UWTROC03),
+            _ => feature.point_symbol(Sprite::UWTROC04),
         }
     }
 

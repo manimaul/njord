@@ -38,10 +38,13 @@ PLY_OUTLINE = json.loads((Path(__file__).parent / "port_bodies" / "tile_ply_outl
 ISOLATED_DANGER = json.loads(
     (Path(__file__).parent / "port_bodies" / "tile_isolated_danger.json").read_text()
 )["patches"]
+# D20 (docs/TEST_COVERAGE_AUDIT.md): UWTROC03 is the submerged rock and UWTROC04 the one that uncovers.
+ROCK_SYMBOLS = json.loads((Path(__file__).parent / "port_bodies" / "tile_rock_symbols.json").read_text())["patches"]
+DECISIONS = (("D16", PLY_OUTLINE), ("D19", ISOLATED_DANGER), ("D20", ROCK_SYMBOLS))
 
 
 def tile_port(case):
-    decided = [(d, p[case]) for d, p in (("D16", PLY_OUTLINE), ("D19", ISOLATED_DANGER)) if case in p]
+    decided = [(d, p[case]) for d, p in DECISIONS if case in p]
     if not decided:
         return None
     return {"decision": ", ".join(d for d, _ in decided), "body_patch": [step for _, p in decided for step in p]}

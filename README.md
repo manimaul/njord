@@ -18,6 +18,7 @@ as MVT (Mapbox Vector Tiles). It does **not** strictly follow IHO S-52 display s
 - [Sourcing Argentine S-57 charts](docs/ARGENTINA_ENC_SOURCING.md): the same investigation for Argentina (2026-11-29), with the same answer
 - [Sourcing New Zealand S-57 charts](docs/NEW_ZEALAND_ENC_SOURCING.md): the same investigation for LINZ (2026-11-29). The free ENCs are S-63 encrypted and licensed for a mariner's own system only; an open but stale derived dataset exists
 - [S-52 adherence audit](docs/S52_ADHERENCE_AUDIT.md): where the chart differs from the IHO presentation library, by importance (2026-12-30), and which differences are deliberate
+- [Symbol placement audit](docs/SYMBOL_PLACEMENT_AUDIT.md): which other symbols and labels the server should place itself, by importance (2026-12-31)
 - [Rust doc comment standards](docs/rustdoc_standards.md): every `///` and `//!` comment follows it
 - [Release notes](RELEASE_NOTES.md)
 

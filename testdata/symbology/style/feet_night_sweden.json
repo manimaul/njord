@@ -16,7 +16,9 @@
     "D29",
     "D30",
     "D31",
-    "D32"
+    "D32",
+    "D33",
+    "D34"
   ],
   "generator": "StyleFixtureTest.everyStyle",
   "source": "StyleHandler.styleString with the shipped config/application.json thresholds and resources/colors.json",
@@ -514,9 +516,50 @@
             "source": "src_senc",
             "source-layer": "DEPARE",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ],
+            "layout": {
+              "line-join": "round",
+              "line-cap": "round"
+            }
+          },
+          {
+            "id": "DEPARE_line_2_limit",
+            "paint": {
+              "line-color": [
+                "case",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHGRD"
+                ],
+                "#252D31",
+                "rgba(255, 255, 255, 0)"
+              ],
+              "line-width": 0.5
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "DEPARE"
+              ]
             ],
             "layout": {
               "line-join": "round",
@@ -547,9 +590,34 @@
             "source": "src_senc",
             "source-layer": "LNDARE",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "LNDARE_line_2_limit",
+            "paint": {
+              "line-color": "#252D31",
+              "line-width": 2.0
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "LNDARE"
+              ]
             ]
           },
           {
@@ -600,9 +668,34 @@
             "source": "src_senc",
             "source-layer": "SLOGRD",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "SLOGRD_line_2_limit",
+            "paint": {
+              "line-color": "#252D31",
+              "line-width": 2.0
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "SLOGRD"
+              ]
             ]
           },
           {
@@ -629,9 +722,34 @@
             "source": "src_senc",
             "source-layer": "LAKARE",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "LAKARE_line_2_limit",
+            "paint": {
+              "line-color": "#252D31",
+              "line-width": 1.0
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "LAKARE"
+              ]
             ]
           },
           {
@@ -673,9 +791,34 @@
             "source": "src_senc",
             "source-layer": "BUISGL",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "BUISGL_line_2_limit",
+            "paint": {
+              "line-color": "#252D31",
+              "line-width": 2.0
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "BUISGL"
+              ]
             ]
           },
           {
@@ -726,9 +869,34 @@
             "source": "src_senc",
             "source-layer": "BUAARE",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "BUAARE_line_2_limit",
+            "paint": {
+              "line-color": "#252D31",
+              "line-width": 1.0
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "BUAARE"
+              ]
             ]
           },
           {
@@ -778,9 +946,34 @@
             "source": "src_senc",
             "source-layer": "SLCONS",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "SLCONS_line_2_limit",
+            "paint": {
+              "line-color": "#252D31",
+              "line-width": 2.0
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "SLCONS"
+              ]
             ]
           },
           {
@@ -980,9 +1173,54 @@
             "source": "src_senc",
             "source-layer": "DRGARE",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ],
+            "layout": {
+              "line-join": "round",
+              "line-cap": "round"
+            }
+          },
+          {
+            "id": "DRGARE_line_3_limit",
+            "paint": {
+              "line-color": [
+                "case",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHGRD"
+                ],
+                "#252D31",
+                "rgba(255, 255, 255, 0)"
+              ],
+              "line-width": 0.5,
+              "line-dasharray": [
+                1.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "DRGARE"
+              ]
             ],
             "layout": {
               "line-join": "round",
@@ -1109,9 +1347,34 @@
             "source": "src_senc",
             "source-layer": "CANALS",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "CANALS_line_1_limit",
+            "paint": {
+              "line-color": "#252D31",
+              "line-width": 0.5
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "CANALS"
+              ]
             ]
           },
           {
@@ -1138,9 +1401,34 @@
             "source": "src_senc",
             "source-layer": "RIVERS",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "RIVERS_line_1_limit",
+            "paint": {
+              "line-color": "#252D31",
+              "line-width": 0.5
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "RIVERS"
+              ]
             ]
           },
           {
@@ -1230,9 +1518,34 @@
             "source": "src_senc",
             "source-layer": "AIRARE",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "AIRARE_line_4_limit",
+            "paint": {
+              "line-color": "#2F1F0A",
+              "line-width": 1.0
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "AIRARE"
+              ]
             ]
           },
           {
@@ -1245,9 +1558,34 @@
             "source": "src_senc",
             "source-layer": "RUNWAY",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "RUNWAY_line_1_limit",
+            "paint": {
+              "line-color": "#252D31",
+              "line-width": 2.0
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "RUNWAY"
+              ]
             ]
           },
           {
@@ -1358,9 +1696,59 @@
             "source": "src_senc",
             "source-layer": "SILTNK",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ],
+            "layout": {
+              "line-join": "round",
+              "line-cap": "round"
+            }
+          },
+          {
+            "id": "SILTNK_line_2_limit",
+            "paint": {
+              "line-color": [
+                "case",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHBLK"
+                ],
+                "#252D31",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "LANDF"
+                ],
+                "#2F1F0A",
+                "rgba(255, 255, 255, 0)"
+              ],
+              "line-width": 2.0
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "SILTNK"
+              ]
             ],
             "layout": {
               "line-join": "round",
@@ -1578,9 +1966,34 @@
             "source": "src_senc",
             "source-layer": "UNSARE",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "UNSARE_line_2_limit",
+            "paint": {
+              "line-color": "#252D31",
+              "line-width": 2.0
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "UNSARE"
+              ]
             ]
           },
           {
@@ -1717,6 +2130,76 @@
                 "==",
                 "LS",
                 "SOLD"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ],
+            "layout": {
+              "line-join": "round",
+              "line-cap": "round"
+            }
+          },
+          {
+            "id": "OBSTRNAREA_line_3_limit",
+            "paint": {
+              "line-color": [
+                "case",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHBLK"
+                ],
+                "#252D31",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHGRD"
+                ],
+                "#252D31",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHMGD"
+                ],
+                "#411247",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CSTLN"
+                ],
+                "#252D31",
+                "rgba(255, 255, 255, 0)"
+              ],
+              "line-width": 2.0
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "OBSTRN"
+              ],
+              [
+                "==",
+                "LS",
+                "SOLD"
               ]
             ],
             "layout": {
@@ -1787,6 +2270,80 @@
                 "==",
                 "LS",
                 "DASH"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ],
+            "layout": {
+              "line-join": "round",
+              "line-cap": "round"
+            }
+          },
+          {
+            "id": "OBSTRNAREA_line_4_limit",
+            "paint": {
+              "line-color": [
+                "case",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHBLK"
+                ],
+                "#252D31",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHGRD"
+                ],
+                "#252D31",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHMGD"
+                ],
+                "#411247",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CSTLN"
+                ],
+                "#252D31",
+                "rgba(255, 255, 255, 0)"
+              ],
+              "line-width": 2.0,
+              "line-dasharray": [
+                6.0,
+                3.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "OBSTRN"
+              ],
+              [
+                "==",
+                "LS",
+                "DASH"
               ]
             ],
             "layout": {
@@ -1852,6 +2409,80 @@
                 "!=",
                 "$type",
                 "Point"
+              ],
+              [
+                "==",
+                "LS",
+                "DOTT"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ],
+            "layout": {
+              "line-join": "round",
+              "line-cap": "round"
+            }
+          },
+          {
+            "id": "OBSTRNAREA_line_5_limit",
+            "paint": {
+              "line-color": [
+                "case",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHBLK"
+                ],
+                "#252D31",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHGRD"
+                ],
+                "#252D31",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHMGD"
+                ],
+                "#411247",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CSTLN"
+                ],
+                "#252D31",
+                "rgba(255, 255, 255, 0)"
+              ],
+              "line-width": 2.0,
+              "line-dasharray": [
+                1.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "OBSTRN"
               ],
               [
                 "==",
@@ -2274,9 +2905,38 @@
             "source": "src_senc",
             "source-layer": "TWRTPT",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "TWRTPT_line_1_limit",
+            "paint": {
+              "line-color": "#411247",
+              "line-width": 2.0,
+              "line-dasharray": [
+                3.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "TWRTPT"
+              ]
             ]
           },
           {
@@ -2342,9 +3002,38 @@
             "source": "src_senc",
             "source-layer": "TSSCRS",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "TSSCRS_line_2_limit",
+            "paint": {
+              "line-color": "#411247",
+              "line-width": 2.0,
+              "line-dasharray": [
+                3.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "TSSCRS"
+              ]
             ]
           },
           {
@@ -2361,9 +3050,38 @@
             "source": "src_senc",
             "source-layer": "TSSRON",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "TSSRON_line_1_limit",
+            "paint": {
+              "line-color": "#411247",
+              "line-width": 2.0,
+              "line-dasharray": [
+                3.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "TSSRON"
+              ]
             ]
           },
           {
@@ -2380,9 +3098,38 @@
             "source": "src_senc",
             "source-layer": "DWRTPT",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "DWRTPT_line_1_limit",
+            "paint": {
+              "line-color": "#411247",
+              "line-width": 3.0,
+              "line-dasharray": [
+                4.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "DWRTPT"
+              ]
             ]
           },
           {
@@ -2453,37 +3200,7 @@
             }
           },
           {
-            "id": "MIPARE_area_point2",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "MIPARE",
-            "filter": [
-              "all",
-              [
-                "==",
-                "$type",
-                "Polygon"
-              ],
-              [
-                "!=",
-                "EA",
-                true
-              ]
-            ],
-            "layout": {
-              "icon-image": [
-                "get",
-                "SY"
-              ],
-              "icon-anchor": "center",
-              "icon-allow-overlap": true,
-              "icon-keep-upright": false,
-              "icon-rotation-alignment": "map",
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "MIPARE_line_3",
+            "id": "MIPARE_line_2",
             "paint": {
               "line-color": "#411247",
               "line-width": 2.0,
@@ -2496,9 +3213,38 @@
             "source": "src_senc",
             "source-layer": "MIPARE",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "MIPARE_line_2_limit",
+            "paint": {
+              "line-color": "#411247",
+              "line-width": 2.0,
+              "line-dasharray": [
+                1.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "MIPARE"
+              ]
             ]
           },
           {
@@ -2538,9 +3284,38 @@
             "source": "src_senc",
             "source-layer": "LOGPON",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "LOGPON_line_2_limit",
+            "paint": {
+              "line-color": "#252D31",
+              "line-width": 1.0,
+              "line-dasharray": [
+                3.0,
+                4.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "LOGPON"
+              ]
             ]
           },
           {
@@ -2557,9 +3332,38 @@
             "source": "src_senc",
             "source-layer": "ICNARE",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "ICNARE_line_1_limit",
+            "paint": {
+              "line-color": "#411247",
+              "line-width": 1.0,
+              "line-dasharray": [
+                1.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "ICNARE"
+              ]
             ]
           },
           {
@@ -2579,23 +3383,6 @@
               "icon-image": "CHINFO07",
               "icon-anchor": "center",
               "icon-allow-overlap": true,
-              "icon-rotation-alignment": "map",
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "ICNARE_area_symbol3",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "ICNARE",
-            "filter": [
-              "==",
-              "$type",
-              "Polygon"
-            ],
-            "layout": {
-              "icon-image": "CHINFO07",
-              "icon-anchor": "center",
               "icon-rotation-alignment": "map",
               "symbol-placement": "point"
             }
@@ -2637,9 +3424,38 @@
             "source": "src_senc",
             "source-layer": "ACHBRT",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "ACHBRT_line_2_limit",
+            "paint": {
+              "line-color": "#411247",
+              "line-width": 2.0,
+              "line-dasharray": [
+                1.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "ACHBRT"
+              ]
             ]
           },
           {
@@ -2679,9 +3495,38 @@
             "source": "src_senc",
             "source-layer": "ACHARE",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "ACHARE_line_2_limit",
+            "paint": {
+              "line-color": "#411247",
+              "line-width": 2.0,
+              "line-dasharray": [
+                3.0,
+                4.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "ACHARE"
+              ]
             ]
           },
           {
@@ -2690,9 +3535,39 @@
             "source": "src_senc",
             "source-layer": "ACHARE",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "LP"
+              ],
+              "icon-anchor": "center",
+              "icon-keep-upright": false,
+              "symbol-placement": "line"
+            }
+          },
+          {
+            "id": "ACHARE_line_symbol_3_limit",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "ACHARE"
+              ]
             ],
             "layout": {
               "icon-image": [
@@ -2715,9 +3590,47 @@
             "source": "src_senc",
             "source-layer": "ACHARE",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ],
+            "layout": {
+              "text-font": [
+                "Roboto Bold"
+              ],
+              "text-justify": "center",
+              "text-field": [
+                "get",
+                "OBJNAM"
+              ],
+              "text-size": 14.0,
+              "symbol-placement": "line"
+            }
+          },
+          {
+            "id": "ACHARE_label_4_limit",
+            "paint": {
+              "text-color": "#364147",
+              "text-halo-color": "#000000",
+              "text-halo-width": 2.5
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "ACHARE"
+              ]
             ],
             "layout": {
               "text-font": [
@@ -2746,9 +3659,38 @@
             "source": "src_senc",
             "source-layer": "CBLARE",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "CBLARE_line_1_limit",
+            "paint": {
+              "line-color": "#411247",
+              "line-width": 2.0,
+              "line-dasharray": [
+                3.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "CBLARE"
+              ]
             ]
           },
           {
@@ -2908,9 +3850,38 @@
             "source": "src_senc",
             "source-layer": "RESARE",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "RESARE_line_1_limit",
+            "paint": {
+              "line-color": "#411247",
+              "line-width": 2.0,
+              "line-dasharray": [
+                3.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "RESARE"
+              ]
             ]
           },
           {
@@ -2938,37 +3909,7 @@
             }
           },
           {
-            "id": "CTNARE_area_point2",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "CTNARE",
-            "filter": [
-              "all",
-              [
-                "==",
-                "$type",
-                "Polygon"
-              ],
-              [
-                "!=",
-                "EA",
-                true
-              ]
-            ],
-            "layout": {
-              "icon-image": [
-                "get",
-                "SY"
-              ],
-              "icon-anchor": "center",
-              "icon-allow-overlap": true,
-              "icon-keep-upright": false,
-              "icon-rotation-alignment": "map",
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "CTNARE_line_3",
+            "id": "CTNARE_line_2",
             "paint": {
               "line-color": "#411247",
               "line-width": 2.0,
@@ -2981,9 +3922,38 @@
             "source": "src_senc",
             "source-layer": "CTNARE",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "CTNARE_line_2_limit",
+            "paint": {
+              "line-color": "#411247",
+              "line-width": 2.0,
+              "line-dasharray": [
+                1.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "CTNARE"
+              ]
             ]
           },
           {
@@ -3024,9 +3994,38 @@
             "source": "src_senc",
             "source-layer": "CTSARE",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "CTSARE_line_2_limit",
+            "paint": {
+              "line-color": "#411247",
+              "line-width": 2.0,
+              "line-dasharray": [
+                1.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "CTSARE"
+              ]
             ]
           },
           {
@@ -3086,9 +4085,38 @@
             "source": "src_senc",
             "source-layer": "WEDKLP",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "WEDKLP_line_3_limit",
+            "paint": {
+              "line-color": "#181E21",
+              "line-width": 1.0,
+              "line-dasharray": [
+                1.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "WEDKLP"
+              ]
             ]
           },
           {
@@ -3105,9 +4133,38 @@
             "source": "src_senc",
             "source-layer": "FAIRWY",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "FAIRWY_line_1_limit",
+            "paint": {
+              "line-color": "#252D31",
+              "line-width": 0.5,
+              "line-dasharray": [
+                10.0,
+                5.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "FAIRWY"
+              ]
             ]
           },
           {
@@ -3164,9 +4221,38 @@
             "source": "src_senc",
             "source-layer": "FERYRT",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "FERYRT_line_1_limit",
+            "paint": {
+              "line-color": "#252D31",
+              "line-width": 2.0,
+              "line-dasharray": [
+                6.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "FERYRT"
+              ]
             ]
           },
           {
@@ -3175,9 +4261,36 @@
             "source": "src_senc",
             "source-layer": "FERYRT",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ],
+            "layout": {
+              "icon-image": "FRYARE51",
+              "icon-anchor": "center",
+              "icon-keep-upright": false,
+              "symbol-placement": "line"
+            }
+          },
+          {
+            "id": "FERYRT_line_symbol_2_limit",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "FERYRT"
+              ]
             ],
             "layout": {
               "icon-image": "FRYARE51",
@@ -3196,9 +4309,34 @@
             "source": "src_senc",
             "source-layer": "FSHGRD",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "FSHGRD_line_1_limit",
+            "paint": {
+              "line-color": "#411247",
+              "line-width": 2.0
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "FSHGRD"
+              ]
             ]
           },
           {
@@ -3264,37 +4402,7 @@
             }
           },
           {
-            "id": "SPLARE_area_point1",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "SPLARE",
-            "filter": [
-              "all",
-              [
-                "==",
-                "$type",
-                "Polygon"
-              ],
-              [
-                "!=",
-                "EA",
-                true
-              ]
-            ],
-            "layout": {
-              "icon-image": [
-                "get",
-                "SY"
-              ],
-              "icon-anchor": "center",
-              "icon-allow-overlap": true,
-              "icon-keep-upright": false,
-              "icon-rotation-alignment": "map",
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "SPLARE_line_2",
+            "id": "SPLARE_line_1",
             "paint": {
               "line-color": "#411247",
               "line-width": 2.0,
@@ -3307,9 +4415,38 @@
             "source": "src_senc",
             "source-layer": "SPLARE",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "SPLARE_line_1_limit",
+            "paint": {
+              "line-color": "#411247",
+              "line-width": 2.0,
+              "line-dasharray": [
+                1.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "SPLARE"
+              ]
             ]
           },
           {
@@ -3326,9 +4463,38 @@
             "source": "src_senc",
             "source-layer": "MARCUL",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "MARCUL_line_1_limit",
+            "paint": {
+              "line-color": "#252D31",
+              "line-width": 2.0,
+              "line-dasharray": [
+                1.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "MARCUL"
+              ]
             ]
           },
           {
@@ -3483,9 +4649,38 @@
             "source": "src_senc",
             "source-layer": "DMPGRD",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "DMPGRD_line_2_limit",
+            "paint": {
+              "line-color": "#411247",
+              "line-width": 1.0,
+              "line-dasharray": [
+                1.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "DMPGRD"
+              ]
             ]
           },
           {
@@ -3502,9 +4697,38 @@
             "source": "src_senc",
             "source-layer": "PIPARE",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "PIPARE_line_1_limit",
+            "paint": {
+              "line-color": "#411247",
+              "line-width": 2.0,
+              "line-dasharray": [
+                1.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "PIPARE"
+              ]
             ]
           },
           {
@@ -3542,9 +4766,38 @@
             "source": "src_senc",
             "source-layer": "SUBTLN",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "SUBTLN_line_1_limit",
+            "paint": {
+              "line-color": "#411247",
+              "line-width": 2.0,
+              "line-dasharray": [
+                3.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "SUBTLN"
+              ]
             ]
           },
           {
@@ -3561,9 +4814,38 @@
             "source": "src_senc",
             "source-layer": "ISTZNE",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "ISTZNE_line_1_limit",
+            "paint": {
+              "line-color": "#411247",
+              "line-width": 1.0,
+              "line-dasharray": [
+                1.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "ISTZNE"
+              ]
             ]
           },
           {
@@ -3572,9 +4854,41 @@
             "source": "src_senc",
             "source-layer": "RECTRC",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "LP"
+              ],
+              "icon-allow-overlap": false,
+              "icon-rotate": 90.0,
+              "symbol-spacing": 15.0,
+              "icon-rotation-alignment": "map",
+              "symbol-placement": "line"
+            }
+          },
+          {
+            "id": "RECTRC_line_symbol_1_limit",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "RECTRC"
+              ]
             ],
             "layout": {
               "icon-image": [
@@ -3599,9 +4913,47 @@
             "source": "src_senc",
             "source-layer": "RECTRC",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ],
+            "layout": {
+              "text-font": [
+                "Roboto Bold"
+              ],
+              "text-justify": "center",
+              "text-field": [
+                "get",
+                "_BRG"
+              ],
+              "text-size": 14.0,
+              "symbol-placement": "line"
+            }
+          },
+          {
+            "id": "RECTRC_label_2_limit",
+            "paint": {
+              "text-color": "#252D31",
+              "text-halo-color": "#364147",
+              "text-halo-width": 2.5
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "RECTRC"
+              ]
             ],
             "layout": {
               "text-font": [
@@ -3795,9 +5147,38 @@
             "source": "src_senc",
             "source-layer": "RADRNG",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "RADRNG_line_1_limit",
+            "paint": {
+              "line-color": "#411247",
+              "line-width": 1.0,
+              "line-dasharray": [
+                1.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "RADRNG"
+              ]
             ]
           },
           {
@@ -4117,9 +5498,38 @@
             "source": "src_senc",
             "source-layer": "SWPARE",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "SWPARE_line_1_limit",
+            "paint": {
+              "line-color": "#252D31",
+              "line-width": 2.0,
+              "line-dasharray": [
+                1.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "SWPARE"
+              ]
             ]
           },
           {
@@ -4183,9 +5593,63 @@
             "source": "src_senc",
             "source-layer": "TUNNEL",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ],
+            "layout": {
+              "line-join": "round",
+              "line-cap": "round"
+            }
+          },
+          {
+            "id": "TUNNEL_line_2_limit",
+            "paint": {
+              "line-color": [
+                "case",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHBLK"
+                ],
+                "#252D31",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHGRD"
+                ],
+                "#252D31",
+                "rgba(255, 255, 255, 0)"
+              ],
+              "line-width": 1.0,
+              "line-dasharray": [
+                1.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "TUNNEL"
+              ]
             ],
             "layout": {
               "line-join": "round",
@@ -4230,9 +5694,47 @@
             "source": "src_senc",
             "source-layer": "TUNNEL",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ],
+            "layout": {
+              "text-font": [
+                "Roboto Bold"
+              ],
+              "text-justify": "center",
+              "text-field": [
+                "get",
+                "_name"
+              ],
+              "text-size": 14.0,
+              "symbol-placement": "line"
+            }
+          },
+          {
+            "id": "TUNNEL_label_4_limit",
+            "paint": {
+              "text-color": "#252D31",
+              "text-halo-color": "#364147",
+              "text-halo-width": 2.5
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "TUNNEL"
+              ]
             ],
             "layout": {
               "text-font": [
@@ -4348,9 +5850,38 @@
             "source": "src_senc",
             "source-layer": "PRCARE",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "PRCARE_line_2_limit",
+            "paint": {
+              "line-color": "#411247",
+              "line-width": 2.0,
+              "line-dasharray": [
+                3.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "PRCARE"
+              ]
             ]
           },
           {
@@ -4390,9 +5921,38 @@
             "source": "src_senc",
             "source-layer": "SNDWAV",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "SNDWAV_line_2_limit",
+            "paint": {
+              "line-color": "#252D31",
+              "line-width": 2.0,
+              "line-dasharray": [
+                1.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "SNDWAV"
+              ]
             ]
           },
           {
@@ -4458,6 +6018,36 @@
                 "==",
                 "$type",
                 "Polygon"
+              ],
+              [
+                "has",
+                "_DO"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "SBDARE_line_2_limit",
+            "paint": {
+              "line-color": "#252D31",
+              "line-width": 1.0,
+              "line-dasharray": [
+                1.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "SBDARE"
               ],
               [
                 "has",
@@ -6920,9 +8510,34 @@
             "source": "src_senc",
             "source-layer": "PONTON",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "PONTON_line_2_limit",
+            "paint": {
+              "line-color": "#252D31",
+              "line-width": 2.0
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "PONTON"
+              ]
             ]
           },
           {
@@ -7090,9 +8705,34 @@
             "source": "src_senc",
             "source-layer": "BRIDGE",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "BRIDGE_line_1_limit",
+            "paint": {
+              "line-color": "#252D31",
+              "line-width": 4.0
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "BRIDGE"
+              ]
             ]
           },
           {
@@ -7125,9 +8765,39 @@
             "source": "src_senc",
             "source-layer": "BRIDGE",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "LP"
+              ],
+              "icon-anchor": "center",
+              "icon-keep-upright": false,
+              "symbol-placement": "line"
+            }
+          },
+          {
+            "id": "BRIDGE_line_symbol_3_limit",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "BRIDGE"
+              ]
             ],
             "layout": {
               "icon-image": [
@@ -7208,9 +8878,34 @@
             "source": "src_senc",
             "source-layer": "DAMCON",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "DAMCON_line_2_limit",
+            "paint": {
+              "line-color": "#252D31",
+              "line-width": 2.0
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "DAMCON"
+              ]
             ]
           },
           {
@@ -7406,9 +9101,34 @@
             "source": "src_senc",
             "source-layer": "OFSPLF",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "OFSPLF_line_3_limit",
+            "paint": {
+              "line-color": "#252D31",
+              "line-width": 4.0
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "OFSPLF"
+              ]
             ]
           },
           {
@@ -7627,9 +9347,38 @@
             "source": "src_senc",
             "source-layer": "PILBOP",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "PILBOP_line_2_limit",
+            "paint": {
+              "line-color": "#411247",
+              "line-width": 2.0,
+              "line-dasharray": [
+                1.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "PILBOP"
+              ]
             ]
           },
           {
@@ -7851,9 +9600,38 @@
             "source": "src_senc",
             "source-layer": "OSPARE",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ]
+          },
+          {
+            "id": "OSPARE_line_1_limit",
+            "paint": {
+              "line-color": "#411247",
+              "line-width": 2.0,
+              "line-dasharray": [
+                1.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "OSPARE"
+              ]
             ]
           },
           {
@@ -9954,9 +11732,63 @@
             "source": "src_senc",
             "source-layer": "PRDARE",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ],
+            "layout": {
+              "line-join": "round",
+              "line-cap": "round"
+            }
+          },
+          {
+            "id": "PRDARE_line_2_limit",
+            "paint": {
+              "line-color": [
+                "case",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "CHBLK"
+                ],
+                "#252D31",
+                [
+                  "==",
+                  [
+                    "get",
+                    "LC"
+                  ],
+                  "LANDF"
+                ],
+                "#2F1F0A",
+                "rgba(255, 255, 255, 0)"
+              ],
+              "line-width": 2.0,
+              "line-dasharray": [
+                1.0,
+                2.0
+              ]
+            },
+            "type": "line",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "PRDARE"
+              ]
             ],
             "layout": {
               "line-join": "round",
@@ -9969,9 +11801,39 @@
             "source": "src_senc",
             "source-layer": "PRDARE",
             "filter": [
-              "!=",
-              "$type",
-              "Point"
+              "all",
+              [
+                "!=",
+                "$type",
+                "Point"
+              ],
+              [
+                "!has",
+                "_CUT"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "LP"
+              ],
+              "icon-anchor": "center",
+              "icon-keep-upright": false,
+              "symbol-placement": "line"
+            }
+          },
+          {
+            "id": "PRDARE_line_symbol_3_limit",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "LIMIT",
+            "filter": [
+              "all",
+              [
+                "==",
+                "_CL",
+                "PRDARE"
+              ]
             ],
             "layout": {
               "icon-image": [

@@ -5,6 +5,8 @@
 //! Acronym: MIPARE
 //!
 //! Code: 83
+//!
+//! The symbol in the middle of an area is a [`sign`](crate::layers::sign).
 
 use crate::layers::prelude::*;
 use crate::layers::restriction;
@@ -24,11 +26,6 @@ impl Layerable for Mipare {
     fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {
         vec![
             b.point_layer_from_symbol(PointSymbolOpts {
-                anchor: Anchor::Center,
-                icon_rotation_alignment: Some(IconRotationAlignment::Map),
-                ..Default::default()
-            }),
-            b.area_layer_with_point_symbol(AreaPointSymbolOpts {
                 anchor: Anchor::Center,
                 icon_rotation_alignment: Some(IconRotationAlignment::Map),
                 ..Default::default()

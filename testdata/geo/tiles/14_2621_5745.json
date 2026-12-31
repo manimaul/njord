@@ -9,7 +9,8 @@
     "D23",
     "D27",
     "D29",
-    "D32"
+    "D32",
+    "D34"
   ],
   "generator": "GoldenTilesTest.golden tiles",
   "source": "fixtures/US5WA22M (edition 40 update 4), fixtures/synthetic/US4ZZ01M+US5ZZ02M, libgdal ne_110_extract coastline at 110m; GDAL 3.13.1; shallow/safety/deep = 3.0/6.0/9.0",
@@ -3053,6 +3054,66 @@
                     [
                       3960,
                       312
+                    ]
+                  ]
+                ]
+              },
+              {
+                "type": "POINT",
+                "props": {
+                  "AGEN": 550,
+                  "FIDN": 27486110,
+                  "FIDS": 50,
+                  "GRUP": 2,
+                  "INFORM": "For width of 9.1 meters/30 feet",
+                  "LNAM": "022601A3679E0032",
+                  "MINZ": 12,
+                  "NAME": "US5WA22M.000",
+                  "OBJL": 27,
+                  "PRIM": 3,
+                  "RCID": 1829,
+                  "RVER": 1,
+                  "SCAMIN": 44999,
+                  "SORDAT": "201303",
+                  "SORIND": "US,US,graph,Chart 18453",
+                  "SY": "CHINFO06",
+                  "_SZ": 18
+                },
+                "geometry": [
+                  [
+                    [
+                      4086,
+                      654
+                    ]
+                  ]
+                ]
+              },
+              {
+                "type": "POINT",
+                "props": {
+                  "AGEN": 550,
+                  "FIDN": 27486151,
+                  "FIDS": 50,
+                  "GRUP": 2,
+                  "INFORM": "For width of 45.7 meters/150 feet",
+                  "LNAM": "022601A367C70032",
+                  "MINZ": 12,
+                  "NAME": "US5WA22M.000",
+                  "OBJL": 27,
+                  "PRIM": 3,
+                  "RCID": 1830,
+                  "RVER": 1,
+                  "SCAMIN": 44999,
+                  "SORDAT": "201303",
+                  "SORIND": "US,US,graph,Chart 18453",
+                  "SY": "CHINFO06",
+                  "_SZ": 16
+                },
+                "geometry": [
+                  [
+                    [
+                      3539,
+                      55
                     ]
                   ]
                 ]

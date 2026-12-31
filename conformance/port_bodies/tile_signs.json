@@ -1,7 +1,8 @@
 {
- "pins": "what decision D32 changes in the api_03_tiles goldens: the layer SIGN, the signs of areas, which the Kotlin server never had",
+ "pins": "what decisions D32 and D34 change in the api_03_tiles goldens: the layer SIGN, the signs of areas, which the Kotlin server never had",
  "decisions": [
-  "D32"
+  "D32",
+  "D34"
  ],
  "source": "the SIGN layer of testdata/geo/tiles, with y counted upward as these goldens have it, 2026-12-31",
  "patches": {
@@ -177,6 +178,58 @@
        "geometry": [
         3960,
         3784
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "FIDN": 27486110,
+        "FIDS": 50,
+        "GRUP": 2,
+        "INFORM": "For width of 9.1 meters/30 feet",
+        "LNAM": "022601A3679E0032",
+        "MINZ": 12,
+        "NAME": "US5WA22M.000",
+        "OBJL": 27,
+        "PRIM": 3,
+        "RCID": 1829,
+        "RVER": 1,
+        "SCAMIN": 44999,
+        "SORDAT": "201303",
+        "SORIND": "US,US,graph,Chart 18453",
+        "SY": "CHINFO06",
+        "_SZ": 18
+       },
+       "geometry": [
+        4086,
+        3442
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "FIDN": 27486151,
+        "FIDS": 50,
+        "GRUP": 2,
+        "INFORM": "For width of 45.7 meters/150 feet",
+        "LNAM": "022601A367C70032",
+        "MINZ": 12,
+        "NAME": "US5WA22M.000",
+        "OBJL": 27,
+        "PRIM": 3,
+        "RCID": 1830,
+        "RVER": 1,
+        "SCAMIN": 44999,
+        "SORDAT": "201303",
+        "SORIND": "US,US,graph,Chart 18453",
+        "SY": "CHINFO06",
+        "_SZ": 16
+       },
+       "geometry": [
+        3539,
+        4041
        ]
       }
      ]

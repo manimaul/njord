@@ -14,7 +14,7 @@
 //! grid scaled to the inputs' bounding box. Output vertices therefore agree with GEOS to roughly
 //! `extent × 1e-9`, far below a tile pixel, but not bit for bit.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use geo::coordinate_position::CoordPos;
 use geo::dimensions::Dimensions;
@@ -330,6 +330,38 @@ pub fn lies_in(geometry: &Geometry, area: &Geometry) -> bool {
 /// [`shared_edges`].
 const SAME_VERTEX: f64 = 1e-9;
 
+/// An edge by its ends, whichever way it is followed.
+type EdgeKey = ((i64, i64), (i64, i64));
+
+fn edge_key(edge: Line) -> EdgeKey {
+    let vertex = |c: Coord| {
+        let snap = |v: f64| (v / SAME_VERTEX).round() as i64;
+        (snap(c.x), snap(c.y))
+    };
+    let (p, q) = (vertex(edge.start), vertex(edge.end));
+    (p.min(q), p.max(q))
+}
+
+/// The edges that more than one of the polygons in `areas` has, each once.
+///
+/// It is for areas of one chart, as [`shared_edges`] is, and finds the borders between any two of them.
+/// Geometries that are not polygons are ignored.
+pub fn borders(areas: &[&Geometry]) -> MultiLineString {
+    if areas.len() < 2 {
+        return MultiLineString(Vec::new());
+    }
+    let mut seen: HashMap<EdgeKey, usize> = HashMap::new();
+    let mut found = Vec::new();
+    for edge in areas.iter().flat_map(|a| rings(a)).flat_map(|r| r.lines()) {
+        let count = seen.entry(edge_key(edge)).or_default();
+        *count += 1;
+        if *count == 2 {
+            found.push(LineString(vec![edge.start, edge.end]));
+        }
+    }
+    MultiLineString(found)
+}
+
 /// The edges that polygons of `a` have in common with polygons of `b`, as the longest lines that can
 /// be followed along the rings of `a`, or `None` when they have none.
 ///
@@ -339,48 +371,111 @@ const SAME_VERTEX: f64 = 1e-9;
 /// that is cut is cut in both; the cuts may differ in their last bits, which `SAME_VERTEX` absorbs.
 /// Geometries that are not polygons are ignored.
 pub fn shared_edges(a: &[&Geometry], b: &[&Geometry]) -> Option<Geometry> {
-    type Vertex = (i64, i64);
-    let vertex = |c: Coord| -> Vertex {
-        let snap = |v: f64| (v / SAME_VERTEX).round() as i64;
-        (snap(c.x), snap(c.y))
-    };
-    let edge = |w: &[Coord]| {
-        let (p, q) = (vertex(w[0]), vertex(w[1]));
-        (p.min(q), p.max(q))
-    };
-    let edges_of_b: HashSet<(Vertex, Vertex)> = b
+    let edges_of_b: HashSet<EdgeKey> = b
         .iter()
         .flat_map(|g| rings(g))
-        .flat_map(|ring| ring.0.windows(2).map(edge))
+        .flat_map(|ring| ring.lines().map(edge_key))
         .collect();
 
     let mut lines = Vec::new();
     for ring in a.iter().flat_map(|g| rings(g)) {
         let shared: Vec<bool> = ring
-            .0
-            .windows(2)
-            .map(|w| edges_of_b.contains(&edge(w)))
+            .lines()
+            .map(|l| edges_of_b.contains(&edge_key(l)))
             .collect();
-        let count = shared.len();
-        // Starting after an edge that is not shared keeps a line whole that runs through the vertex
-        // where the ring happens to start.
-        let start = shared.iter().position(|s| !s).map_or(0, |i| i + 1);
-        let mut line: Vec<Coord> = Vec::new();
-        for i in (0..count).map(|i| (start + i) % count) {
-            if shared[i] {
-                if line.is_empty() {
-                    line.push(ring.0[i]);
-                }
-                line.push(ring.0[i + 1]);
-            } else if !line.is_empty() {
-                lines.push(LineString(std::mem::take(&mut line)));
-            }
-        }
-        if !line.is_empty() {
-            lines.push(LineString(line));
-        }
+        lines.extend(lines_along(ring, &shared));
     }
     (!lines.is_empty()).then(|| single_or_multi_lines(MultiLineString(lines)))
+}
+
+/// The longest lines that can be followed along a closed `ring` over the edges that `chosen` names, which holds
+/// one value for each edge.
+fn lines_along(ring: &LineString, chosen: &[bool]) -> Vec<LineString> {
+    let count = chosen.len();
+    // Starting after an edge that is not chosen keeps a line whole that runs through the vertex where the ring
+    // happens to start.
+    let start = chosen.iter().position(|c| !c).map_or(0, |i| i + 1);
+    let mut lines = Vec::new();
+    let mut line: Vec<Coord> = Vec::new();
+    for i in (0..count).map(|i| (start + i) % count) {
+        if chosen[i] {
+            if line.is_empty() {
+                line.push(ring.0[i]);
+            }
+            line.push(ring.0[i + 1]);
+        } else if !line.is_empty() {
+            lines.push(LineString(std::mem::take(&mut line)));
+        }
+    }
+    if !line.is_empty() {
+        lines.push(LineString(line));
+    }
+    lines
+}
+
+/// The outline of a polygon without the edges that lie along one of `cuts`, or `None` when no edge does.
+///
+/// It is for an area that something other than its own limits ends, such as the edge of its chart. An edge lies
+/// along the cuts when its ends and its middle are within `tolerance` of them. The result is empty when all of
+/// the outline does. Geometries that are not polygons have no outline here.
+pub fn outline_without(geometry: &Geometry, cuts: &[Line], tolerance: f64) -> Option<Geometry> {
+    let bounds = envelope(geometry)?;
+    let (min, max) = (bounds.min(), bounds.max());
+    let cuts: Vec<(Line, Coord, Coord)> = cuts
+        .iter()
+        .map(|&cut| {
+            let (a, b) = (cut.start, cut.end);
+            let low = Coord {
+                x: a.x.min(b.x) - tolerance,
+                y: a.y.min(b.y) - tolerance,
+            };
+            let high = Coord {
+                x: a.x.max(b.x) + tolerance,
+                y: a.y.max(b.y) + tolerance,
+            };
+            (cut, low, high)
+        })
+        .filter(|(_, low, high)| {
+            low.x <= max.x && high.x >= min.x && low.y <= max.y && high.y >= min.y
+        })
+        .collect();
+    if cuts.is_empty() {
+        return None;
+    }
+    let near = |c: Coord| {
+        cuts.iter().any(|(cut, low, high)| {
+            (low.x..=high.x).contains(&c.x)
+                && (low.y..=high.y).contains(&c.y)
+                && distance_to(cut, c) <= tolerance
+        })
+    };
+    let mut is_cut = false;
+    let mut lines = Vec::new();
+    for ring in rings(geometry) {
+        let vertices: Vec<bool> = ring.0.iter().map(|c| near(*c)).collect();
+        let limits: Vec<bool> = ring
+            .0
+            .windows(2)
+            .zip(vertices.windows(2))
+            .map(|(edge, ends)| !(ends[0] && ends[1] && near((edge[0] + edge[1]) / 2.0)))
+            .collect();
+        is_cut |= limits.contains(&false);
+        lines.extend(lines_along(ring, &limits));
+    }
+    is_cut.then_some(Geometry::MultiLineString(MultiLineString(lines)))
+}
+
+/// The distance from `c` to the nearest place on `line`.
+fn distance_to(line: &Line, c: Coord) -> f64 {
+    let along = line.end - line.start;
+    let from_start = c - line.start;
+    let length = along.x * along.x + along.y * along.y;
+    let t = if length > 0.0 {
+        ((from_start.x * along.x + from_start.y * along.y) / length).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    (from_start.x - along.x * t).hypot(from_start.y - along.y * t)
 }
 
 /// Every ring of a polygon or multipolygon, holes included; none for any other geometry.

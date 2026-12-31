@@ -1,4 +1,5 @@
-//! The signs of areas: the arrow of a route, the symbol of what is restricted.
+//! The signs of areas: the arrow of a route, the symbol of what is restricted, the mark of a caution or of
+//! information.
 //!
 //! S-52 centers these symbols in their area (Presentation Library 4.0, Part I, Appendix B). A tile holds only
 //! a cut of an area, and neighboring charts each hold a piece of it, so a client that centers them draws
@@ -15,15 +16,17 @@ use njord_model::JsonObject;
 
 use crate::layers::prelude::*;
 use crate::layers::restriction;
+use crate::validity;
 
 /// The tile layer of the signs. It is no S-57 class.
 pub const LAYER: &str = "SIGN";
 
-/// The classes whose areas can have a sign: the routes, and those that can carry a restriction.
-pub const CLASSES: [&str; 21] = [
+/// The classes whose areas can have a sign: the routes, those that can carry a restriction, and those that
+/// say something.
+pub const CLASSES: [&str; 22] = [
     "TSSLPT", "RCTLPT", "TWRTPT", "DWRTPT", "TSSRON", "TSSCRS", "PRCARE", "RESARE", "ACHARE",
     "CBLARE", "DMPGRD", "DRGARE", "FAIRWY", "ICNARE", "ISTZNE", "MARCUL", "MIPARE", "OSPARE",
-    "PIPARE", "SPLARE", "SUBTLN",
+    "PIPARE", "SPLARE", "SUBTLN", "CTNARE",
 ];
 
 /// The prop of a sign that has no room at its tile's own zoom: the zoom from which it is shown.
@@ -66,8 +69,9 @@ const fn upright(sprite: Sprite, size: [f32; 2], offset: [f32; 2]) -> Look {
 }
 
 /// Every sign, in order of precedence: the routes, whose lanes leave the least choice of place, then the
-/// restrictions from the gravest. The letters of a deep water route yield to all.
-const LOOKS: [Look; 27] = [
+/// restrictions from the gravest, then the small marks of cautions and information. The letters of a deep water
+/// route yield to all.
+const LOOKS: [Look; 29] = [
     arrow(Sprite::TSSLPT51, [24.0, 52.0]),
     arrow(Sprite::RCTLPT52, [26.0, 56.0]),
     arrow(Sprite::TWRTPT53, [26.0, 56.0]),
@@ -94,6 +98,8 @@ const LOOKS: [Look; 27] = [
     upright(Sprite::INFARE51, [33.0, 33.0], [-26.25, 0.0]),
     upright(Sprite::ESSARE01, [50.5, 21.5], [0.0, -4.75]),
     upright(Sprite::PSSARE01, [50.5, 21.5], [0.0, -4.75]),
+    upright(Sprite::CHINFO06, [21.0, 21.0], [0.0, 0.0]),
+    upright(Sprite::CHINFO07, [20.0, 20.0], [0.0, 0.0]),
     upright(Sprite::DWRTPT51, [62.0, 38.0], [0.0, 15.0]),
 ];
 
@@ -136,6 +142,24 @@ impl Sign {
         LOOKS[self.0].turned
     }
 
+    /// What areas have in common that can share this sign where they meet, whatever their chart. They are there
+    /// on the same days, because the style hides a sign with its area. Any two with the same restriction can, but
+    /// two cautions only when they say the same.
+    pub fn group(self, layer: &str, props: &JsonObject) -> String {
+        let mut group = validity::key(props);
+        if matches!(self.sprite(), Sprite::CHINFO06 | Sprite::CHINFO07) {
+            group.push_str(layer);
+            for key in ["OBJNAM", "INFORM", "TXTDSC"] {
+                let text = props.get(key).and_then(Value::as_str).unwrap_or_default();
+                // The same text is spaced differently from chart to chart.
+                let words: Vec<&str> = text.split_whitespace().collect();
+                group.push('\n');
+                group.push_str(&words.join(" "));
+            }
+        }
+        group
+    }
+
     /// Makes the props of an area those of this sign's point, whose symbol is `SY`, in a tile of zoom `z` where
     /// it has room `zooms` later. False when no zoom shows it.
     pub fn mark(self, props: &mut JsonObject, z: u32, zooms: u32) -> bool {
@@ -168,6 +192,8 @@ pub fn of(layer: &str, props: &JsonObject) -> Vec<Sign> {
         "TSSRON" => (Some(Sprite::TSSRON51.as_str()), None),
         "TSSCRS" => (Some(Sprite::TSSCRS51.as_str()), None),
         "PRCARE" => (Some(Sprite::PRCARE12.as_str()), None),
+        "CTNARE" | "MIPARE" => (Some(Sprite::CHINFO06.as_str()), None),
+        "ICNARE" | "SPLARE" => (Some(Sprite::CHINFO07.as_str()), None),
         _ => (None, None),
     };
     let restricted = prop(restriction::SYMBOL).filter(|_| CLASSES.contains(&layer));
@@ -287,10 +313,38 @@ mod tests {
             ("CBLARE", json!({"RESTRN": [1, 24]}), &["ACHRES61"]),
             ("CBLARE", json!({}), &[]),
             ("RESARE", json!({"CATREA": [9]}), &["CTYARE51"]),
+            ("CTNARE", json!({}), &["CHINFO06"]),
+            ("MIPARE", json!({"RESTRN": [7]}), &["CHINFO06", "ENTRES51"]),
+            ("ICNARE", json!({}), &["CHINFO07"]),
+            ("SPLARE", json!({}), &["CHINFO07"]),
             ("DEPARE", json!({"RS": "ENTRES51"}), &[]),
         ] {
             assert_eq!(signs(layer, &props), expected, "{layer} {props}");
         }
+    }
+
+    /// Neighboring cautions that say different things are two, and one that two charts share is one.
+    #[test]
+    fn cautions_share_a_sign_when_they_say_the_same() {
+        let group = |sprite: &str, layer: &str, props: Value| {
+            let sign = Sign::named(sprite).unwrap();
+            sign.group(layer, props.as_object().unwrap())
+        };
+        let shoal = group(
+            "CHINFO06",
+            "CTNARE",
+            json!({"INFORM": "Use caution. Shoal"}),
+        );
+        let spaced = json!({"INFORM": "Use caution.  Shoal", "RECDAT": "2024"});
+        assert_eq!(shoal, group("CHINFO06", "CTNARE", spaced));
+        let traps = json!({"INFORM": "Fish traps"});
+        assert_ne!(shoal, group("CHINFO06", "CTNARE", traps.clone()));
+        let firing = json!({"INFORM": "Use caution. Shoal"});
+        assert_ne!(shoal, group("CHINFO06", "MIPARE", firing.clone()));
+        assert_eq!(
+            group("ENTRES51", "CTNARE", traps),
+            group("ENTRES51", "MIPARE", firing)
+        );
     }
 
     /// The point of a sign has one symbol: a restricted lane's arrow is not its restriction as well.

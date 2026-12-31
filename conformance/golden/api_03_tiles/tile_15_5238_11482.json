@@ -17,7 +17,7 @@
   "data_dependent": true,
   "volatile": false,
   "port": {
-    "decision": "D16, D28, D32",
+    "decision": "D16, D28, D32, D34, D33",
     "body_patch": [
       {
         "path": "/decoded/PLY/features/0/properties",
@@ -83,6 +83,86 @@
               "geometry": [
                 4095,
                 1861
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "path": "/decoded/DEPARE/features/0/properties/_CUT",
+        "value": true
+      },
+      {
+        "path": "/decoded/PRCARE/features/0/properties/_CUT",
+        "value": true
+      },
+      {
+        "path": "/decoded/LIMIT",
+        "value": {
+          "extent": 4096,
+          "version": 2,
+          "features": [
+            {
+              "type": "LineString",
+              "properties": {
+                "AGEN": 550,
+                "FIDN": 14024909,
+                "FIDS": 50,
+                "GRUP": 2,
+                "LC": "TRFCF",
+                "LNAM": "022600D600CD0032",
+                "NAME": "US5WA22M.000",
+                "OBJL": 96,
+                "PRIM": 3,
+                "RCID": 5177,
+                "RVER": 1,
+                "SORDAT": "20060807",
+                "SORIND": "US,US,reprt,L-865/06",
+                "SY": "PRCARE12",
+                "TXTDSC": "US5WA22C.TXT",
+                "_CL": "PRCARE"
+              },
+              "geometry": [
+                [
+                  2435,
+                  -8
+                ],
+                [
+                  2607,
+                  125
+                ],
+                [
+                  2874,
+                  361
+                ],
+                [
+                  3126,
+                  613
+                ],
+                [
+                  3362,
+                  881
+                ],
+                [
+                  3581,
+                  1163
+                ],
+                [
+                  3782,
+                  1458
+                ],
+                [
+                  3826,
+                  1532
+                ],
+                [
+                  3963,
+                  1765
+                ],
+                [
+                  4104,
+                  2041
+                ]
               ]
             }
           ]

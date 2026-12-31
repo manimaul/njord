@@ -5,6 +5,8 @@
 //! Acronym: ICNARE
 //!
 //! Code: 67
+//!
+//! The symbol in the middle of an area is a [`sign`](crate::layers::sign).
 
 use crate::layers::prelude::*;
 use crate::layers::restriction;
@@ -36,10 +38,6 @@ impl Layerable for Icnare {
                 symbol: Symbol::Sprite(SYMBOL),
                 anchor: Anchor::Center,
                 icon_rotation_alignment: Some(IconRotationAlignment::Map),
-                ..Default::default()
-            }),
-            b.area_layer_with_single_symbol(AreaSingleSymbolOpts {
-                symbol: Some(SYMBOL),
                 ..Default::default()
             }),
         ]

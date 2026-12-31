@@ -59,7 +59,8 @@ D30, after the same audit: obstructions and rocks (D25), lights (D26), restricti
 objects (D28), the quality of a position (D29), and dates and the style's metadata (D30). D31 and D32 place the arrows of
 traffic lanes and the other signs of areas on the server: the style has them on the points of the layer `SIGN`.
 `symbology/pre_tile_encode*` has them as `port` blocks; `symbology/style/*` and `geo/tiles/*` were edited in
-place. The layers `SAFCON` and `SIGN` in `geo/tiles/*` are therefore the port's, not Kotlin's.
+place. D33 takes the edges of charts out of the
+outlines of areas, whose limits are then in the layer `LIMIT`, and D34 makes signs of the cautions too. The layers `SAFCON`, `SIGN` and `LIMIT` in `geo/tiles/*` are therefore the port's, not Kotlin's.
 
 D20 is a Kotlin defect found after the port: the two rock symbols were swapped
 (`symbology/pre_tile_encode*/UWTROC.json` as `port` blocks, `geo/tiles/14_2619_5741` in place).

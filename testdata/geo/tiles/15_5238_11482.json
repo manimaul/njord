@@ -8,7 +8,8 @@
     "TE-6",
     "D16",
     "D28",
-    "D32"
+    "D32",
+    "D33"
   ],
   "generator": "GoldenTilesTest.golden tiles",
   "source": "fixtures/US5WA22M (edition 40 update 4), fixtures/synthetic/US4ZZ01M+US5ZZ02M, libgdal ne_110_extract coastline at 110m; GDAL 3.13.1; shallow/safety/deep = 3.0/6.0/9.0",
@@ -41,7 +42,8 @@
                   "OBJL": 42,
                   "PRIM": 3,
                   "RCID": 2183,
-                  "RVER": 9
+                  "RVER": 9,
+                  "_CUT": true
                 },
                 "geometry": [
                   [
@@ -64,6 +66,77 @@
                     [
                       4104,
                       4104
+                    ]
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "LIMIT",
+            "extent": 4096,
+            "features": [
+              {
+                "type": "LINESTRING",
+                "props": {
+                  "AGEN": 550,
+                  "FIDN": 14024909,
+                  "FIDS": 50,
+                  "GRUP": 2,
+                  "LC": "TRFCF",
+                  "LNAM": "022600D600CD0032",
+                  "NAME": "US5WA22M.000",
+                  "OBJL": 96,
+                  "PRIM": 3,
+                  "RCID": 5177,
+                  "RVER": 1,
+                  "SORDAT": "20060807",
+                  "SORIND": "US,US,reprt,L-865/06",
+                  "SY": "PRCARE12",
+                  "TXTDSC": "US5WA22C.TXT",
+                  "_CL": "PRCARE"
+                },
+                "geometry": [
+                  [
+                    [
+                      2435,
+                      4104
+                    ],
+                    [
+                      2607,
+                      3971
+                    ],
+                    [
+                      2874,
+                      3735
+                    ],
+                    [
+                      3126,
+                      3483
+                    ],
+                    [
+                      3362,
+                      3215
+                    ],
+                    [
+                      3581,
+                      2933
+                    ],
+                    [
+                      3782,
+                      2638
+                    ],
+                    [
+                      3826,
+                      2564
+                    ],
+                    [
+                      3963,
+                      2331
+                    ],
+                    [
+                      4104,
+                      2055
                     ]
                   ]
                 ]
@@ -530,7 +603,8 @@
                   "SORDAT": "20060807",
                   "SORIND": "US,US,reprt,L-865/06",
                   "SY": "PRCARE12",
-                  "TXTDSC": "US5WA22C.TXT"
+                  "TXTDSC": "US5WA22C.TXT",
+                  "_CUT": true
                 },
                 "geometry": [
                   [

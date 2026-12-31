@@ -17,7 +17,7 @@
   "data_dependent": true,
   "volatile": false,
   "port": {
-    "decision": "D16",
+    "decision": "D16, D33",
     "body_patch": [
       {
         "path": "/decoded/PLY/features/0/properties",
@@ -30,6 +30,10 @@
         "value": {
           "restricted": false
         }
+      },
+      {
+        "path": "/decoded/DEPARE/features/0/properties/_CUT",
+        "value": true
       }
     ]
   },

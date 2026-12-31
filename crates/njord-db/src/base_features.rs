@@ -115,6 +115,7 @@ impl Db {
                     props: serde_json::from_value(props)?,
                     layer: row.try_get(2)?,
                     associated_layer_names: Vec::new(),
+                    below_scale: false,
                 })
             })
             .collect()

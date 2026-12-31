@@ -8,7 +8,8 @@
     "TE-6",
     "D16",
     "D20",
-    "D23"
+    "D23",
+    "D28"
   ],
   "generator": "GoldenTilesTest.golden tiles",
   "source": "fixtures/US5WA22M (edition 40 update 4), fixtures/synthetic/US4ZZ01M+US5ZZ02M, libgdal ne_110_extract coastline at 110m; GDAL 3.13.1; shallow/safety/deep = 3.0/6.0/9.0",
@@ -7714,7 +7715,7 @@
                   "RVER": 1,
                   "SORDAT": "20060807",
                   "SORIND": "US,US,reprt,L-865/06",
-                  "SY": "RCTLPT52"
+                  "SY": "TSSLPT51"
                 },
                 "geometry": [
                   [

@@ -13,11 +13,12 @@ pub struct Rdocal;
 
 impl Layerable for Rdocal {
     fn pre_tile_encode(&self, feature: &mut ChartFeature, _cx: &Context) {
-        if feature.props.contains_key("ORIENT") && Trafic::of(&feature.props).is_some() {
-            feature.point_symbol(Sprite::RDOCAL02);
-        } else {
-            feature.point_symbol(Sprite::RCLDEF01);
-        }
+        let directed = feature.props.contains_key("ORIENT");
+        feature.point_symbol(match Trafic::of(&feature.props).filter(|_| directed) {
+            Some(Trafic::INBOUND | Trafic::OUTBOUND | Trafic::ONE_WAY) => Sprite::RDOCAL02,
+            Some(Trafic::TWO_WAY) => Sprite::RDOCAL03,
+            None => Sprite::RCLDEF01,
+        });
         // S-52: TE('Nr %s','OBJNAM',...,1,-1,...) above TE('ch %s','COMCHA',...,1,1,...), both
         // left justified one text body right of the symbol.
         let lines: Vec<String> = [
@@ -34,12 +35,19 @@ impl Layerable for Rdocal {
 
     fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {
         vec![
+            b.line_layer_with_color(
+                Color::TRFCD,
+                LineColorOpts {
+                    width: 1.0,
+                    style: LineStyle::CustomDash(6.0, 3.0),
+                    ..Default::default()
+                },
+            ),
             b.point_layer_from_symbol(PointSymbolOpts {
+                anchor: Anchor::Center,
                 icon_rotate: Some(IconRot::Property("ORIENT".into())),
-                ..Default::default()
-            }),
-            b.area_layer_with_point_symbol(AreaPointSymbolOpts {
-                icon_rotate: Some(IconRot::Property("ORIENT".into())),
+                // ORIENT is from true north, whichever way the map is turned.
+                icon_rotation_alignment: Some(IconRotationAlignment::Map),
                 ..Default::default()
             }),
             b.line_layer_with_label(&Label::Property("_L".into()), LineLabelOpts::default()),

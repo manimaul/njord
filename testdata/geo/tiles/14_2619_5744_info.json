@@ -3,7 +3,11 @@
   "decisions": [
     "TE-7",
     "D19",
-    "D24"
+    "D24",
+    "D25",
+    "D27",
+    "D28",
+    "D29"
   ],
   "generator": "GoldenTilesTest.info tiles",
   "source": "fixtures/US5WA22M (edition 40 update 4), fixtures/synthetic/US4ZZ01M+US5ZZ02M, libgdal ne_110_extract coastline at 110m; GDAL 3.13.1; shallow/safety/deep = 3.0/6.0/9.0",
@@ -39,6 +43,7 @@
             "OBJL": 19,
             "OBJNAM": "Tacoma Harbor Regulatory Buoy",
             "PRIM": 1,
+            "QUAPOS": 4,
             "RCID": 43,
             "RVER": 1,
             "SCAMIN": 29999,
@@ -83,6 +88,7 @@
             "OBJL": 19,
             "OBJNAM": "Commencement Bay Shoal Lighted Buoy A",
             "PRIM": 1,
+            "QUAPOS": 4,
             "RCID": 40,
             "RVER": 2,
             "SCAMIN": 29999,
@@ -12897,6 +12903,7 @@
             "NAME": "US5WA22M.000",
             "OBJL": 43,
             "PRIM": 2,
+            "QUAPOS": 4,
             "RCID": 2495,
             "RVER": 1,
             "SCAMIN": 21999,
@@ -16287,6 +16294,7 @@
             "NAME": "US5WA22M.000",
             "OBJL": 75,
             "PRIM": 1,
+            "QUAPOS": 4,
             "RCID": 76,
             "RVER": 2,
             "SCAMIN": 29999,
@@ -17571,6 +17579,7 @@
             "NAME": "US5WA22M.000",
             "OBJL": 84,
             "PRIM": 1,
+            "QUAPOS": 4,
             "RCID": 4609,
             "RVER": 1,
             "SCAMIN": 21999,
@@ -19038,7 +19047,6 @@
         {
           "layer": "OBSTRN",
           "props": {
-            "AC": "DEPVS",
             "AGEN": 550,
             "CATOBS": 1,
             "EA": true,
@@ -19070,7 +19078,6 @@
         {
           "layer": "OBSTRN",
           "props": {
-            "AC": "DEPVS",
             "AGEN": 550,
             "CATOBS": 1,
             "EA": true,
@@ -19102,7 +19109,6 @@
         {
           "layer": "OBSTRN",
           "props": {
-            "AC": "DEPVS",
             "AGEN": 550,
             "CATOBS": 1,
             "EA": true,
@@ -19134,7 +19140,6 @@
         {
           "layer": "OBSTRN",
           "props": {
-            "AC": "DEPVS",
             "AGEN": 550,
             "AP": "FOULAR01P",
             "CATOBS": 6,
@@ -19142,7 +19147,9 @@
             "FIDN": 14024607,
             "FIDS": 50,
             "GRUP": 2,
+            "LC": "CHBLK",
             "LNAM": "022600D5FF9F0032",
+            "LS": "DOTT",
             "NAME": "US5WA22M.000",
             "OBJL": 86,
             "PRIM": 3,
@@ -19365,7 +19372,6 @@
         {
           "layer": "OBSTRN",
           "props": {
-            "AC": "DEPDW",
             "AGEN": 550,
             "EA": true,
             "EXPSOU": 1,
@@ -19404,7 +19410,6 @@
         {
           "layer": "OBSTRN",
           "props": {
-            "AC": "DEPMS",
             "AGEN": 550,
             "EA": true,
             "EXPSOU": 2,
@@ -19443,7 +19448,6 @@
         {
           "layer": "OBSTRN",
           "props": {
-            "AC": "DEPVS",
             "AGEN": 550,
             "CATOBS": 1,
             "EA": true,
@@ -19477,10 +19481,13 @@
           "props": {
             "AGEN": 550,
             "CATOBS": 10,
+            "EA": true,
             "FIDN": 19440332,
             "FIDS": 50,
             "GRUP": 2,
+            "LC": "CSTLN",
             "LNAM": "02260128A2CC0032",
+            "LS": "DASH",
             "NAME": "US5WA22M.000",
             "OBJL": 86,
             "PRIM": 2,
@@ -19542,10 +19549,13 @@
           "props": {
             "AGEN": 550,
             "CATOBS": 10,
+            "EA": true,
             "FIDN": 19440333,
             "FIDS": 50,
             "GRUP": 2,
+            "LC": "CSTLN",
             "LNAM": "02260128A2CD0032",
+            "LS": "DASH",
             "NAME": "US5WA22M.000",
             "OBJL": 86,
             "PRIM": 2,
@@ -19573,7 +19583,6 @@
         {
           "layer": "OBSTRN",
           "props": {
-            "AC": "DEPVS",
             "AGEN": 550,
             "CATOBS": 1,
             "EA": true,
@@ -19605,7 +19614,6 @@
         {
           "layer": "OBSTRN",
           "props": {
-            "AC": "DEPVS",
             "AGEN": 550,
             "CATOBS": 1,
             "FIDN": 873466456,
@@ -19724,6 +19732,7 @@
             "FIDN": 14026063,
             "FIDS": 50,
             "GRUP": 2,
+            "LC": "CHGRD",
             "LNAM": "022600D6054F0032",
             "MINZ": 13,
             "NAME": "US5WA22M.000",
@@ -19771,6 +19780,7 @@
             "FIDN": 1308124619,
             "FIDS": 1,
             "GRUP": 2,
+            "LC": "CHGRD",
             "LNAM": "02264DF865CB0001",
             "MINZ": 13,
             "NAME": "US5WA22M.000",
@@ -19817,11 +19827,11 @@
               "9",
               "24"
             ],
+            "RS": "ACHRES61",
             "RVER": 1,
             "SCAMIN": 29999,
             "SORDAT": "20110701",
-            "SORIND": "US,US,graph,Chart 18453",
-            "SY": "ACHRES51"
+            "SORIND": "US,US,graph,Chart 18453"
           },
           "geom": {
             "coordinates": [

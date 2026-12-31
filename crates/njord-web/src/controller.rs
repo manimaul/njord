@@ -99,6 +99,19 @@ fn listen(map: &Map, kind: &str, layer: Option<&str>, f: impl FnMut(JsValue) + '
     closure.forget();
 }
 
+/// The style's path for the viewer's own day, so that a buoy that is lifted in winter is not shown in winter.
+fn style_path_today(theme: &Theme, depth: Depth) -> String {
+    let now = js_sys::Date::new_0();
+    let path = njord_model::colors::style_path(theme, depth);
+    let separator = if path.contains('?') { '&' } else { '?' };
+    format!(
+        "{path}{separator}date={:04}{:02}{:02}",
+        now.get_full_year(),
+        now.get_month() + 1,
+        now.get_date()
+    )
+}
+
 fn prevent_default(event: &JsValue) {
     if let Ok(f) = get(event, "preventDefault").dyn_into::<js_sys::Function>() {
         let _ = f.call0(event);
@@ -351,7 +364,7 @@ impl Controller {
         // source and layers are re-added; a diffed setStyle silently drops sources and layers that
         // are not in the new style JSON without firing "style.load".
         map.set_style(
-            &njord_model::colors::style_path(theme, depth),
+            &style_path_today(theme, depth),
             &to_js(&json!({"diff": false})),
         );
         self.add_scale_control(&map, depth);
@@ -398,10 +411,7 @@ impl Controller {
             let _ = js_sys::Reflect::set(&options, &JsValue::from_str(k), v);
         };
         set("container", &container);
-        set(
-            "style",
-            &njord_model::colors::style_path(&state.theme, state.depth).into(),
-        );
+        set("style", &style_path_today(&state.theme, state.depth).into());
         set(
             "center",
             &to_js(&[state.location.longitude, state.location.latitude]),
@@ -459,6 +469,16 @@ impl Controller {
                 latitude: get_f64(&center, "lat").unwrap_or(0.0),
                 zoom: target.get_zoom(),
             });
+        });
+        // Once the map has drawn what it shows, not on every move: before that the new middle has nothing.
+        listen(&map, "idle", None, move |event| {
+            let target: Map = get(&event, "target").unchecked_into();
+            let middle = target.project(&target.get_center());
+            let raw = target.query_rendered_features(&middle);
+            let name = decode_features(&raw)
+                .iter()
+                .find_map(|f| Some(f.properties.get("NAME")?.as_str()?.to_owned()));
+            store().on_center_chart(name);
         });
         listen(&map, "click", None, move |event| {
             // No feature query while the region overview's own zoom range is shown: regions are
@@ -588,7 +608,13 @@ impl Controller {
         });
         map.set_missing_style_image_resolver(resolver.as_ref().unchecked_ref());
         resolver.forget();
-        listen(&map, "style.load", None, move |_| {
+        listen(&map, "style.load", None, move |event| {
+            let target: Map = get(&event, "target").unchecked_into();
+            let metadata = js_sys::JSON::stringify(&get(&target.get_style(), "metadata"));
+            let depths = metadata
+                .ok()
+                .and_then(|text| serde_json::from_str(&text.as_string()?).ok());
+            store().on_style_loaded(depths);
             spawn_local(load_regions());
         });
     }

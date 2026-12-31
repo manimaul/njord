@@ -7,6 +7,7 @@
 //! Code: 92
 
 use crate::layers::prelude::*;
+use crate::layers::restriction;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Pipare;
@@ -16,6 +17,7 @@ const SYMBOL: Sprite = Sprite::CHINFO07;
 
 impl Layerable for Pipare {
     fn pre_tile_encode(&self, feature: &mut ChartFeature, _cx: &Context) {
+        restriction::mark(feature);
         let catpip = Catpip::of(&feature.props);
         let color = if catpip
             .iter()

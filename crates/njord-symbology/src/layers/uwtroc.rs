@@ -6,9 +6,8 @@
 //!
 //! Code: 152
 //!
-//! An isolated danger gets ISODGR01 ([`is_isolated_danger`]). Any other rock's symbol goes by
-//! WATLEV, as in S-52's `OBSTRN` procedure: UWTROC03 (a dangerous underwater rock of uncertain depth)
-//! when it is always under water, else UWTROC04 (a rock that covers and uncovers or is awash).
+//! The rules are those of S-52's `OBSTRN07` for rocks (Presentation Library 4.0, Part I, §13.2.5). The
+//! depth labels are [`HazardDepth`](crate::layers::hazard::HazardDepth)'s.
 
 use crate::isolated_danger::is_isolated_danger;
 use crate::layers::prelude::*;
@@ -17,14 +16,30 @@ use crate::layers::prelude::*;
 pub struct Uwtroc;
 
 impl Layerable for Uwtroc {
+    /// The symbol, and the depth when VALSOU gives one:
+    ///
+    /// - An isolated danger ([`is_isolated_danger`]) is ISODGR01 alone, without its depth.
+    /// - A rock deeper than the safety depth is DANGER02.
+    /// - One that covers and uncovers or is awash is UWTROC04, whose shape says so, without a depth.
+    /// - Any other of known depth is DANGER01.
+    /// - Of unknown depth it is UWTROC03 when it is always under water, else UWTROC04.
     fn pre_tile_encode(&self, feature: &mut ChartFeature, cx: &Context) {
         if is_isolated_danger(feature, cx) {
             feature.point_symbol(Sprite::ISODGR01);
             return;
         }
-        match Watlev::of(&feature.props) {
-            Some(Watlev::ALWAYS_UNDER_WATER_SUBMERGED) => feature.point_symbol(Sprite::UWTROC03),
-            _ => feature.point_symbol(Sprite::UWTROC04),
+        let water_level = Watlev::of(&feature.props);
+        let depth = float_value(&feature.props, "VALSOU");
+        let symbol = match (depth, water_level) {
+            (Some(meters), _) if meters > cx.config.safety_depth => Sprite::DANGER02,
+            (Some(_), Some(Watlev::COVERS_AND_UNCOVERS | Watlev::AWASH)) => Sprite::UWTROC04,
+            (Some(_), _) => Sprite::DANGER01,
+            (None, Some(Watlev::ALWAYS_UNDER_WATER_SUBMERGED)) => Sprite::UWTROC03,
+            (None, _) => Sprite::UWTROC04,
+        };
+        feature.point_symbol(symbol);
+        if let Some(meters) = depth.filter(|_| symbol != Sprite::UWTROC04) {
+            add_sounding_conversions(&mut feature.props, meters as f64);
         }
     }
 

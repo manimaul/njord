@@ -7,6 +7,7 @@
 //! Code: 136
 
 use crate::layers::prelude::*;
+use crate::layers::restriction;
 
 const LINE_COLOR: Color = Color::TRFCF;
 
@@ -15,6 +16,7 @@ pub struct Subtln;
 
 impl Layerable for Subtln {
     fn pre_tile_encode(&self, feature: &mut ChartFeature, _cx: &Context) {
+        restriction::mark(feature);
         feature.line_color(LINE_COLOR);
     }
 

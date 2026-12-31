@@ -13,7 +13,7 @@ use leptos::task::spawn_local;
 use njord_model::{
     AdminResponse, ChangeOutcome, ChangeReport, ChangeReportPage, ChartCatalog, ChartItem,
     ColorLibrary, Depth, EncUpload, IconInfo, IndexMap, JsonObject, S57Attribute, S57ExpectedInput,
-    S57Object, Sprite, Theme, ThemeMode, WsMsg,
+    S57Object, Sprite, StyleMetadata, Theme, ThemeMode, WsMsg,
 };
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::JsCast;
@@ -87,6 +87,17 @@ pub struct ChartState {
     pub region: Option<String>,
 }
 
+/// What the page says about the chart on the map, beside the chart itself.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct IndicationState {
+    /// The depths the server drew the chart with, once a style has loaded.
+    pub depths: Option<StyleMetadata>,
+    /// The name of the chart under the middle of the map.
+    pub chart_name: Option<String>,
+    /// That chart's compilation scale, once the server has answered.
+    pub chart_scale: Option<i32>,
+}
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ChartObjectsState {
     pub objects: Async<IndexMap<String, S57Object>>,
@@ -140,6 +151,7 @@ pub struct Store {
     pub route: RwSignal<RouteState>,
     pub admin: RwSignal<AdminState>,
     pub chart: RwSignal<ChartState>,
+    pub indications: RwSignal<IndicationState>,
     pub objects: RwSignal<ChartObjectsState>,
     pub sprites: RwSignal<SpriteState>,
     pub catalog: RwSignal<CatalogState>,
@@ -219,6 +231,7 @@ impl Store {
             }),
             admin: RwSignal::new(admin),
             chart: RwSignal::new(chart),
+            indications: RwSignal::new(IndicationState::default()),
             objects: RwSignal::new(ChartObjectsState::default()),
             sprites: RwSignal::new(SpriteState::default()),
             catalog: RwSignal::new(CatalogState::default()),
@@ -402,6 +415,31 @@ impl Store {
 
     pub fn on_map_move(self, location: MapLocation) {
         self.chart.update(|c| c.location = location);
+    }
+
+    pub fn on_style_loaded(self, depths: Option<StyleMetadata>) {
+        self.indications.update(|i| i.depths = depths);
+    }
+
+    /// Notes which chart is under the middle of the map, and asks for its scale when it is another one.
+    pub fn on_center_chart(self, name: Option<String>) {
+        if self.indications.with_untracked(|i| i.chart_name == name) {
+            return;
+        }
+        self.indications.update(|i| {
+            i.chart_name.clone_from(&name);
+            i.chart_scale = None;
+        });
+        let Some(name) = name else { return };
+        spawn_local(async move {
+            let scale = api::chart_info(&name).await.ok().map(|c| c.scale);
+            self.indications.update(|i| {
+                // The map may have moved to another chart since.
+                if i.chart_name.as_ref() == Some(&name) {
+                    i.chart_scale = scale;
+                }
+            });
+        });
     }
 
     pub fn set_query(self, query: Vec<MapFeature>) {

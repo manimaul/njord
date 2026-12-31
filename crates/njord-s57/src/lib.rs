@@ -31,21 +31,26 @@ mod feature;
 mod natural_earth;
 mod ogr;
 
+use std::cell::OnceCell;
 use std::fmt;
 use std::path::{Path, PathBuf};
 
 use njord_model::ChartInsert;
 
 pub use feature::Feature;
+use feature::PositionQuality;
 pub use natural_earth::{Shapefile, normalize_layer_name, scale_from_filename};
 pub use ogr::Geometry;
 
 /// `OGR_S57_OPTIONS`, set process-wide before the first dataset is opened.
 ///
+/// The primitives and the linkages to them are read for the quality of a feature's position, which S-57
+/// keeps on them ([`Feature::props`]). Neither is ingested.
+///
 /// `ADD_SOUNDG_DEPTH` is deliberately off: every chart in production and every golden fixture was
 /// read without it. With it on, GDAL adds a `DEPTH` field to each `SOUNDG` feature, which the
 /// fixtures do not have; `METERS` already carries the depth.
-pub const S57_OPTIONS: &str = "RETURN_PRIMITIVES=OFF,RETURN_LINKAGES=OFF,LNAM_REFS=ON,UPDATES=APPLY,SPLIT_MULTIPOINT=ON,RECODE_BY_DSSI=ON";
+pub const S57_OPTIONS: &str = "RETURN_PRIMITIVES=ON,RETURN_LINKAGES=ON,LNAM_REFS=ON,UPDATES=APPLY,SPLIT_MULTIPOINT=ON,RECODE_BY_DSSI=ON";
 
 /// The layers ingest never inserts: the DSID metadata record and the spatial primitive layers.
 pub const EXCLUDED_LAYERS: [&str; 5] = ["DSID", "IsolatedNode", "ConnectedNode", "Edge", "Face"];
@@ -148,6 +153,8 @@ pub trait S57Reader {
 pub struct GdalCell {
     path: PathBuf,
     dataset: ogr::Dataset,
+    /// Read from the primitives when the first layer is.
+    positions: OnceCell<PositionQuality>,
 }
 
 impl GdalCell {
@@ -159,7 +166,11 @@ impl GdalCell {
     pub fn open(path: impl AsRef<Path>) -> Result<GdalCell, Error> {
         let path = path.as_ref().to_path_buf();
         let dataset = ogr::Dataset::open(&path, "S57")?;
-        Ok(GdalCell { path, dataset })
+        Ok(GdalCell {
+            path,
+            dataset,
+            positions: OnceCell::new(),
+        })
     }
 }
 
@@ -177,8 +188,11 @@ impl S57Reader for GdalCell {
     }
 
     fn features(&self, layer: &str) -> Option<Vec<Feature>> {
+        let positions = self
+            .positions
+            .get_or_init(|| PositionQuality::read(&self.dataset));
         self.dataset
             .layer(layer)
-            .map(|mut l| feature::read_layer(&mut l, layer))
+            .map(|mut l| feature::read_layer(&mut l, layer, positions))
     }
 }

@@ -17,7 +17,7 @@
   "data_dependent": true,
   "volatile": false,
   "port": {
-    "decision": "D19, D23",
+    "decision": "D19, D23, D25",
     "body_patch": [
       {
         "path": "/decoded/OBSTRN/features/0/properties/SY",
@@ -99,6 +99,22 @@
             }
           ]
         }
+      },
+      {
+        "path": "/decoded/OBSTRN/features/0/properties/AC",
+        "remove": true
+      },
+      {
+        "path": "/decoded/OBSTRN/features/1/properties/AC",
+        "remove": true
+      },
+      {
+        "path": "/decoded/OBSTRN/features/2/properties/AC",
+        "remove": true
+      },
+      {
+        "path": "/decoded/OBSTRN/features/3/properties/AC",
+        "remove": true
       }
     ]
   },

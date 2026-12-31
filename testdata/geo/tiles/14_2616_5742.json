@@ -8,7 +8,11 @@
     "TE-6",
     "D19",
     "D23",
-    "D24"
+    "D24",
+    "D25",
+    "D27",
+    "D28",
+    "D29"
   ],
   "generator": "GoldenTilesTest.golden tiles",
   "source": "fixtures/US5WA22M (edition 40 update 4), fixtures/synthetic/US4ZZ01M+US5ZZ02M, libgdal ne_110_extract coastline at 110m; GDAL 3.13.1; shallow/safety/deep = 3.0/6.0/9.0",
@@ -4319,6 +4323,7 @@
                   "PRIM": 3,
                   "RCID": 2986,
                   "RESTRN": "[\"2\",\"6\",\"24\"]",
+                  "RS": "ACHRES61",
                   "RVER": 1,
                   "SCAMIN": 29999,
                   "SORDAT": "20030107",
@@ -28514,7 +28519,6 @@
               {
                 "type": "POLYGON",
                 "props": {
-                  "AC": "DEPVS",
                   "AGEN": 550,
                   "AP": "FOULAR01P",
                   "CATOBS": 6,
@@ -28522,7 +28526,9 @@
                   "FIDN": 14024570,
                   "FIDS": 50,
                   "GRUP": 2,
+                  "LC": "CHBLK",
                   "LNAM": "022600D5FF7A0032",
+                  "LS": "DOTT",
                   "NAME": "US5WA22M.000",
                   "OBJL": 86,
                   "PRIM": 3,
@@ -28698,7 +28704,6 @@
               {
                 "type": "POINT",
                 "props": {
-                  "AC": "DEPVS",
                   "AGEN": 550,
                   "CATOBS": 1,
                   "FIDN": 14024783,
@@ -28728,7 +28733,6 @@
               {
                 "type": "POINT",
                 "props": {
-                  "AC": "DEPVS",
                   "AGEN": 550,
                   "CATOBS": 1,
                   "FIDN": 14024798,
@@ -28758,7 +28762,6 @@
               {
                 "type": "POINT",
                 "props": {
-                  "AC": "DEPVS",
                   "AGEN": 550,
                   "CATOBS": 1,
                   "FIDN": 14024825,
@@ -28788,7 +28791,6 @@
               {
                 "type": "POINT",
                 "props": {
-                  "AC": "DEPIT",
                   "AGEN": 550,
                   "CATOBS": 1,
                   "EA": true,
@@ -28819,7 +28821,6 @@
               {
                 "type": "POINT",
                 "props": {
-                  "AC": "DEPIT",
                   "AGEN": 550,
                   "CATOBS": 1,
                   "EA": true,
@@ -28850,7 +28851,6 @@
               {
                 "type": "POINT",
                 "props": {
-                  "AC": "DEPIT",
                   "AGEN": 550,
                   "CATOBS": 1,
                   "EA": true,
@@ -28881,7 +28881,6 @@
               {
                 "type": "POINT",
                 "props": {
-                  "AC": "DEPDW",
                   "AGEN": 550,
                   "EA": true,
                   "EXPSOU": 1,
@@ -28919,7 +28918,6 @@
               {
                 "type": "POINT",
                 "props": {
-                  "AC": "DEPVS",
                   "AGEN": 550,
                   "CATOBS": 1,
                   "EA": true,
@@ -28950,7 +28948,6 @@
               {
                 "type": "POLYGON",
                 "props": {
-                  "AC": "DEPMS",
                   "AGEN": 550,
                   "CATOBS": 4,
                   "EA": true,
@@ -28961,7 +28958,9 @@
                   "FIDN": 195837879,
                   "FIDS": 1,
                   "GRUP": 2,
+                  "LC": "CHBLK",
                   "LNAM": "02260BAC3FB70001",
+                  "LS": "DOTT",
                   "METERS": 5.400000095367432,
                   "METERS_T": 4,
                   "METERS_W": 5,
@@ -29022,6 +29021,7 @@
                   "NAME": "US5WA22M.000",
                   "OBJL": 90,
                   "PRIM": 1,
+                  "QUAPOS": 4,
                   "RCID": 4823,
                   "RVER": 2,
                   "SCAMIN": 44999,
@@ -29195,6 +29195,7 @@
                   "FIDN": 14026030,
                   "FIDS": 50,
                   "GRUP": 2,
+                  "LC": "CHGRD",
                   "LNAM": "022600D6052E0032",
                   "MINZ": 13,
                   "NAME": "US5WA22M.000",
@@ -29239,6 +29240,7 @@
                   "FIDN": 19383053,
                   "FIDS": 50,
                   "GRUP": 2,
+                  "LC": "CHGRD",
                   "LNAM": "02260127C30D0032",
                   "MINZ": 13,
                   "NAME": "US5WA22M.000",
@@ -29293,6 +29295,7 @@
                   "NAME": "US5WA22M.000",
                   "OBJL": 95,
                   "PRIM": 2,
+                  "QUAPOS": 4,
                   "RCID": 4480,
                   "RVER": 1,
                   "SCAMIN": 21999,

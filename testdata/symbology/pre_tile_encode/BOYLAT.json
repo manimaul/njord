@@ -8,7 +8,8 @@
     "SY-7",
     "SY-8",
     "SY-9",
-    "SY-12"
+    "SY-12",
+    "D28"
   ],
   "generator": "PreTileEncodeFixtureTest.everyLayerable",
   "source": "84 cases from a recorded-read sweep over the S-57 catalogue values (shipped thresholds 3/6/9 m) plus 72 hand-written boundary cases",
@@ -67,6 +68,13 @@
       "expected": {
         "BOYSHP": 1,
         "SY": "BOYSPP15"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 1,
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -80,6 +88,13 @@
       "expected": {
         "BOYSHP": 2,
         "SY": "BOYSPP25"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 2,
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -93,6 +108,13 @@
       "expected": {
         "BOYSHP": 3,
         "SY": "BOYSPP11"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 3,
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -106,6 +128,13 @@
       "expected": {
         "BOYSHP": 4,
         "SY": "BCNSPP21"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 4,
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -119,6 +148,13 @@
       "expected": {
         "BOYSHP": 5,
         "SY": "BCNSPP21"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 5,
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -132,6 +168,13 @@
       "expected": {
         "BOYSHP": 6,
         "SY": "BOYSPP11"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 6,
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -145,6 +188,13 @@
       "expected": {
         "BOYSHP": 7,
         "SY": "BOYSPP11"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 7,
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -158,6 +208,13 @@
       "expected": {
         "BOYSHP": 8,
         "SY": "BOYSPP11"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 8,
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -596,6 +653,14 @@
         "BOYSHP": 1,
         "CATLAM": 5,
         "SY": "BOYSPP15"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 1,
+          "CATLAM": 5,
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -656,6 +721,14 @@
         "BOYSHP": 2,
         "CATLAM": 5,
         "SY": "BOYSPP25"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 2,
+          "CATLAM": 5,
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -716,6 +789,14 @@
         "BOYSHP": 3,
         "CATLAM": 5,
         "SY": "BOYSPP11"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 3,
+          "CATLAM": 5,
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -795,6 +876,16 @@
           "1"
         ],
         "SY": "BOYSPP15"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 1,
+          "COLOUR": [
+            "1"
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -814,6 +905,16 @@
           "2"
         ],
         "SY": "BOYSPP15"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 1,
+          "COLOUR": [
+            "2"
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -852,6 +953,16 @@
           "14"
         ],
         "SY": "BOYSPP15"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 1,
+          "COLOUR": [
+            "14"
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -871,6 +982,16 @@
           "1"
         ],
         "SY": "BOYSPP25"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 2,
+          "COLOUR": [
+            "1"
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -890,6 +1011,16 @@
           "2"
         ],
         "SY": "BOYSPP25"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 2,
+          "COLOUR": [
+            "2"
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -928,6 +1059,16 @@
           "14"
         ],
         "SY": "BOYSPP25"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 2,
+          "COLOUR": [
+            "14"
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -947,6 +1088,16 @@
           "1"
         ],
         "SY": "BOYSPP11"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 3,
+          "COLOUR": [
+            "1"
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -966,6 +1117,16 @@
           "2"
         ],
         "SY": "BOYSPP11"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 3,
+          "COLOUR": [
+            "2"
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -985,6 +1146,16 @@
           "3"
         ],
         "SY": "BOYSAW12"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 3,
+          "COLOUR": [
+            "3"
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -1004,6 +1175,16 @@
           "14"
         ],
         "SY": "BOYSPP11"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 3,
+          "COLOUR": [
+            "14"
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -1517,6 +1698,16 @@
           1
         ],
         "SY": "BOYSPP15"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 1,
+          "COLOUR": [
+            1
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -1536,6 +1727,16 @@
           2
         ],
         "SY": "BOYSPP15"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 1,
+          "COLOUR": [
+            2
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -1593,6 +1794,16 @@
           6
         ],
         "SY": "BOYSPP15"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 1,
+          "COLOUR": [
+            6
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -1612,6 +1823,16 @@
           14
         ],
         "SY": "BOYSPP15"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 1,
+          "COLOUR": [
+            14
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -1631,6 +1852,16 @@
           1
         ],
         "SY": "BOYSPP25"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 2,
+          "COLOUR": [
+            1
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -1650,6 +1881,16 @@
           2
         ],
         "SY": "BOYSPP25"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 2,
+          "COLOUR": [
+            2
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -1707,6 +1948,16 @@
           6
         ],
         "SY": "BOYSPP25"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 2,
+          "COLOUR": [
+            6
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -1726,6 +1977,16 @@
           14
         ],
         "SY": "BOYSPP25"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 2,
+          "COLOUR": [
+            14
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -1745,6 +2006,16 @@
           1
         ],
         "SY": "BOYSPP11"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 3,
+          "COLOUR": [
+            1
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -1764,6 +2035,16 @@
           2
         ],
         "SY": "BOYSPP11"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 3,
+          "COLOUR": [
+            2
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -1783,6 +2064,16 @@
           3
         ],
         "SY": "BOYSAW12"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 3,
+          "COLOUR": [
+            3
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -1802,6 +2093,16 @@
           4
         ],
         "SY": "BOYSPP11"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 3,
+          "COLOUR": [
+            4
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -1821,6 +2122,16 @@
           6
         ],
         "SY": "BOYSPP11"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 3,
+          "COLOUR": [
+            6
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -1840,6 +2151,16 @@
           14
         ],
         "SY": "BOYSPP11"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 3,
+          "COLOUR": [
+            14
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -1859,6 +2180,16 @@
           1
         ],
         "SY": "BCNSPP21"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 4,
+          "COLOUR": [
+            1
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -1878,6 +2209,16 @@
           2
         ],
         "SY": "BCNSAW21"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 4,
+          "COLOUR": [
+            2
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -1897,6 +2238,16 @@
           3
         ],
         "SY": "BCNLAT21"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 4,
+          "COLOUR": [
+            3
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -1916,6 +2267,16 @@
           4
         ],
         "SY": "BCNLAT22"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 4,
+          "COLOUR": [
+            4
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -1935,6 +2296,16 @@
           6
         ],
         "SY": "BCNSPP21"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 4,
+          "COLOUR": [
+            6
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -1954,6 +2325,16 @@
           14
         ],
         "SY": "BCNSPP21"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 4,
+          "COLOUR": [
+            14
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -1973,6 +2354,16 @@
           1
         ],
         "SY": "BCNSPP21"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 5,
+          "COLOUR": [
+            1
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -1992,6 +2383,16 @@
           2
         ],
         "SY": "BCNSAW21"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 5,
+          "COLOUR": [
+            2
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -2011,6 +2412,16 @@
           3
         ],
         "SY": "BCNLAT21"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 5,
+          "COLOUR": [
+            3
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -2030,6 +2441,16 @@
           4
         ],
         "SY": "BCNLAT22"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 5,
+          "COLOUR": [
+            4
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -2049,6 +2470,16 @@
           6
         ],
         "SY": "BCNSPP21"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 5,
+          "COLOUR": [
+            6
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -2068,6 +2499,16 @@
           14
         ],
         "SY": "BCNSPP21"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 5,
+          "COLOUR": [
+            14
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -2087,6 +2528,16 @@
           1
         ],
         "SY": "BOYSPP11"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 6,
+          "COLOUR": [
+            1
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -2106,6 +2557,16 @@
           2
         ],
         "SY": "BOYSPP11"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 6,
+          "COLOUR": [
+            2
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -2125,6 +2586,16 @@
           3
         ],
         "SY": "BOYSAW12"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 6,
+          "COLOUR": [
+            3
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -2144,6 +2615,16 @@
           4
         ],
         "SY": "BOYSPP11"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 6,
+          "COLOUR": [
+            4
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -2163,6 +2644,16 @@
           6
         ],
         "SY": "BOYSPP11"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 6,
+          "COLOUR": [
+            6
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -2182,6 +2673,16 @@
           14
         ],
         "SY": "BOYSPP11"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 6,
+          "COLOUR": [
+            14
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -2201,6 +2702,16 @@
           1
         ],
         "SY": "BOYSPP11"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 7,
+          "COLOUR": [
+            1
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -2220,6 +2731,16 @@
           2
         ],
         "SY": "BOYSPP11"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 7,
+          "COLOUR": [
+            2
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -2239,6 +2760,16 @@
           3
         ],
         "SY": "BOYSAW12"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 7,
+          "COLOUR": [
+            3
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -2258,6 +2789,16 @@
           4
         ],
         "SY": "BOYSPP11"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 7,
+          "COLOUR": [
+            4
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -2277,6 +2818,16 @@
           6
         ],
         "SY": "BOYSPP11"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 7,
+          "COLOUR": [
+            6
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -2296,6 +2847,16 @@
           14
         ],
         "SY": "BOYSPP11"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 7,
+          "COLOUR": [
+            14
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -2315,6 +2876,16 @@
           1
         ],
         "SY": "BOYSPP11"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 8,
+          "COLOUR": [
+            1
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -2334,6 +2905,16 @@
           2
         ],
         "SY": "BOYSPP11"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 8,
+          "COLOUR": [
+            2
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -2353,6 +2934,16 @@
           3
         ],
         "SY": "BOYSAW12"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 8,
+          "COLOUR": [
+            3
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -2372,6 +2963,16 @@
           4
         ],
         "SY": "BOYSPP11"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 8,
+          "COLOUR": [
+            4
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -2391,6 +2992,16 @@
           6
         ],
         "SY": "BOYSPP11"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 8,
+          "COLOUR": [
+            6
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {
@@ -2410,6 +3021,16 @@
           14
         ],
         "SY": "BOYSPP11"
+      },
+      "port": {
+        "decision": "D28",
+        "expected": {
+          "BOYSHP": 8,
+          "COLOUR": [
+            14
+          ],
+          "SY": "BOYDEF03"
+        }
       }
     },
     {

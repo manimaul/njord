@@ -26,8 +26,8 @@
 //! part - the digits are drawn positive, never with a minus sign - in the shallow band, with the
 //! SOUNDSA1 underline fitted to the label with icon-text-fit.
 //!
-//! The text layers here are `pub` because [`obstrn`](crate::layers::obstrn) and
-//! [`wrecks`](crate::layers::wrecks) reuse them.
+//! The text layers here are `pub` because the depths over hazards
+//! ([`hazard`](crate::layers::hazard)) reuse them.
 
 use crate::SymbologyConfig;
 use crate::layers::prelude::*;
@@ -188,6 +188,26 @@ pub fn text_layer(
             format!("{}_{unit}_{}", b.source_layer, band.id()),
             LayerType::Symbol,
         )
+    }
+}
+
+/// As [`text_layer`], in the middle of each line, `<class>_<unit>_<band>_line`.
+///
+/// The label is upright on the screen, whichever way the line runs. A line shorter than its label gets
+/// none until the user zooms in.
+pub fn line_text_layer(b: &LayerBuilder, band: DepthBand) -> Layer {
+    let layer = text_layer(b, band, filters::eq_type_line_string(), None);
+    Layer {
+        id: format!("{}_line", layer.id),
+        layout: layer.layout.map(|layout| Layout {
+            symbol_placement: Some(Placement::LineCenter),
+            text_rotation_alignment: Some(IconRotationAlignment::Viewport),
+            icon_rotation_alignment: Some(IconRotationAlignment::Viewport),
+            // Upright text does not bend with the line, so no bend may hide it.
+            text_max_angle: Some(180.0),
+            ..layout
+        }),
+        ..layer
     }
 }
 

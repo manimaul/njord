@@ -44,12 +44,16 @@ ROCK_SYMBOLS = json.loads((Path(__file__).parent / "port_bodies" / "tile_rock_sy
 SAFETY_CONTOUR = json.loads((Path(__file__).parent / "port_bodies" / "tile_safety_contour.json").read_text())["patches"]
 # D24 (docs/TEST_COVERAGE_AUDIT.md): special purpose marks are drawn by their class, not their color.
 MARK_SYMBOLS = json.loads((Path(__file__).parent / "port_bodies" / "tile_mark_symbols.json").read_text())["patches"]
+# D25 to D29 (docs/TEST_COVERAGE_AUDIT.md): obstructions, lights, restrictions, traffic and pipelines as
+# S-52 has them, and the quality of a position (QUAPOS). The patches are by decision, then by case.
+S52_HIGH = json.loads((Path(__file__).parent / "port_bodies" / "tile_s52_high.json").read_text())["patches"]
 DECISIONS = (
     ("D16", PLY_OUTLINE),
     ("D19", ISOLATED_DANGER),
     ("D20", ROCK_SYMBOLS),
     ("D23", SAFETY_CONTOUR),
     ("D24", MARK_SYMBOLS),
+    *S52_HIGH.items(),
 )
 
 

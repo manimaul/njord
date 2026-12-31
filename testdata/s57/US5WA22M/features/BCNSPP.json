@@ -2,7 +2,8 @@
   "pins": "GDAL S57 driver output for BCNSPP under RETURN_PRIMITIVES=OFF,RETURN_LINKAGES=OFF,LNAM_REFS=ON,UPDATES=APPLY,SPLIT_MULTIPOINT=ON,RECODE_BY_DSSI=ON,ADD_SOUNDG_DEPTH=ON: OgrFeature.properties (field type -> JSON mapping, METERS on SOUNDG, MINZ/MAXZ from SCAMIN/SCAMAX at the feature's centre latitude) and the WKT after makeValid(), in GDAL's feature order; the input is the feature index",
   "decisions": [
     "IN-1",
-    "LB-2"
+    "LB-2",
+    "D29"
   ],
   "generator": "S57FixtureTest.P-IN-2",
   "source": "fixtures/US5WA22M/US5WA22M.000; GDAL 3.13.1 (CI must regenerate under its own GDAL if the version differs)",
@@ -164,6 +165,43 @@
           "SORIND": "US,US,reprt,13thCGD,LNM 26/03"
         },
         "wkt": "POINT (-122.3826369 47.2584944)"
+      },
+      "port": {
+        "decision": "D29",
+        "expected": {
+          "props": {
+            "RCID": 10,
+            "PRIM": 1,
+            "GRUP": 2,
+            "OBJL": 9,
+            "RVER": 1,
+            "AGEN": 550,
+            "FIDN": 106469,
+            "FIDS": 1,
+            "LNAM": "022600019FE50001",
+            "LNAM_REFS": [
+              "0226F4BE7DA53039"
+            ],
+            "FFPT_RIND": [
+              2
+            ],
+            "BCNSHP": 1,
+            "CATSPM": [
+              "27"
+            ],
+            "COLOUR": [],
+            "OBJNAM": "Blair Waterway Terminal Light A",
+            "STATUS": [
+              "8"
+            ],
+            "MINZ": 13,
+            "SCAMIN": 29999,
+            "SORDAT": "20030701",
+            "SORIND": "US,US,reprt,13thCGD,LNM 26/03",
+            "QUAPOS": 4
+          },
+          "wkt": "POINT (-122.3826369 47.2584944)"
+        }
       }
     },
     {
@@ -265,6 +303,43 @@
           "SORIND": "US,US,reprt,13thCGD,LNM 26/03"
         },
         "wkt": "POINT (-122.3863468 47.2607102)"
+      },
+      "port": {
+        "decision": "D29",
+        "expected": {
+          "props": {
+            "RCID": 13,
+            "PRIM": 1,
+            "GRUP": 2,
+            "OBJL": 9,
+            "RVER": 1,
+            "AGEN": 550,
+            "FIDN": 106525,
+            "FIDS": 1,
+            "LNAM": "02260001A01D0001",
+            "LNAM_REFS": [
+              "02263C1469013039"
+            ],
+            "FFPT_RIND": [
+              2
+            ],
+            "BCNSHP": 1,
+            "CATSPM": [
+              "27"
+            ],
+            "COLOUR": [],
+            "OBJNAM": "Blair Waterway Terminal Light B",
+            "STATUS": [
+              "8"
+            ],
+            "MINZ": 13,
+            "SCAMIN": 29999,
+            "SORDAT": "20030701",
+            "SORIND": "US,US,reprt,13thCGD,LNM 26/03",
+            "QUAPOS": 4
+          },
+          "wkt": "POINT (-122.3863468 47.2607102)"
+        }
       }
     },
     {
@@ -303,6 +378,45 @@
           "SORIND": "US,US,reprt,13thCGD,LNM 26/03"
         },
         "wkt": "POINT (-122.411285 47.2848421)"
+      },
+      "port": {
+        "decision": "D29",
+        "expected": {
+          "props": {
+            "RCID": 14,
+            "PRIM": 1,
+            "GRUP": 2,
+            "OBJL": 9,
+            "RVER": 1,
+            "AGEN": 550,
+            "FIDN": 1009807006,
+            "FIDS": 12345,
+            "LNAM": "02263C306E9E3039",
+            "LNAM_REFS": [
+              "0226ED2C0B583039",
+              "022600019FF70001"
+            ],
+            "FFPT_RIND": [
+              2,
+              2
+            ],
+            "BCNSHP": 1,
+            "CATSPM": [
+              "27"
+            ],
+            "COLOUR": [],
+            "OBJNAM": "Port of Tacoma Pier Number 25 Light",
+            "STATUS": [
+              "8"
+            ],
+            "MINZ": 13,
+            "SCAMIN": 29999,
+            "SORDAT": "20030701",
+            "SORIND": "US,US,reprt,13thCGD,LNM 26/03",
+            "QUAPOS": 4
+          },
+          "wkt": "POINT (-122.411285 47.2848421)"
+        }
       }
     },
     {
@@ -341,6 +455,45 @@
           "SORIND": "US,US,reprt,13thCGD,LNM 13/03"
         },
         "wkt": "POINT (-122.4145227 47.2848543)"
+      },
+      "port": {
+        "decision": "D29",
+        "expected": {
+          "props": {
+            "RCID": 15,
+            "PRIM": 1,
+            "GRUP": 2,
+            "OBJL": 9,
+            "RVER": 1,
+            "AGEN": 550,
+            "FIDN": 1653988876,
+            "FIDS": 12345,
+            "LNAM": "02266295DE0C3039",
+            "LNAM_REFS": [
+              "0226232919B93039",
+              "02260001A0260001"
+            ],
+            "FFPT_RIND": [
+              2,
+              2
+            ],
+            "BCNSHP": 1,
+            "CATSPM": [
+              "27"
+            ],
+            "COLOUR": [],
+            "OBJNAM": "Army Reserve Pier Number 23 Light A",
+            "STATUS": [
+              "8"
+            ],
+            "MINZ": 13,
+            "SCAMIN": 29999,
+            "SORDAT": "20030401",
+            "SORIND": "US,US,reprt,13thCGD,LNM 13/03",
+            "QUAPOS": 4
+          },
+          "wkt": "POINT (-122.4145227 47.2848543)"
+        }
       }
     },
     {
@@ -576,6 +729,43 @@
           "SORIND": "US,US,reprt,13thCGD,LNM 13/03"
         },
         "wkt": "POINT (-122.4143866 47.2849402)"
+      },
+      "port": {
+        "decision": "D29",
+        "expected": {
+          "props": {
+            "RCID": 22,
+            "PRIM": 1,
+            "GRUP": 2,
+            "OBJL": 9,
+            "RVER": 1,
+            "AGEN": 550,
+            "FIDN": -1580952954,
+            "FIDS": 12345,
+            "LNAM": "0226A1C492863039",
+            "LNAM_REFS": [
+              "02260001A0100001"
+            ],
+            "FFPT_RIND": [
+              2
+            ],
+            "BCNSHP": 1,
+            "CATSPM": [
+              "27"
+            ],
+            "COLOUR": [],
+            "OBJNAM": "Army Reserve Pier Number 23 Light B",
+            "STATUS": [
+              "8"
+            ],
+            "MINZ": 13,
+            "SCAMIN": 29999,
+            "SORDAT": "20030401",
+            "SORIND": "US,US,reprt,13thCGD,LNM 13/03",
+            "QUAPOS": 4
+          },
+          "wkt": "POINT (-122.4143866 47.2849402)"
+        }
       }
     },
     {

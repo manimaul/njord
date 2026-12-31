@@ -1,0 +1,533 @@
+{
+  "pins": "PIPSOL.preTileEncode of the port; Kotlin has no layerable of this key",
+  "decisions": [
+    "D28"
+  ],
+  "generator": "none, written by hand",
+  "source": "the PIPSOL rows of the look-up tables in S-52 PresLib 4.0 Part I Appendix F",
+  "cases": [
+    {
+      "input": {
+        "props": {},
+        "geometry_type": "POINT",
+        "assoc": []
+      },
+      "expected": {
+        "LC": "CHMGD"
+      }
+    },
+    {
+      "input": {
+        "props": {},
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "LC": "CHMGD"
+      }
+    },
+    {
+      "input": {
+        "props": {},
+        "geometry_type": "POLYGON",
+        "assoc": []
+      },
+      "expected": {
+        "LC": "CHMGD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "CATPIP": [
+            "1"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "CATPIP": [
+          "1"
+        ],
+        "LC": "CHMGD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "CATPIP": [
+            "2"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "CATPIP": [
+          "2"
+        ],
+        "LC": "CHGRD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "CATPIP": [
+            "3"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "CATPIP": [
+          "3"
+        ],
+        "LC": "CHGRD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "CATPIP": [
+            "4"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "CATPIP": [
+          "4"
+        ],
+        "LC": "CHGRD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "CATPIP": [
+            "5"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "CATPIP": [
+          "5"
+        ],
+        "LC": "CHGRD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "CATPIP": [
+            "6"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "CATPIP": [
+          "6"
+        ],
+        "LC": "CHMGD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "CATPIP": [
+            "7"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "CATPIP": [
+          "7"
+        ],
+        "LC": "CHMGD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "PRODCT": [
+            "1"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "PRODCT": [
+          "1"
+        ],
+        "LC": "CHMGD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "PRODCT": [
+            "2"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "PRODCT": [
+          "2"
+        ],
+        "LC": "CHMGD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "PRODCT": [
+            "3"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "PRODCT": [
+          "3"
+        ],
+        "LC": "CHGRD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "PRODCT": [
+            "4"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "PRODCT": [
+          "4"
+        ],
+        "LC": "CHMGD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "PRODCT": [
+            "5"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "PRODCT": [
+          "5"
+        ],
+        "LC": "CHMGD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "PRODCT": [
+            "6"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "PRODCT": [
+          "6"
+        ],
+        "LC": "CHMGD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "PRODCT": [
+            "7"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "PRODCT": [
+          "7"
+        ],
+        "LC": "CHMGD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "PRODCT": [
+            "8"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "PRODCT": [
+          "8"
+        ],
+        "LC": "CHMGD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "PRODCT": [
+            "9"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "PRODCT": [
+          "9"
+        ],
+        "LC": "CHMGD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "PRODCT": [
+            "10"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "PRODCT": [
+          "10"
+        ],
+        "LC": "CHMGD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "PRODCT": [
+            "11"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "PRODCT": [
+          "11"
+        ],
+        "LC": "CHMGD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "PRODCT": [
+            "12"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "PRODCT": [
+          "12"
+        ],
+        "LC": "CHMGD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "PRODCT": [
+            "13"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "PRODCT": [
+          "13"
+        ],
+        "LC": "CHMGD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "PRODCT": [
+            "14"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "PRODCT": [
+          "14"
+        ],
+        "LC": "CHMGD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "PRODCT": [
+            "15"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "PRODCT": [
+          "15"
+        ],
+        "LC": "CHMGD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "PRODCT": [
+            "16"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "PRODCT": [
+          "16"
+        ],
+        "LC": "CHMGD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "PRODCT": [
+            "17"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "PRODCT": [
+          "17"
+        ],
+        "LC": "CHMGD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "PRODCT": [
+            "18"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "PRODCT": [
+          "18"
+        ],
+        "LC": "CHMGD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "PRODCT": [
+            "19"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "PRODCT": [
+          "19"
+        ],
+        "LC": "CHMGD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "PRODCT": [
+            "20"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "PRODCT": [
+          "20"
+        ],
+        "LC": "CHMGD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "PRODCT": [
+            "21"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "PRODCT": [
+          "21"
+        ],
+        "LC": "CHMGD"
+      }
+    },
+    {
+      "input": {
+        "props": {
+          "PRODCT": [
+            "22"
+          ]
+        },
+        "geometry_type": "LINESTRING",
+        "assoc": []
+      },
+      "expected": {
+        "PRODCT": [
+          "22"
+        ],
+        "LC": "CHMGD"
+      }
+    }
+  ]
+}

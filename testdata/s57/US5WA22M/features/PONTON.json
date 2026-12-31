@@ -2,7 +2,8 @@
   "pins": "GDAL S57 driver output for PONTON under RETURN_PRIMITIVES=OFF,RETURN_LINKAGES=OFF,LNAM_REFS=ON,UPDATES=APPLY,SPLIT_MULTIPOINT=ON,RECODE_BY_DSSI=ON,ADD_SOUNDG_DEPTH=ON: OgrFeature.properties (field type -> JSON mapping, METERS on SOUNDG, MINZ/MAXZ from SCAMIN/SCAMAX at the feature's centre latitude) and the WKT after makeValid(), in GDAL's feature order; the input is the feature index",
   "decisions": [
     "IN-1",
-    "LB-2"
+    "LB-2",
+    "D29"
   ],
   "generator": "S57FixtureTest.P-IN-2",
   "source": "fixtures/US5WA22M/US5WA22M.000; GDAL 3.13.1 (CI must regenerate under its own GDAL if the version differs)",
@@ -4374,6 +4375,28 @@
           "SORIND": "US,US,graph,GC-10683"
         },
         "wkt": "LINESTRING (-122.3782781 47.2725349,-122.3781686 47.2724561)"
+      },
+      "port": {
+        "decision": "D29",
+        "expected": {
+          "props": {
+            "RCID": 4205,
+            "PRIM": 2,
+            "GRUP": 2,
+            "OBJL": 95,
+            "RVER": 1,
+            "AGEN": 550,
+            "FIDN": 27408295,
+            "FIDS": 50,
+            "LNAM": "022601A237A70032",
+            "MINZ": 13,
+            "SCAMIN": 21999,
+            "SORDAT": "20070704",
+            "SORIND": "US,US,graph,GC-10683",
+            "QUAPOS": 4
+          },
+          "wkt": "LINESTRING (-122.3782781 47.2725349,-122.3781686 47.2724561)"
+        }
       }
     },
     {
@@ -6663,6 +6686,28 @@
           "SORIND": "US,US,graph,GC-10683"
         },
         "wkt": "LINESTRING (-122.3787868 47.2728614,-122.378732 47.2728228,-122.3784547 47.2726274,-122.378301 47.2725181,-122.3782781 47.2725349)"
+      },
+      "port": {
+        "decision": "D29",
+        "expected": {
+          "props": {
+            "RCID": 4314,
+            "PRIM": 2,
+            "GRUP": 2,
+            "OBJL": 95,
+            "RVER": 1,
+            "AGEN": 550,
+            "FIDN": 27767920,
+            "FIDS": 50,
+            "LNAM": "022601A7B4700032",
+            "MINZ": 13,
+            "SCAMIN": 21999,
+            "SORDAT": "20070704",
+            "SORIND": "US,US,graph,GC-10683",
+            "QUAPOS": 4
+          },
+          "wkt": "LINESTRING (-122.3787868 47.2728614,-122.378732 47.2728228,-122.3784547 47.2726274,-122.378301 47.2725181,-122.3782781 47.2725349)"
+        }
       }
     },
     {
@@ -6726,6 +6771,28 @@
           "SORIND": "US,US,graph,GC-10683"
         },
         "wkt": "LINESTRING (-122.4185942 47.2957613,-122.4187655 47.2956557,-122.4189045 47.295572)"
+      },
+      "port": {
+        "decision": "D29",
+        "expected": {
+          "props": {
+            "RCID": 4317,
+            "PRIM": 2,
+            "GRUP": 2,
+            "OBJL": 95,
+            "RVER": 1,
+            "AGEN": 550,
+            "FIDN": 27408296,
+            "FIDS": 50,
+            "LNAM": "022601A237A80032",
+            "MINZ": 13,
+            "SCAMIN": 21999,
+            "SORDAT": "20070704",
+            "SORIND": "US,US,graph,GC-10683",
+            "QUAPOS": 4
+          },
+          "wkt": "LINESTRING (-122.4185942 47.2957613,-122.4187655 47.2956557,-122.4189045 47.295572)"
+        }
       }
     },
     {
@@ -10149,6 +10216,28 @@
           "SORIND": "US,US,graph,GC-10683"
         },
         "wkt": "LINESTRING (-122.5177091 47.3077077,-122.5177732 47.3077235,-122.5177964 47.30773)"
+      },
+      "port": {
+        "decision": "D29",
+        "expected": {
+          "props": {
+            "RCID": 4480,
+            "PRIM": 2,
+            "GRUP": 2,
+            "OBJL": 95,
+            "RVER": 1,
+            "AGEN": 550,
+            "FIDN": 14025627,
+            "FIDS": 50,
+            "LNAM": "022600D6039B0032",
+            "MINZ": 13,
+            "SCAMIN": 21999,
+            "SORDAT": "20070704",
+            "SORIND": "US,US,graph,GC-10683",
+            "QUAPOS": 4
+          },
+          "wkt": "LINESTRING (-122.5177091 47.3077077,-122.5177732 47.3077235,-122.5177964 47.30773)"
+        }
       }
     },
     {

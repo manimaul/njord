@@ -28,6 +28,10 @@ extern "C" {
     #[wasm_bindgen(method, js_name = setStyle)]
     pub fn set_style(this: &Map, style: &str, options: &JsValue);
 
+    /// The style being shown, `undefined` until the first one has loaded.
+    #[wasm_bindgen(method, js_name = getStyle)]
+    pub fn get_style(this: &Map) -> JsValue;
+
     #[wasm_bindgen(method)]
     pub fn remove(this: &Map);
 

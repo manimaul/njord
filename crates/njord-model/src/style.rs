@@ -17,11 +17,31 @@ pub struct Style {
     #[serde(rename = "glyphs")]
     pub glyphs_url: String,
     pub layers: Vec<Layer>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub metadata: Option<StyleMetadata>,
     pub name: String,
     pub sources: IndexMap<String, Source>,
     #[serde(rename = "sprite")]
     pub sprite_url: String,
     pub version: i32,
+}
+
+/// What a client needs to tell the mariner about the chart, in the style's `metadata`, which MapLibre
+/// passes through.
+///
+/// The depths are the server's settings, in meters. They are the same for every client, because the tiles
+/// hold what was decided with them, so a client should show them: a vessel of more draft than `safety_depth`
+/// is not warned of every danger.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct StyleMetadata {
+    #[serde(rename = "njord:shallowDepth")]
+    pub shallow_depth: f32,
+    /// The safety contour, and the depth that divides the bold depth labels from the gray ones.
+    #[serde(rename = "njord:safetyDepth")]
+    pub safety_depth: f32,
+    #[serde(rename = "njord:deepDepth")]
+    pub deep_depth: f32,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -128,6 +148,9 @@ style_properties! {
         text_max_width_ems: f32 = "text-max-width",
         text_size: f32 = "text-size",
         text_padding: f32 = "text-padding",
+        text_rotation_alignment: IconRotationAlignment = "text-rotation-alignment",
+        /// The most degrees a label on a line may bend between two letters.
+        text_max_angle: f32 = "text-max-angle",
         symbol_placement: Placement = "symbol-placement",
         symbol_sort_key: Value = "symbol-sort-key",
     }

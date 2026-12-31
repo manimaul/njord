@@ -265,5 +265,25 @@ string_enum! {
         WNDMIL12 = "WNDMIL12",
         WRECKS01 = "WRECKS01",
         WRECKS04 = "WRECKS04",
-        WRECKS05 = "WRECKS05",    }
+        WRECKS05 = "WRECKS05",
+        // Added to the symbology after the fixture was recorded.
+        ENTRES61 = "ENTRES61",
+        ENTRES71 = "ENTRES71",
+        ACHRES61 = "ACHRES61",
+        ACHRES71 = "ACHRES71",
+        FSHRES51 = "FSHRES51",
+        FSHRES61 = "FSHRES61",
+        FSHRES71 = "FSHRES71",
+        CTYARE71 = "CTYARE71",
+        INFARE51 = "INFARE51",
+        RSRDEF51 = "RSRDEF51",
+        ESSARE01 = "ESSARE01",
+        PSSARE01 = "PSSARE01",
+        CTNARE51 = "CTNARE51",
+        TSLDEF51 = "TSLDEF51",
+        TSSRON51 = "TSSRON51",
+        TSSCRS51 = "TSSCRS51",
+        TSSJCT02P = "TSSJCT02P",
+        DWRTPT51 = "DWRTPT51",
+    }
 }

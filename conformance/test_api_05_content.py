@@ -1,10 +1,15 @@
 """P-API-5: static content, icons and light-sector SVGs — bytes, content types, traversal refusal."""
 
+import json
+from pathlib import Path
+
 import pytest
 
 from lib.engine import Spec
 
 G = "api_05_content"
+# D28 (docs/TEST_COVERAGE_AUDIT.md): the port's sprite sheets have more symbols than the recorded ones.
+SPRITE_SHEETS = json.loads((Path(__file__).parent / "port_bodies" / "sprite_sheets.json").read_text())["bodies"]
 
 
 @pytest.mark.parametrize("path,kind", [
@@ -17,7 +22,9 @@ G = "api_05_content"
 ])
 def test_static_content_is_exact(checker, path, kind):
     name = path.removeprefix("/v1/content/").replace("/", "_").replace("%20", "_").replace("@", "_at_")
-    checker.check(f"{G}/content_{name}", Spec(path, kind=kind))
+    sheet = SPRITE_SHEETS.get(path.rsplit("/", 1)[1])
+    port = {"decision": "D28", "body": sheet} if sheet else None
+    checker.check(f"{G}/content_{name}", Spec(path, kind=kind, port=port))
 
 
 @pytest.mark.parametrize("path", [

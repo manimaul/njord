@@ -16,7 +16,13 @@
   "shape_depth": 2,
   "data_dependent": false,
   "volatile": false,
-  "port": null,
+  "port": {
+    "decision": "D28",
+    "body": {
+      "size": 176482,
+      "sha256": "86a2910c9c23ab6739f1d33d2de935c4a9ed54726ece3fd04ecd9824d4599452"
+    }
+  },
   "expected": {
     "status": 200,
     "content_type": "image/png",

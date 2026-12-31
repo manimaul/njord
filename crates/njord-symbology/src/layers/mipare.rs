@@ -7,6 +7,7 @@
 //! Code: 83
 
 use crate::layers::prelude::*;
+use crate::layers::restriction;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Mipare;
@@ -15,6 +16,7 @@ const LINE_COLOR: Color = Color::CHMGD;
 
 impl Layerable for Mipare {
     fn pre_tile_encode(&self, feature: &mut ChartFeature, _cx: &Context) {
+        restriction::mark(feature);
         feature.point_symbol(Sprite::CHINFO06);
         feature.line_color(LINE_COLOR);
     }

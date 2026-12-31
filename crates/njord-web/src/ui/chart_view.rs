@@ -9,7 +9,7 @@ use wasm_bindgen::JsCast;
 
 use crate::api;
 use crate::controller;
-use crate::display::mode_name;
+use crate::display::{depth_in, mode_name, overscale};
 use crate::state::Async;
 use crate::store::{MapFeature, store};
 use crate::ui::components::{
@@ -41,6 +41,7 @@ pub fn ChartView() -> impl IntoView {
 
     view! {
         <div class="nj-warning shrink-0 p-4">"EXPERIMENTAL! - NOT FOR NAVIGATION"</div>
+        <Indications/>
         <div class="min-h-0 flex-1" node_ref=container></div>
         <Modal title="Chart Query" on_close=Callback::new(move |_| s.clear_query())>
             {move || chart_query(query.get())}
@@ -48,7 +49,46 @@ pub fn ChartView() -> impl IntoView {
     }
 }
 
-const SKIP_KEYS: [&str; 5] = ["SY", "AP", "AC", "LC", "LP"];
+/// The strip above the map: the depths the chart was drawn with, and how much it is enlarged.
+#[component]
+fn Indications() -> impl IntoView {
+    let s = store();
+    let depths = move || {
+        let unit = s.chart.with(|c| c.depth);
+        s.indications.with(|i| i.depths).map(|d| {
+            format!(
+                "Safety contour and depth {} (shallow {}, deep {})",
+                depth_in(d.safety_depth, unit),
+                depth_in(d.shallow_depth, unit),
+                depth_in(d.deep_depth, unit)
+            )
+        })
+    };
+    let enlarged = move || {
+        let location = s.chart.with(|c| c.location);
+        let (name, scale) = s
+            .indications
+            .with(|i| Some((i.chart_name.clone()?, i.chart_scale?)))?;
+        let factor = overscale(scale, location.zoom, location.latitude)?;
+        Some(view! {
+            <b>{format!("Overscale X{factor}")}</b>
+            {format!(" ({name}, 1:{scale})")}
+        })
+    };
+    view! {
+        <div class="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 px-4 py-1 text-sm">
+            <span title="Set by the server, not for your vessel">{depths}</span>
+            <span>{enlarged}</span>
+        </div>
+    }
+}
+
+/// The props a feature is drawn with, which are no S-57 attributes. The first six are shown apart from the
+/// attributes.
+const SKIP_KEYS: [&str; 18] = [
+    "SY", "RS", "AP", "AC", "LC", "LP", "LS", "EA", "FR", "_LB", "_LDH", "_LDT", "_DS", "_DE",
+    "_PS", "_PE", "_WS", "_WE",
+];
 
 /// `JsonPrimitive.content` for a primitive (a string unquoted), JSON text otherwise.
 fn value_str(v: &Value) -> String {
@@ -146,6 +186,7 @@ fn feature_body(
             {position}
             <b>"Properties:"</b>
             {prop("SY").map(|v| view! { <DisplaySymbol key="SY" desc="Symbol" symbol=v/> })}
+            {prop("RS").map(|v| view! { <DisplaySymbol key="RS" desc="Restriction Symbol" symbol=v/> })}
             {prop("AP").map(|v| view! { <DisplaySymbol key="AP" desc="Area Pattern" symbol=v/> })}
             {prop("AC").map(|v| display_color("AC", "Area Color", &v, mode, colors))}
             {prop("LC").map(|v| display_color("LC", "Line Color", &v, mode, colors))}

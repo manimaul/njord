@@ -34,6 +34,10 @@ pub struct ChartFeature {
     /// For a TOPMAR: the distinct layers, sorted, of the features whose `lnam_refs` hold its
     /// `LNAM` (its platform). Empty for every other layer.
     pub associated_layer_names: Vec<String>,
+    /// Whether the zoom asked for is less than the feature's own minimum (`SCAMIN`). Only a hazard
+    /// (OBSTRN, UWTROC or WRECKS) is read then, for the caller to keep if it is an isolated danger, which
+    /// S-52 shows at every scale (`UDWHAZ05`, Presentation Library 4.0, Part I, §13.2.19).
+    pub below_scale: bool,
 }
 
 /// A chart whose coverage intersects a tile, from [`Db::find_chart_info`].
@@ -109,6 +113,7 @@ fn chart_feature(row: &PgRow) -> Result<ChartFeature> {
         props: serde_json::from_value(props)?,
         layer: row.try_get(2)?,
         associated_layer_names: Vec::new(),
+        below_scale: row.try_get(3)?,
     })
 }
 
@@ -300,7 +305,8 @@ impl Db {
 
     /// The features of one chart intersecting `include` and drawn at `zoom`.
     ///
-    /// A feature is drawn at `zoom` when `z_min <= zoom <= z_max`. Geometries are clipped to the
+    /// A feature is drawn at `zoom` when `z_min <= zoom <= z_max`. A hazard is read below its `z_min`
+    /// too, marked [`below_scale`](ChartFeature::below_scale). Geometries are clipped to the
     /// box of `include` when it is a single ring (`ST_ClipByBox2D`) and intersected with it
     /// otherwise. Rows in id order.
     ///
@@ -324,10 +330,10 @@ impl Db {
                       THEN ST_ClipByBox2D(f.geom, (table include)::box2d)
                       ELSE ST_Intersection(f.geom, (table include))
                  END
-             ), f.props, f.layer
+             ), f.props, f.layer, $3 < f.z_min
              FROM features f
              WHERE f.chart_name = $2
-               AND $3 >= f.z_min AND $3 <= f.z_max
+               AND ($3 >= f.z_min OR f.layer IN ('OBSTRN', 'UWTROC', 'WRECKS')) AND $3 <= f.z_max
                AND st_intersects(f.geom, (table include))
              ORDER BY f.id;",
         )
@@ -344,6 +350,7 @@ impl Db {
 
     /// Every feature of `chart_names` intersecting `tile` and drawn at `zoom`, by chart.
     ///
+    /// A hazard is read below its minimum zoom too, marked [`below_scale`](ChartFeature::below_scale).
     /// Geometries are clipped to the box of `tile`. Charts are in name order and rows in id
     /// order. An empty `chart_names` is an empty map without a query.
     ///
@@ -367,10 +374,10 @@ impl Db {
         let rows = sqlx::query(
             "WITH tile AS (VALUES (st_geomfromwkb($1, 4326)))
              SELECT st_asbinary(ST_ClipByBox2D(f.geom, (table tile)::box2d)),
-                    f.props, f.layer, f.chart_name
+                    f.props, f.layer, $3 < f.z_min, f.chart_name
              FROM features f
              WHERE f.chart_name = ANY($2)
-               AND $3 >= f.z_min AND $3 <= f.z_max
+               AND ($3 >= f.z_min OR f.layer IN ('OBSTRN', 'UWTROC', 'WRECKS')) AND $3 <= f.z_max
                AND st_intersects(f.geom, (table tile))
              ORDER BY f.chart_name, f.id;",
         )
@@ -380,7 +387,7 @@ impl Db {
         .fetch_all(&mut *conn)
         .await?;
         for row in &rows {
-            let chart: String = row.try_get(3)?;
+            let chart: String = row.try_get(4)?;
             result.entry(chart).or_default().push(chart_feature(row)?);
         }
         let by_lnam = topmar_assoc(&mut conn, result.values().flatten()).await?;
@@ -388,6 +395,53 @@ impl Db {
             .values_mut()
             .flatten()
             .for_each(|f| with_assoc(f, &by_lnam));
+        Ok(result)
+    }
+
+    /// The features of one `layer` of `chart_names` intersecting `area` and drawn at `zoom`, by chart.
+    ///
+    /// It is for a rule that looks further than the tile it draws. Geometries are clipped to the box of
+    /// `area`, and rows are in id order. The names of associated layers are not read. An empty
+    /// `chart_names` is an empty map without a query.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Connection`](crate::Error::Connection) when no connection could be acquired,
+    /// [`Error::Sql`](crate::Error::Sql) when a statement fails,
+    /// and [`Error::Geometry`](crate::Error::Geometry) or [`Error::Json`](crate::Error::Json) when
+    /// `area` cannot be encoded or a row does not decode.
+    pub async fn find_layer_features_4326(
+        &self,
+        area: &Geometry,
+        chart_names: &[String],
+        layer: &str,
+        zoom: i32,
+    ) -> Result<IndexMap<String, Vec<ChartFeature>>> {
+        let mut result: IndexMap<String, Vec<ChartFeature>> = IndexMap::new();
+        if chart_names.is_empty() {
+            return Ok(result);
+        }
+        let mut conn = self.conn().await?;
+        let rows = sqlx::query(
+            "WITH area AS (VALUES (st_geomfromwkb($1, 4326)))
+             SELECT st_asbinary(ST_ClipByBox2D(f.geom, (table area)::box2d)),
+                    f.props, f.layer, false, f.chart_name
+             FROM features f
+             WHERE f.chart_name = ANY($2) AND f.layer = $4
+               AND $3 >= f.z_min AND $3 <= f.z_max
+               AND st_intersects(f.geom, (table area))
+             ORDER BY f.chart_name, f.id;",
+        )
+        .bind(to_wkb(area)?)
+        .bind(chart_names)
+        .bind(zoom)
+        .bind(layer)
+        .fetch_all(&mut *conn)
+        .await?;
+        for row in &rows {
+            let chart: String = row.try_get(4)?;
+            result.entry(chart).or_default().push(chart_feature(row)?);
+        }
         Ok(result)
     }
 

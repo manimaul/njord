@@ -7,6 +7,7 @@
 //! Code: 46
 
 use crate::layers::prelude::*;
+use crate::layers::restriction;
 
 const AREA_FILL_COLORS: [Color; 5] = [
     Color::DEPIT,
@@ -21,6 +22,7 @@ pub struct Drgare;
 
 impl Layerable for Drgare {
     fn pre_tile_encode(&self, feature: &mut ChartFeature, cx: &Context) {
+        restriction::mark(feature);
         let config = &cx.config;
         let mut ac = Color::DEPVS;
         if let Some(drval1) = float_value(&feature.props, "DRVAL1") {

@@ -5,7 +5,8 @@ use serde_json::Value;
 
 /// The geometry primitive of a feature, as the fixtures name it (`geometry_type`).
 ///
-/// No layerable reads the geometry, so this is carried for callers and tests only.
+/// Only a rule that draws lines and areas differently reads it, such as
+/// [`Obstrn`](crate::layers::obstrn::Obstrn)'s.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum GeometryType {
     Point,
@@ -18,6 +19,17 @@ pub enum GeometryType {
 }
 
 impl GeometryType {
+    pub fn is_point(self) -> bool {
+        matches!(self, GeometryType::Point | GeometryType::MultiPoint)
+    }
+
+    pub fn is_line(self) -> bool {
+        matches!(
+            self,
+            GeometryType::LineString | GeometryType::MultiLineString
+        )
+    }
+
     /// Parses the fixtures' upper-case OGR names (`POINT`, `LINESTRING`, …); `NONE` and anything
     /// unknown is `None`.
     pub fn from_fixture_name(name: &str) -> Option<GeometryType> {
@@ -51,6 +63,8 @@ pub struct WaterBelow {
 pub struct ChartFeature {
     /// The S-57 object class acronym (`BOYLAT`), which selects the layerable by key.
     pub layer: String,
+    /// The geometry, which decides nothing but how a hazard is drawn; `None` for a feature without
+    /// one, which no tile holds.
     pub geometry_type: Option<GeometryType>,
     /// S-57 attributes as GDAL maps them; [`Layerable::pre_tile_encode`](crate::Layerable::pre_tile_encode)
     /// adds the symbology props in place, and insertion order is kept.
@@ -79,7 +93,8 @@ impl ChartFeature {
     }
 
     /// Sets `EA`, which keeps [`area_layer_with_point_symbol`](crate::LayerBuilder::area_layer_with_point_symbol)
-    /// off the area.
+    /// off an area and [`line_layer_with_point_symbol`](crate::LayerBuilder::line_layer_with_point_symbol)
+    /// off a line.
     pub fn exclude_area_point_symbol(&mut self) {
         self.set("EA", true);
     }

@@ -4,7 +4,10 @@ use njord_model::{Depth, Layer, Theme};
 
 use crate::layerable::{Context, LayerBuilder, Layerable};
 use crate::layers::clearance_label::ClearanceLabel;
+use crate::layers::hazard::HazardDepth;
+use crate::layers::low_accuracy::LowAccuracy;
 use crate::layers::name_label::NameLabel;
+use crate::layers::restriction::Restriction;
 use crate::layers::*;
 use crate::{ChartFeature, ColorLibrary, SymbologyConfig};
 
@@ -63,7 +66,7 @@ pub fn base_layers() -> Vec<Entry> {
 
 /// The S-57 object classes drawn on every chart.
 ///
-/// Some classes are not drawn yet (`TSFEB`, `WATFAL`, `RDOSTA`, `M_COVR`, …, and `MAGVAR`); those
+/// Some classes are not drawn yet (`TS_FEB`, `WATFAL`, `RDOSTA`, `M_COVR`, …, and `MAGVAR`); those
 /// have no module.
 pub fn standard_layers() -> Vec<Entry> {
     let mut e = vec![
@@ -75,7 +78,6 @@ pub fn standard_layers() -> Vec<Entry> {
         Entry::new("LAKSHR", lakshr::Lakshr),
         Entry::new("BUISGL", buisgl::Buisgl),
         Entry::new("BUAARE", buaare::Buaare),
-        Entry::new("OBSTRNAREA", obstrn::ObstrnArea),
         Entry::new("SLCONS", slcons::Slcons),
         Entry::new("LNDRGN", lndrgn::Lndrgn),
         Entry::new("DRGARE", drgare::Drgare),
@@ -93,6 +95,7 @@ pub fn standard_layers() -> Vec<Entry> {
         Entry::new("CGUSTA", cgusta::Cgusta),
         // water boundary layers
         Entry::new("UNSARE", unsare::Unsare),
+        Entry::new("OBSTRNAREA", obstrn::ObstrnArea),
         Entry::new("WRECKSAREA", wrecks::WrecksArea),
         Entry::new("DEPCNT", depcnt::Depcnt),
         Entry::new("LOKBSN", lokbsn::Lokbsn),
@@ -113,6 +116,7 @@ pub fn standard_layers() -> Vec<Entry> {
         Entry::new("ACHARE", achare::Achare),
         Entry::new("CBLARE", cblare::Cblare),
         Entry::new("CBLSUB", cblsub::Cblsub),
+        Entry::new("PIPSOL", pipsol::Pipsol),
         Entry::new("CBLOHD", cblohd::Cblohd),
         Entry::new("PIPOHD", pipohd::Pipohd),
         Entry::new("RESARE", resare::Resare),
@@ -152,6 +156,12 @@ pub fn standard_layers() -> Vec<Entry> {
         Entry::new("BERTHS", berths::Berths),
         // over every water area and its limits, under every hazard and mark
         Entry::new("SAFCON", safcon::Safcon),
+    ];
+    // the restrictions of the areas, over all of their limits - see restriction
+    for restriction in Restriction::all() {
+        e.push(Entry::new(restriction.key(), restriction));
+    }
+    e.extend([
         // obstructions
         Entry::new("HULKES", hulkes::Hulkes),
         Entry::new("PONTON", ponton::Ponton),
@@ -175,10 +185,17 @@ pub fn standard_layers() -> Vec<Entry> {
         Entry::new("OSPARE", ospare::Ospare),
         Entry::new("SISTAT", sistat::Sistat),
         Entry::new("SISTAW", sistaw::Sistaw),
+    ]);
+    // the marks of approximate positions, over the lines and beside the hazards they are about
+    for accuracy in LowAccuracy::all() {
+        e.push(Entry::new(accuracy.key(), accuracy));
+    }
+    e.extend([
         // low pri labels
         Entry::new("LNDARELABEL", lndare_label::LndareLabel),
         Entry::new("SEAARE", seaare::Seaare),
         // buoys and markers
+        Entry::new("Generic", generic::Generic),
         Entry::new("NEWOBJ", newobj::Newobj),
         Entry::new("FOGSIG", fogsig::Fogsig),
         Entry::new("BCNCAR", bcncar::Bcncar),
@@ -198,9 +215,9 @@ pub fn standard_layers() -> Vec<Entry> {
         Entry::new("TOPMAR", topmar::Topmar),
         // high pri labels
         Entry::new("SOUNDG", soundg::Soundg),
-        Entry::new("WRECKS_DEPTH", wrecks::WrecksDepth),
-    ];
-    e.extend([
+        Entry::new("UWTROC_DEPTH", HazardDepth::deep("UWTROC")),
+        Entry::new("OBSTRN_DEPTH", HazardDepth::deep("OBSTRN").on_lines()),
+        Entry::new("WRECKS_DEPTH", HazardDepth::deep("WRECKS")),
         Entry::new("CURENT", curent::Curent),
         // lights
         Entry::new("LITFLT", litflt::Litflt),
@@ -215,8 +232,12 @@ pub fn standard_layers() -> Vec<Entry> {
     }
     // the dangerous depths, after the light descriptions and names so that they win placement,
     // and soundings over the hazards' - see soundg
-    e.push(Entry::new("OBSTRN_SHALLOW", obstrn::ObstrnShallow));
-    e.push(Entry::new("WRECKS_SHALLOW", wrecks::WrecksShallow));
+    e.push(Entry::new("UWTROC_SHALLOW", HazardDepth::shallow("UWTROC")));
+    e.push(Entry::new(
+        "OBSTRN_SHALLOW",
+        HazardDepth::shallow("OBSTRN").on_lines(),
+    ));
+    e.push(Entry::new("WRECKS_SHALLOW", HazardDepth::shallow("WRECKS")));
     e.push(Entry::new("SOUNDG_SHALLOW", soundg::SoundgShallow));
     // clearance text is S-52 display-base and "important text", so it goes above everything it
     // could collide with - see clearance_label

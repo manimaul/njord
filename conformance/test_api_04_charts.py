@@ -25,6 +25,11 @@ UNRESTRICTED_CHART = {"decision": "D16", "body_patch": [{"path": "/restricted", 
 GEOJSON_UNSIGNED = {"decision": "D16", "status": 401, "content_type": "", "body": None}
 
 
+def low_accuracy(path):
+    """D29 (docs/TEST_COVERAGE_AUDIT.md): the port reads a position's quality, 4 (approximate) here."""
+    return {"path": f"{path}/props/QUAPOS", "value": 4}
+
+
 def layer_totals(unrestricted, restricted):
     return {"decision": "D16", "body_patch": [
         {"path": "/totalUnrestricted", "value": unrestricted},
@@ -67,7 +72,10 @@ def test_feature_layer_page(checker, seeded):
     # The fixture cells hold 5 BOYLAT features, all in unrestricted charts.
     checker.check(f"{G}/feature_layer_BOYLAT", Spec(
         "/v1/feature/layer/BOYLAT?start_id=0", data=True, shape_depth=3, masks=("/lastId", "/items/*/id"),
-        port=layer_totals(5, 0),
+        port={
+            "decision": "D16, D29",
+            "body_patch": layer_totals(5, 0)["body_patch"] + [low_accuracy(f"/items/{i}") for i in range(3)],
+        },
     ))
 
 
@@ -87,7 +95,10 @@ def test_feature_by_lnam(checker, sample):
     if not sample["lnam"]:
         pytest.skip("no LIGHTS feature to look up on the target")
     # shape_depth=1: `props` holds that feature's S-57 attributes and compares as "object".
-    checker.check(f"{G}/feature_lnam", Spec(f"/v1/feature/lnam/{sample['lnam']}", data=True, shape_depth=1, masks=("/id",)))
+    checker.check(f"{G}/feature_lnam", Spec(
+        f"/v1/feature/lnam/{sample['lnam']}", data=True, shape_depth=1, masks=("/id",),
+        port={"decision": "D29", "body_patch": [low_accuracy("")]},
+    ))
 
 
 @pytest.mark.parametrize("path", ["/v1/feature/lnam/NOPE", "/v1/feature/bogus/x"])

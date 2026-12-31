@@ -6,15 +6,20 @@
 //!
 //! Code: 86
 //!
-//! Two layerables read the OBSTRN source layer: [`ObstrnArea`] draws the area fill
-//! and outline with the land layers, [`Obstrn`] the symbol and depth text with the other
-//! obstructions. [`Obstrn`] reuses
-//! the [`soundg`] text layers for its depth text.
+//! The rules are S-52's `OBSTRN07` (Presentation Library 4.0, Part I, §13.2.5) and, for foul ground,
+//! booms, ground tackle and floating hazards, its look-up tables. [`ObstrnArea`] draws the fill, the
+//! pattern and the outline of areas, and lines; [`Obstrn`] the symbol;
+//! [`HazardDepth`](crate::layers::hazard::HazardDepth) the depth labels.
 
+use crate::feature::GeometryType;
 use crate::isolated_danger::is_isolated_danger;
+use crate::layers::hazard::{self, DASHED, DOTTED, SOLID, outline};
 use crate::layers::prelude::*;
-use crate::layers::soundg::{self, DepthBand};
 
+/// The fills [`encode_area`] sets.
+const AREA_COLORS: [Color; 3] = [Color::CHBRN, Color::DEPIT, Color::DEPVS];
+
+/// The fill and outline of obstruction areas, and obstruction lines, registered with the water areas.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ObstrnArea;
 
@@ -24,21 +29,20 @@ impl Layerable for ObstrnArea {
     }
 
     fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {
-        let area_fill_colors: Vec<Color> = DepthColor::ALL.iter().map(|d| d.color()).collect();
-        vec![
-            b.area_layer_with_fill_colors(&area_fill_colors),
+        let mut layers = vec![
+            b.area_layer_with_fill_colors(&AREA_COLORS),
             b.area_layer_with_fill_pattern(None),
-            b.line_layer_with_color(
-                Color::CHGRD,
-                LineColorOpts {
-                    style: LineStyle::DashLine,
-                    ..Default::default()
-                },
-            ),
-        ]
+        ];
+        layers.extend(hazard::outline_layers(
+            b,
+            &[Color::CHBLK, Color::CHGRD, Color::CHMGD, Color::CSTLN],
+            filters::eq_type_line_string_or_polygon(),
+        ));
+        layers
     }
 }
 
+/// The symbol of every obstruction, and the props that all of the OBSTRN layers read.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Obstrn;
 
@@ -54,196 +58,129 @@ impl Layerable for Obstrn {
                 icon_rotation_alignment: Some(IconRotationAlignment::Map),
                 ..Default::default()
             }),
-            soundg::text_layer(b, DepthBand::Deep, filters::eq_type_point(), None),
-            soundg::text_layer(b, DepthBand::Medium, filters::eq_type_point(), None),
+            b.line_layer_with_point_symbol(),
         ]
     }
 
+    /// The symbol, the outline and the depth, by the first of these that applies:
+    ///
+    /// - Foul ground, a boom, ground tackle or a floating hazard has a symbol of its own.
+    /// - An isolated danger ([`is_isolated_danger`]) is ISODGR01 alone, without its depth.
+    /// - A known depth (VALSOU) is shown whatever QUASOU says of its quality.
+    /// - Otherwise CATOBS and WATLEV decide.
+    ///
+    /// Depths are compared with the safety depth, which stands for S-52's safety contour too.
     fn pre_tile_encode(&self, feature: &mut ChartFeature, cx: &Context) {
-        let state = ObstrnState::new(feature);
-
-        let mut sy_set = false;
-        let mut show_depth = state.usable_depth_value;
-        let mut fill_depth_color = true;
-        let mut check_accuracy = true;
-
-        match state.category {
-            Some(Catobs::FISH_HAVEN) => {
-                feature.point_symbol(Sprite::FSHHAV01);
-                sy_set = true;
-                show_depth = false;
+        let category = Catobs::of(&feature.props);
+        let water_level = Watlev::of(&feature.props);
+        let is_line = feature.geometry_type.is_some_and(GeometryType::is_line);
+        if let Some((symbol, color)) = own_symbol(category, water_level) {
+            feature.point_symbol(symbol);
+            // S-52 draws a line of these as a line alone.
+            if is_line {
+                feature.exclude_area_point_symbol();
             }
-            Some(Catobs::FOUL_AREA | Catobs::FOUL_GROUND) => {
-                feature.area_pattern(Sprite::FOULAR01P)
-            }
-            Some(Catobs::GROUND_TACKLE) => {
-                feature.point_symbol(Sprite::ACHARE02);
-                sy_set = true;
-                show_depth = false;
-            }
-            Some(Catobs::ICE_BOOM | Catobs::BOOM) => feature.point_symbol(Sprite::FLTHAZ02),
-            Some(Catobs::SNAG_STUMP | Catobs::WELLHEAD | Catobs::DIFFUSER | Catobs::CRIB)
-            | None => {}
+            outline(feature, DASHED, color);
+            return;
         }
-
-        if state.may_be_isolated_danger() && is_isolated_danger(feature, cx) {
+        let depth = float_value(&feature.props, "VALSOU");
+        let isolated = is_isolated_danger(feature, cx);
+        match feature.geometry_type {
+            Some(g) if g.is_point() => {}
+            _ if is_line => {
+                let deep = depth.is_some_and(|m| m > cx.config.safety_depth);
+                outline(feature, if deep { DASHED } else { DOTTED }, Color::CHBLK);
+            }
+            _ => encode_area(feature, isolated, category, water_level, depth, cx),
+        }
+        if isolated {
             feature.point_symbol(Sprite::ISODGR01);
-            sy_set = true;
-            // S-52 draws the symbol alone, and nothing may replace it.
-            show_depth = false;
-            check_accuracy = false;
+            return;
         }
-
-        if !sy_set {
-            match state.water_level_effect {
-                Some(Watlev::COVERS_AND_UNCOVERS | Watlev::AWASH) => {
-                    check_accuracy = false;
-                    feature.exclude_area_point_symbol();
-                    feature.point_symbol(Sprite::OBSTRN03);
-                }
-                Some(Watlev::ALWAYS_DRY | Watlev::PARTLY_SUBMERGED_AT_HIGH_WATER) => {
-                    check_accuracy = false;
-                    feature.exclude_area_point_symbol();
-                    feature.point_symbol(Sprite::OBSTRN11);
-                }
-                Some(Watlev::ALWAYS_UNDER_WATER_SUBMERGED) => {
-                    feature.exclude_area_point_symbol();
-                    let (shown, hidden) = match state.depth_color(cx) {
-                        DepthColor::DEEP_WATER | DepthColor::MEDIUM_DEPTH => {
-                            (Sprite::DANGER02, Sprite::OBSTRN02)
-                        }
-                        DepthColor::SAFETY_DEPTH | DepthColor::VERY_SHALLOW => {
-                            (Sprite::DANGER01, Sprite::OBSTRN01)
-                        }
-                        DepthColor::COVERS_UNCOVERS => (Sprite::DANGER03, Sprite::OBSTRN03),
-                    };
-                    feature.point_symbol(if show_depth { shown } else { hidden });
-                }
-                Some(Watlev::FLOATING) => {
-                    show_depth = false;
-                    fill_depth_color = false;
-                    feature.point_symbol(Sprite::FLTHAZ02);
-                }
-                Some(Watlev::SUBJECT_TO_INUNDATION_OR_FLOODING) | None => {
-                    if matches!(state.category, Some(Catobs::ICE_BOOM | Catobs::BOOM)) {
-                        // It keeps the floating hazard symbol its category gave it.
-                        check_accuracy = false;
-                    } else {
-                        feature.exclude_area_point_symbol();
-                        feature.point_symbol(match state.meters.filter(|_| show_depth) {
-                            Some(m) if m > cx.config.safety_depth => Sprite::DANGER02,
-                            Some(_) => Sprite::DANGER01,
-                            None => Sprite::OBSTRN01,
-                        });
-                    }
-                }
-            }
+        let symbol = point_symbol(category, water_level, depth, cx);
+        feature.point_symbol(symbol);
+        // Areas and lines show the depth instead. A fish haven of unknown depth has neither depth nor
+        // danger symbol, and its own says what it is.
+        if symbol != Sprite::FSHHAV01 {
+            feature.exclude_area_point_symbol();
         }
-
-        if check_accuracy
-            && state
-                .quality_of_sounding
-                .iter()
-                .any(|q| matches!(q, Quasou::DOUBTFUL_SOUNDING | Quasou::UNRELIABLE_SOUNDING))
-        {
-            show_depth = false;
-            feature.point_symbol(Sprite::LOWACC01);
-        }
-
-        if fill_depth_color {
-            feature.area_color(state.depth_color(cx).color());
-        }
-        if let Some(meters) = state.meters.filter(|_| show_depth) {
+        // OBSTRN11 stands for something that is always above water.
+        if let Some(meters) = depth.filter(|_| symbol != Sprite::OBSTRN11) {
             add_sounding_conversions(&mut feature.props, meters as f64);
         }
     }
 }
 
-/// The obstruction depths at or below the safety depth, registered apart from [`Obstrn`] for the
-/// reason [`SoundgShallow`](soundg::SoundgShallow) is, and placed right after its soundings.
-#[derive(Clone, Copy, Debug, Default)]
-pub struct ObstrnShallow;
-
-impl Layerable for ObstrnShallow {
-    fn source_layer(&self) -> Option<&str> {
-        Some("OBSTRN")
-    }
-
-    fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {
-        vec![soundg::text_layer(
-            b,
-            DepthBand::Shallow,
-            filters::eq_type_point(),
-            None,
-        )]
+/// The symbol and outline color of the obstructions that S-52's look-up tables draw without asking
+/// how deep they are.
+fn own_symbol(category: Option<Catobs>, water_level: Option<Watlev>) -> Option<(Sprite, Color)> {
+    match category {
+        Some(Catobs::FOUL_GROUND) => Some((Sprite::FOULGND1, Color::CHGRD)),
+        Some(Catobs::ICE_BOOM | Catobs::BOOM) => Some((Sprite::FLTHAZ02, Color::CSTLN)),
+        Some(Catobs::GROUND_TACKLE) => Some((Sprite::ACHARE02, Color::CHMGD)),
+        _ if water_level == Some(Watlev::FLOATING) => Some((Sprite::FLTHAZ02, Color::CSTLN)),
+        _ => None,
     }
 }
 
-/// The attributes an obstruction's symbology reads (`ObstrnState`).
-pub struct ObstrnState {
-    /// VALSOU, read as an `f32`.
-    pub meters: Option<f32>,
-    pub category: Option<Catobs>,
-    pub water_level_effect: Option<Watlev>,
-    pub quality_of_sounding: Vec<Quasou>,
-    /// The first QUASOU says the depth is known (or a safe clearance).
-    pub usable_depth_value: bool,
+/// The symbol of an obstruction point that is no isolated danger.
+fn point_symbol(
+    category: Option<Catobs>,
+    water_level: Option<Watlev>,
+    depth: Option<f32>,
+    cx: &Context,
+) -> Sprite {
+    let foul = category == Some(Catobs::FOUL_AREA);
+    match (depth, water_level) {
+        (Some(meters), _) if meters > cx.config.safety_depth => Sprite::DANGER02,
+        (Some(_), _) if foul => Sprite::DANGER01,
+        (None, _) if foul => Sprite::OBSTRN01,
+        (_, Some(Watlev::PARTLY_SUBMERGED_AT_HIGH_WATER | Watlev::ALWAYS_DRY)) => Sprite::OBSTRN11,
+        (Some(_), Some(Watlev::COVERS_AND_UNCOVERS | Watlev::AWASH)) => Sprite::DANGER03,
+        (Some(_), _) => Sprite::DANGER01,
+        (None, Some(Watlev::COVERS_AND_UNCOVERS | Watlev::AWASH)) => Sprite::OBSTRN03,
+        (None, _) if category == Some(Catobs::FISH_HAVEN) => Sprite::FSHHAV01,
+        (None, _) => Sprite::OBSTRN01,
+    }
 }
 
-impl ObstrnState {
-    pub fn new(feature: &ChartFeature) -> Self {
-        let quality_of_sounding = Quasou::of(&feature.props);
-        let usable_depth_value = quality_of_sounding.first().is_some_and(|q| {
-            matches!(
-                q,
-                Quasou::DEPTH_KNOWN
-                    | Quasou::NO_BOTTOM_FOUND_AT_VALUE_SHOWN
-                    | Quasou::LEAST_DEPTH_KNOWN
-                    | Quasou::LEAST_DEPTH_UNKNOWN_SAFE_CLEARANCE_AT_VALUE_SHOWN
-                    | Quasou::MAINTAINED_DEPTH
-            )
-        });
-        ObstrnState {
-            meters: float_value(&feature.props, "VALSOU"),
-            category: Catobs::of(&feature.props),
-            water_level_effect: Watlev::of(&feature.props),
-            quality_of_sounding,
-            usable_depth_value,
+/// Sets the fill, the pattern and the outline of an obstruction area.
+///
+/// An area of known depth has no fill, so that the depth shade of the water shows through.
+fn encode_area(
+    feature: &mut ChartFeature,
+    isolated: bool,
+    category: Option<Catobs>,
+    water_level: Option<Watlev>,
+    depth: Option<f32>,
+    cx: &Context,
+) {
+    if isolated {
+        feature.area_color(Color::DEPVS);
+        feature.area_pattern(Sprite::FOULAR01P);
+        outline(feature, DOTTED, Color::CHBLK);
+        return;
+    }
+    if let Some(meters) = depth {
+        if meters > cx.config.safety_depth {
+            outline(feature, DASHED, Color::CHGRD);
+        } else {
+            outline(feature, DOTTED, Color::CHBLK);
         }
+        return;
     }
-
-    /// Whether S-52 asks if this obstruction is an isolated danger. Foul ground, booms, ground
-    /// tackle and floating hazards have a symbol of their own wherever they lie.
-    fn may_be_isolated_danger(&self) -> bool {
-        !matches!(
-            self.category,
-            Some(Catobs::FOUL_GROUND | Catobs::ICE_BOOM | Catobs::GROUND_TACKLE | Catobs::BOOM)
-        ) && self.water_level_effect != Some(Watlev::FLOATING)
+    if category == Some(Catobs::FOUL_AREA) {
+        feature.area_pattern(Sprite::FOULAR01P);
+        outline(feature, DOTTED, Color::CHBLK);
+        return;
     }
-
-    /// The colour band: COVERS_UNCOVERS unless always submerged, then by a usable VALSOU against
-    /// the thresholds (VERY_SHALLOW without one).
-    pub fn depth_color(&self, cx: &Context) -> DepthColor {
-        let config = &cx.config;
-        match self.water_level_effect {
-            Some(Watlev::ALWAYS_UNDER_WATER_SUBMERGED) => self
-                .meters
-                .filter(|_| self.usable_depth_value)
-                .map(|m| {
-                    if m <= config.shallow_depth {
-                        DepthColor::VERY_SHALLOW
-                    } else if m <= config.safety_depth {
-                        DepthColor::SAFETY_DEPTH
-                    } else if m <= config.deep_depth {
-                        DepthColor::MEDIUM_DEPTH
-                    } else if m > config.deep_depth {
-                        DepthColor::DEEP_WATER
-                    } else {
-                        panic!("unexpected VALSOU {m}")
-                    }
-                })
-                .unwrap_or(DepthColor::VERY_SHALLOW),
-            _ => DepthColor::COVERS_UNCOVERS,
+    let (fill, style, color) = match water_level {
+        Some(Watlev::PARTLY_SUBMERGED_AT_HIGH_WATER | Watlev::ALWAYS_DRY) => {
+            (Color::CHBRN, SOLID, Color::CSTLN)
         }
-    }
+        Some(Watlev::COVERS_AND_UNCOVERS) => (Color::DEPIT, DASHED, Color::CSTLN),
+        _ => (Color::DEPVS, DOTTED, Color::CHBLK),
+    };
+    feature.area_color(fill);
+    outline(feature, style, color);
 }

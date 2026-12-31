@@ -54,7 +54,10 @@ the header's `decisions`. The Rust tests assert `port.expected` when present. Co
 that only pass on the port are tagged `port_only` and skipped against a Kotlin server.
 
 D21 to D24 follow S-52 where Kotlin did not, after `docs/S52_ADHERENCE_AUDIT.md`: wrecks (D21), water without a
-chart (D22), the depth contours and the safety contour (D23), and safe water and special purpose marks (D24).
+chart (D22), the depth contours and the safety contour (D23), and safe water and special purpose marks (D24). So do D25 to
+D30, after the same audit: obstructions and rocks (D25), lights (D26), restrictions (D27), traffic, pipelines and unknown
+objects (D28), the quality of a position (D29), and dates and the style's metadata (D30). D31 places the arrows of
+traffic lanes on the server: the style has them on points, and no golden tile has a lane wide enough for one.
 `symbology/pre_tile_encode*` has them as `port` blocks; `symbology/style/*` and `geo/tiles/*` were edited in
 place. The layer `SAFCON` in `geo/tiles/*` is therefore the port's, not Kotlin's.
 

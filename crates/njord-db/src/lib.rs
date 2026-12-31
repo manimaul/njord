@@ -4,8 +4,8 @@
 //! - [`migrations`]: [`Db::migrate`] provisions or upgrades the schema to [`CURRENT_VERSION`].
 //! - [`charts`]: chart rows, the catalog and editions, and the tile path's feature queries
 //!   ([`Db::find_chart_features_4326`]).
-//! - [`features`]: the feature routes and the ingest feature insert ([`Db::install_chart`],
-//!   [`FeatureInstall`]).
+//! - [`features`]: the feature routes and the chart install ingest uses ([`Db::install_chart`],
+//!   [`ChartInstall`]).
 //! - [`base_features`]: the Natural Earth base map.
 //! - [`change_events`]: the change history the change reports read ([`NewChangeEvent`]).
 //! - [`geojson`]: the GeoJSON routes.
@@ -21,7 +21,7 @@
 //! Every method returns [`Error`]. Only acquiring a connection is retried, under the
 //! [`RetryPolicy`], and failing that is [`Error::Connection`]; a failing statement is
 //! [`Error::Sql`] and is never retried. A chart insert or overwrite, a chart delete and a
-//! [`FeatureInstall`] each run in one transaction, so a failure leaves none of them half-written.
+//! [`ChartInstall`] each run in one transaction, so a failure leaves none of them half-written.
 //!
 //! The tests (`tests/`) run against a dev PostGIS, see `tests/common`. The tile disk cache and
 //! encoder are not here: they live in the server and hold no query of their own.
@@ -48,7 +48,7 @@ pub use change_events::{
 };
 pub use charts::{ChartFeature, ChartInfo};
 pub use error::Error;
-pub use features::{FeatureInstall, InstalledChart};
+pub use features::{ChartInstall, InstalledChart};
 pub use migrations::{AdvisoryLock, CURRENT_VERSION, MigrationLock, VERSION_KEY};
 pub use regions::{RegionChart, RegionFeature};
 pub use retry::RetryPolicy;

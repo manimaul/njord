@@ -2,7 +2,7 @@
 //!
 //! Day aggregation and paging, the counts the mutations return (`insert_chart_tracked`,
 //! `delete_chart`, `delete_base_features`, `truncate_all`), an event written in a rolled-back
-//! `FeatureInstall`, and `day` under a non-UTC session time zone.
+//! `ChartInstall`, and `day` under a non-UTC session time zone.
 
 mod common;
 
@@ -356,8 +356,7 @@ async fn mutations_return_the_counts_the_report_needs() {
 #[tokio::test]
 async fn an_event_in_a_rolled_back_install_does_not_persist() {
     let db = migrated_db("change_rollback").await;
-    db.insert_chart(&chart("r.000"), true).await.unwrap();
-    let mut install = db.begin_feature_install("r.000").await.unwrap();
+    let mut install = db.begin_chart_install(&chart("r.000")).await.unwrap();
     let props = json!({ "LNAM": "L1" }).as_object().unwrap().clone();
     let wkb = njord_db::geometry::to_wkb(&wkt_geometry("POINT(0 0)")).unwrap();
     install.insert("BOYLAT", &props, &wkb).await.unwrap();
@@ -369,7 +368,7 @@ async fn an_event_in_a_rolled_back_install_does_not_persist() {
     assert_eq!(db.feature_count("r.000").await.unwrap(), 0);
     assert!(db.change_report_days(0, 25).await.unwrap().page.is_empty());
 
-    let mut install = db.begin_feature_install("r.000").await.unwrap();
+    let mut install = db.begin_chart_install(&chart("r.000")).await.unwrap();
     install.insert("BOYLAT", &props, &wkb).await.unwrap();
     install
         .record(&event("r.000", ChangeOutcome::New, 1))

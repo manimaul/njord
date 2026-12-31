@@ -371,12 +371,6 @@ async fn feature_lookups_leave_restricted_charts_out() {
 #[tokio::test]
 async fn paging_jumps_over_runs_of_restricted_features() {
     let db = migrated_db("restricted_paging").await;
-    db.insert_chart(&chart("licensed.000", Some(json!(LICENSED))), false)
-        .await
-        .unwrap();
-    db.insert_chart(&chart("other.000", None), false)
-        .await
-        .unwrap();
     for name in ["early.000", "late.000"] {
         db.insert_chart(&chart(name, Some(json!(NOAA))), false)
             .await
@@ -384,12 +378,12 @@ async fn paging_jumps_over_runs_of_restricted_features() {
     }
     // In id order: a public chart, a long run of two restricted charts, a public chart, more
     // restricted features, and the first public chart again (its range now spans all of it).
-    let run = |chart: &'static str, n: usize| {
+    let run = |insert: ChartInsert, n: usize| {
         let db = db.clone();
         async move {
             let rows: Vec<(String, JsonObject, Vec<u8>)> = (0..n)
                 .map(|i| {
-                    let props = json!({ "LNAM": format!("{chart}-{i}") });
+                    let props = json!({ "LNAM": format!("{}-{i}", insert.name) });
                     (
                         "BOYLAT".to_owned(),
                         props.as_object().unwrap().clone(),
@@ -397,7 +391,7 @@ async fn paging_jumps_over_runs_of_restricted_features() {
                     )
                 })
                 .collect();
-            let mut install = db.begin_feature_install(chart).await.unwrap();
+            let mut install = db.begin_chart_install(&insert).await.unwrap();
             for (layer, props, wkb) in &rows {
                 install.insert(layer, props, wkb).await.unwrap();
             }
@@ -406,8 +400,8 @@ async fn paging_jumps_over_runs_of_restricted_features() {
     };
     add_feature(&db, "early.000", "BOYLAT", "E0").await;
     add_feature(&db, "early.000", "BOYLAT", "E1").await;
-    run("licensed.000", 400).await;
-    run("other.000", 400).await;
+    run(chart("licensed.000", Some(json!(LICENSED))), 400).await;
+    run(chart("other.000", None), 400).await;
     for i in 0..7 {
         add_feature(&db, "late.000", "BOYLAT", &format!("L{i}")).await;
     }
@@ -502,7 +496,7 @@ async fn layer_counts_follow_every_write() {
         "the layer the chart no longer has is gone"
     );
 
-    let mut aborted = db.begin_feature_install("a.000").await.unwrap();
+    let mut aborted = db.begin_chart_install(&a).await.unwrap();
     let props = json!({ "LNAM": "A9" }).as_object().unwrap().clone();
     aborted
         .insert("LIGHTS", &props, &wkb("POINT(0 0)"))

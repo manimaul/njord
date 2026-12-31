@@ -148,6 +148,10 @@ Properties that matter:
 Unpaginated, unlike `/v1/chart_catalog`: the caller needs the whole set to diff, and the whole set
 is ~7k entries (~200 KB of JSON). Unauthenticated read, same as the catalog endpoint.
 
+A chart that is held without any features has the empty string for its key. That matches no revision
+in NOAA's catalog, so the chart is downloaded again, and it still counts as held, so it is deleted
+when NOAA withdraws it.
+
 Routing the baseline through HTTP rather than SQL is what keeps the CronJob free of database
 credentials and of a pgbouncer sidecar.
 

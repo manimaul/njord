@@ -164,41 +164,35 @@ async fn failing_overwrite_keeps_the_previous_chart() {
     drop_database(db).await;
 }
 
-/// A feature install that is not committed leaves nothing behind.
+/// The scale and the number of features of `name` as everyone but its installer sees them.
+async fn stored(db: &Db, name: &str) -> Option<(i32, i32)> {
+    let chart = db.find_chart(name).await.unwrap()?;
+    Some((chart.scale, chart.feature_count))
+}
+
+/// An install that is not committed changes nothing: no chart appears without its features, and
+/// the chart it would have replaced keeps its row and its features.
 #[tokio::test]
-async fn uncommitted_feature_install_rolls_back() {
+async fn uncommitted_chart_install_leaves_the_previous_chart() {
     let db = migrated_db("charts_install").await;
-    db.insert_chart(&chart("d.000", 10000, Some(SQUARE)), true)
-        .await
-        .unwrap();
-    let mut install = db.begin_feature_install("d.000").await.unwrap();
     let p = props(json!({ "LNAM": "X" }));
-    install
-        .insert("BOYLAT", &p, &wkb("POINT(0 0)"))
+    let point = wkb("POINT(0 0)");
+
+    let mut install = db
+        .begin_chart_install(&chart("d.000", 10000, Some(SQUARE)))
         .await
         .unwrap();
+    assert_eq!(install.before(), None, "no chart is replaced");
+    install.insert("BOYLAT", &p, &point).await.unwrap();
     assert_eq!(install.inserted(), 1);
-    assert_eq!(
-        db.feature_count("d.000").await.unwrap(),
-        0,
-        "not visible before commit"
-    );
+    assert_eq!(stored(&db, "d.000").await, None, "not visible yet");
     drop(install);
-    assert_eq!(db.feature_count("d.000").await.unwrap(), 0);
+    assert_eq!(stored(&db, "d.000").await, None, "a dropped new chart");
 
-    let mut install = db.begin_feature_install("d.000").await.unwrap();
-    install
-        .insert("BOYLAT", &p, &wkb("POINT(0 0)"))
+    let mut install = db
+        .begin_chart_install(&chart("d.000", 10000, Some(SQUARE)))
         .await
         .unwrap();
-    assert!(install.insert("BOYLAT", &p, b"not wkb").await.is_err());
-    assert!(
-        matches!(install.commit().await, Err(njord_db::Error::Aborted(_))),
-        "a failed statement aborts the transaction"
-    );
-    assert_eq!(db.feature_count("d.000").await.unwrap(), 0);
-
-    let mut install = db.begin_feature_install("d.000").await.unwrap();
     // OGR's 2.5D WKB, as ingest sends it.
     let z = gdal::vector::Geometry::from_wkt("POINT Z (0 0 5)")
         .unwrap()
@@ -206,12 +200,88 @@ async fn uncommitted_feature_install_rolls_back() {
         .unwrap();
     install.insert("BOYLAT", &p, &z).await.unwrap();
     assert_eq!(install.commit().await.unwrap(), 1);
+    assert_eq!(stored(&db, "d.000").await, Some((10000, 1)));
     let dims: i32 =
         sqlx::query_scalar("SELECT st_ndims(geom)::int FROM features WHERE chart_name = 'd.000';")
             .fetch_one(db.pool())
             .await
             .unwrap();
     assert_eq!(dims, 2, "geometry forced 2D");
+
+    let update = chart("d.000", 25000, Some(SQUARE));
+    let mut install = db.begin_chart_install(&update).await.unwrap();
+    assert_eq!(install.before(), Some(1), "the replaced chart's features");
+    assert_eq!(stored(&db, "d.000").await, Some((10000, 1)), "in progress");
+    install.insert("BOYLAT", &p, &point).await.unwrap();
+    install.rollback().await.unwrap();
+    assert_eq!(stored(&db, "d.000").await, Some((10000, 1)), "rolled back");
+
+    let mut install = db.begin_chart_install(&update).await.unwrap();
+    install.insert("BOYLAT", &p, &point).await.unwrap();
+    assert!(install.insert("BOYLAT", &p, b"not wkb").await.is_err());
+    assert!(
+        matches!(install.commit().await, Err(njord_db::Error::Aborted(_))),
+        "a failed statement aborts the transaction"
+    );
+    assert_eq!(stored(&db, "d.000").await, Some((10000, 1)), "failed");
+
+    let rows = [("BOYLAT", &p, point.as_slice()), ("LIGHTS", &p, b"not wkb")];
+    assert!(db.install_chart(&update, rows).await.is_err());
+    assert_eq!(stored(&db, "d.000").await, Some((10000, 1)), "in one call");
+    drop_database(db).await;
+}
+
+/// Two installs of one chart take turns, and the later one replaces the earlier.
+#[tokio::test]
+async fn installs_of_the_same_chart_take_turns() {
+    let db = migrated_db("charts_turns").await;
+    let p = props(json!({ "LNAM": "X" }));
+    let point = wkb("POINT(0 0)");
+    let mut first = db
+        .begin_chart_install(&chart("e.000", 10000, Some(SQUARE)))
+        .await
+        .unwrap();
+    first.insert("BOYLAT", &p, &point).await.unwrap();
+
+    let waiting = {
+        let db = db.clone();
+        tokio::spawn(async move {
+            db.begin_chart_install(&chart("e.000", 25000, Some(SQUARE)))
+                .await
+        })
+    };
+    // Another chart does not wait.
+    db.begin_chart_install(&chart("other.000", 10000, Some(SQUARE)))
+        .await
+        .unwrap()
+        .commit()
+        .await
+        .unwrap();
+    tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    assert!(!waiting.is_finished(), "the first install is still open");
+    first.commit().await.unwrap();
+
+    let mut second = waiting.await.unwrap().unwrap();
+    assert_eq!(second.before(), Some(1));
+    second.insert("BOYLAT", &p, &point).await.unwrap();
+    second.insert("LIGHTS", &p, &point).await.unwrap();
+    second.commit().await.unwrap();
+    assert_eq!(stored(&db, "e.000").await, Some((25000, 2)));
+    drop_database(db).await;
+}
+
+/// A chart without features is listed with an empty key, so that the NOAA update job sees that
+/// it has the chart (and may delete it) but not at any revision.
+#[tokio::test]
+async fn a_chart_without_features_has_an_empty_edition() {
+    let db = migrated_db("charts_empty_edition").await;
+    db.insert_chart(&chart("f.000", 10000, Some(SQUARE)), true)
+        .await
+        .unwrap();
+    let edition = async || db.chart_editions().await.unwrap().editions["f.000"].clone();
+    assert_eq!(edition().await, "");
+    add_feature(&db, "f.000", "BOYLAT", "L1", &[], "POINT(0 0)").await;
+    assert_eq!(edition().await, "1:20240101:20240101");
     drop_database(db).await;
 }
 
@@ -311,6 +381,7 @@ async fn editions_key() {
             ..chart(&name, 10000, Some(SQUARE))
         };
         db.insert_chart(&insert, true).await.unwrap();
+        add_feature(&db, &name, "BOYLAT", "L1", &[], "POINT(0 0)").await;
         let editions = db.chart_editions().await.unwrap().editions;
         let actual = editions.get(&name).map_or(Value::Null, |k| json!(k));
         if let Some(d) = first_difference(&case["expected"], &actual, "") {

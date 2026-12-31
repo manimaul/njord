@@ -20,6 +20,11 @@
 //! [`DistributedLock::acquired`] reads the file each time rather than caching it behind a file
 //! watch: it is a few bytes, it is asked a few times per layer at most, and a read is never
 //! staler than a watch.
+//!
+//! A read that fails says nothing about who holds the lock: a process at its open file limit and
+//! a storage server that is restarting both fail reads for a moment. Such a lock counts as
+//! neither held nor free, and [`DistributedLock::still_acquired`], which decides whether an
+//! ingest was aborted, reads again until it has an answer.
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -31,6 +36,7 @@ pub struct DistributedLock {
     path: PathBuf,
     uuid: String,
     settle: Duration,
+    patience: Duration,
 }
 
 impl DistributedLock {
@@ -40,18 +46,27 @@ impl DistributedLock {
     /// (the fallback when a file watch is unavailable) has seen the change.
     pub const SETTLE: Duration = Duration::from_millis(1500);
 
+    /// How long [`still_acquired`](Self::still_acquired) keeps reading a lock that cannot be read.
+    pub const PATIENCE: Duration = Duration::from_secs(10);
+
     /// A lock on `path` (`<chartTempData>/lock`) with a fresh instance uuid.
     pub fn new(path: impl Into<PathBuf>) -> DistributedLock {
         DistributedLock {
             path: path.into(),
             uuid: random_uuid(),
             settle: Self::SETTLE,
+            patience: Self::PATIENCE,
         }
     }
 
     /// A shorter settle, for tests that exercise the protocol rather than the race.
     pub fn with_settle(self, settle: Duration) -> DistributedLock {
         DistributedLock { settle, ..self }
+    }
+
+    /// A shorter patience, for tests of a lock that stays unreadable.
+    pub fn with_patience(self, patience: Duration) -> DistributedLock {
+        DistributedLock { patience, ..self }
     }
 
     pub fn path(&self) -> &Path {
@@ -63,19 +78,59 @@ impl DistributedLock {
         &self.uuid
     }
 
-    /// The lock file's text, `""` when it is missing or unreadable.
+    /// The lock file's text, `""` when it is missing.
+    fn read(&self) -> std::io::Result<String> {
+        match std::fs::read_to_string(&self.path) {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(String::new()),
+            read => read,
+        }
+    }
+
+    /// The uuid of the instance that holds the lock, `""` when it is free or cannot be read.
     pub fn holder(&self) -> String {
-        std::fs::read_to_string(&self.path).unwrap_or_default()
+        self.read().unwrap_or_else(|e| {
+            tracing::warn!("read lock {}: {e}", self.path.display());
+            String::new()
+        })
     }
 
-    /// Whether the lock currently names this instance.
+    /// Whether the lock names this instance, as far as one read can tell: `false` when it
+    /// cannot be read. Work that must stop when the lock is lost asks
+    /// [`still_acquired`](Self::still_acquired).
     pub fn acquired(&self) -> bool {
-        self.holder() == self.uuid
+        self.read().is_ok_and(|holder| holder == self.uuid)
     }
 
-    /// Whether nobody holds the lock.
+    /// Whether the lock is known not to name this instance; `false` when it cannot be read.
+    pub fn lost(&self) -> bool {
+        self.read().is_ok_and(|holder| holder != self.uuid)
+    }
+
+    /// Whether this instance, which acquired the lock, still holds it.
+    ///
+    /// A lock that cannot be read is read again until it can, for up to
+    /// [`PATIENCE`](Self::PATIENCE), so a passing error is not taken for the operator's abort.
+    /// After that the answer is `false`: another process may hold the lock by then.
+    pub async fn still_acquired(&self) -> bool {
+        let started = tokio::time::Instant::now();
+        let mut pause = Duration::from_millis(10);
+        loop {
+            match self.read() {
+                Ok(holder) => return holder == self.uuid,
+                Err(e) if started.elapsed() >= self.patience => {
+                    tracing::error!("lock {} given up: {e}", self.path.display());
+                    return false;
+                }
+                Err(e) => tracing::warn!("read lock {}, trying again: {e}", self.path.display()),
+            }
+            tokio::time::sleep(pause).await;
+            pause = (pause * 2).min(Duration::from_secs(1));
+        }
+    }
+
+    /// Whether nobody holds the lock; `false` when it cannot be read.
     pub fn is_free(&self) -> bool {
-        self.holder().is_empty()
+        self.read().is_ok_and(|holder| holder.is_empty())
     }
 
     /// Claims the lock if the file is empty or missing, settles, and answers whether this
@@ -87,7 +142,7 @@ impl DistributedLock {
             }
             tokio::time::sleep(self.settle).await;
         }
-        let acquired = self.acquired();
+        let acquired = self.still_acquired().await;
         tracing::info!("try acquire lock acquired = {acquired}");
         acquired
     }

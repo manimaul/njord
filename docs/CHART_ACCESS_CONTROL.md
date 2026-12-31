@@ -616,7 +616,7 @@ WHERE chart_name = $1 GROUP BY chart_name, layer;
 That is one `pub(crate)` function in `crates/njord-db`, called from the three places that insert
 features:
 
-- `FeatureInstall::commit` (`crates/njord-db/src/features.rs`), before the transaction commits.
+- `ChartInstall::commit` (`crates/njord-db/src/features.rs`), before the transaction commits.
   This is ingest.
 - `Db::geojson_insert` (`crates/njord-db/src/geojson.rs`), after its inserts. This is
   `POST /v1/geojson`.
@@ -1526,7 +1526,7 @@ Built on 2026-11-24 and proven locally on 2026-11-25. It is not released on its 
 - [x] `Db::find_layer_positions_page` reads a layer inside the id windows of the charts the
       request may see, so a page never reads the features of other charts.
 - [x] The function that rewrites one chart's `chart_layer_counts` rows, called from
-      `FeatureInstall::commit`, `Db::geojson_insert` and `Db::insert_feature`
+      `ChartInstall::commit`, `Db::geojson_insert` and `Db::insert_feature`
       ([Feature counts per chart and layer](#feature-counts-per-chart-and-layer)).
 - [x] `Db` holds the unrestricted producer list, set where the server builds it (`connect`);
       empty when none is given.

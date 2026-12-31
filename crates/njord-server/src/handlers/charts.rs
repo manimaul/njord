@@ -228,7 +228,7 @@ pub async fn chart_catalog(
 #[utoipa::path(get, path = "/v1/chart_editions", tag = "charts", operation_id = "chart_editions",
     summary = "Every chart's edition key",
     description = "Unpaginated: every chart's `\"<DSID_UPDN>:<updated>:<issued>\"`, the key the NOAA \
-update job diffs against NOAA's catalog.",
+update job diffs against NOAA's catalog. A chart held without any features has an empty key.",
     responses(
         (status = 200, description = "The editions", body = njord_model::ChartEditions),
         (status = 500, description = "Database failure")))]

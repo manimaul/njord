@@ -11,6 +11,15 @@
   - The style is unchanged. **The tiles change, so what holds old ones must be renewed after the
     deploy**: clear the tile cache (`DELETE /v1/cache`), and render each region again
     (`POST /v1/regions?name=<region>`) for the apps to download.
+- **An interrupted ingest no longer leaves a blank patch on the chart.**
+  - A chart and its features are now stored in one step. The chart row used to come first, so an ingest
+    that was aborted, failed or was killed in between left a chart without features, which hid the
+    smaller-scale charts below it. The previous version of the chart now stays until the new one is
+    complete.
+  - An ingest that cannot read its lock file for a moment, as when the process is at its limit of open
+    files, tries again for up to 10 seconds. It used to take that for an abort and skip charts.
+  - A chart that already has no features is listed with an empty key in `GET /v1/chart_editions`, so the
+    NOAA update job downloads it again on its next run.
 - **The two rock symbols are no longer swapped.** A rock that is always under water is drawn as
   `UWTROC03` (a cross in a dotted circle), and one that covers and uncovers or is awash as `UWTROC04`,
   as S-52 has it. This changes the tiles too, so the renewal above covers it.

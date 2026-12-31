@@ -46,9 +46,10 @@ impl IngestStatus {
         }
     }
 
-    /// Writes `msg` only while this instance holds the lock.
+    /// Writes `msg` unless this instance is known not to hold the lock. A lock that cannot be
+    /// read for a moment does not stop it, or the final report of an ingest could be lost.
     pub fn write(&self, msg: &WsMsg) {
-        if self.lock.acquired() {
+        if !self.lock.lost() {
             self.write_ignore_lock(msg);
         }
     }

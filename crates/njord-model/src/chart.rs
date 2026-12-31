@@ -71,7 +71,7 @@ pub struct ChartCatalog {
 
 /// `GET /v1/chart_editions`: every ingested chart keyed by `charts.name` (e.g. `US5WA22M.000`),
 /// valued by an opaque revision key `"<DSID_UPDN>:<DSID_UADT>:<DSID_ISDT>"`
-/// (e.g. `"6:20251209:20260520"`).
+/// (e.g. `"6:20251209:20260520"`), or by `""` for a chart that is held without any features.
 ///
 /// `enc_cron` rebuilds the same key from NOAA's `ENCProdCat_19115.xml` and re-downloads any cell
 /// whose key differs. Keys are compared as opaque strings and never ordered. `DSID_EDTN` is

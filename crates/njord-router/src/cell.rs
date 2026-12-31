@@ -189,14 +189,12 @@ pub mod flag {
     pub const SEPARATION: u8 = 4;
     /// Where entry is prohibited.
     pub const NO_ENTRY: u8 = 8;
-    /// In an area that is to be avoided.
-    pub const AVOID: u8 = 16;
     /// In a dredged channel or a fairway.
     pub const CHANNEL: u8 = 32;
     /// Where entry is restricted: allowed under conditions.
-    pub const RESTRICTED: u8 = 64;
+    pub const RESTRICTED: u8 = 16;
     /// Where a hazard itself is, and not only its standoff.
-    pub const HAZARD: u8 = 128;
+    pub const HAZARD: u8 = 64;
 }
 
 #[cfg(test)]

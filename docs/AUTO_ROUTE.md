@@ -77,8 +77,8 @@ route uses them only where there is nothing better near, and the answer says for
 | Rule | Value |
 |---|---|
 | Depth needed | the draft plus 20% of it, at least 0.5 m more (*judgment*); 5 m without a draft |
-| Too shallow for certain | blocked: the *deep* end of the charted range is less than the depth needed, on a chart of 1:50,000 or larger (*judgment*) |
-| May be too shallow | last resort: only the shallow end is, or the chart is of a smaller scale |
+| Too shallow for certain | blocked: the *deep* end of the charted range is less than the depth needed, on a chart of 1:50,000 or larger |
+| May be too shallow | last resort: only the shallow end is, or the chart is of a smaller scale, even where it dries |
 | No charted depth, unsurveyed, no chart at all | last resort |
 | Water below twice the depth needed | up to 3 times the cost (*judgment*) |
 | Land, structures | blocked; within 25 m of them last resort |
@@ -90,7 +90,7 @@ route uses them only where there is nothing better near, and the answer says for
 | No entry | blocked |
 | Traffic lanes, roundabouts, deep water routes, separation zones | 1.2 times the cost (*judgment*): crossed where that is shorter, and otherwise passed beside |
 | Within 200 m outside a lane | 1/16 cheaper (*judgment*) |
-| Areas to be avoided | twice the cost (*judgment*) |
+| Areas to be avoided | nothing: they are meant for large ships |
 | Restricted entry | 1.1 times the cost (*judgment*). NOAA charts all of Puget Sound and the San Juan Islands so |
 | Channels and fairways | cheapest in the middle (*judgment*) |
 | Other ways | at most 1.3 times the cost of the cheapest (*judgment*) |
@@ -164,7 +164,7 @@ The longest trips spend the end of their time on other ways, so a slower machine
 before it gives none. The full US catalog has not been built.
 
 Six routes a navigator had made, of 10 to 59 nautical miles between Olympia and the San Juan Islands,
-were searched again from their first to their last point, with a draft of 1.8 m (theirs is not known):
+were searched again from their first to their last point, with their draft of 1.98 m:
 
 | Route | Theirs | Closest found | Farthest apart | Shortest found |
 |---|---|---|---|---|
@@ -172,11 +172,11 @@ were searched again from their first to their last point, with a draft of 1.8 m 
 | McMicken Island | 10.3 nm | 9.9 nm | 440 m | 9.9 nm |
 | Blake Island, west | 19.8 nm | 18.9 nm | 900 m | 18.9 nm |
 | Shilshole | 27.6 nm | 26.4 nm | 2.3 km | 26.4 nm |
-| Blake Island, East Sound | 19.6 nm | 18.8 nm | 2.7 km | 17.6 nm, by Colvos Passage |
-| Port Townsend | 59.3 nm | 58.5 nm | 3.1 km | 56.4 nm |
+| Blake Island, East Sound | 19.6 nm | 18.9 nm | 2.5 km | 17.6 nm, by Colvos Passage |
+| Port Townsend | 59.3 nm | 58.5 nm | 3.1 km | 57.6 nm |
 
-No part of theirs lies where the search would not go, and only a few meters lie in a last resort. They settled that lanes, separation zones and regulated areas cost little, and that
-floats and log storage areas are passed close by.
+No part of theirs lies where the search would not go, and only a few meters lie in a last resort. They
+settled that lanes, separation zones and regulated areas cost little, and that floats and log storage areas are passed close by.
 
 ### The benchmark
 
@@ -189,14 +189,10 @@ cargo run --release -p njord-router --example route_bench -- \
 It prints distance, legs, distance in lanes and zones, how much lies where the vessel must not go, in
 doubtful and in uncharted water, and the least depth, for each route and for the rules of the apps' own
 search as the baseline. `--check` makes going where the vessel must not, a missing route or a 95th
-percentile of 5 seconds a failure. The trips in `puget_sound.json` are stand-ins with only a start and an end. A reference route with all its points
-is also compared with: `off` is how far the found route is from it at most. The navigator's six are not
-in the repository.
+percentile of 5 seconds a failure. The trips in `puget_sound.json` are stand-ins with only a start
+and an end. A reference route with all its points is also compared with: `off` is how far the found route is from it at most. The navigator's six
+are `reference_routes.json`, which the example takes in the place of `puget_sound.json`.
 
 ## Open
 
 - **The middle of a channel, or slightly to starboard** (Rule 9)? Now it is the middle.
-- **What 1:50,000 decides.** A depth area on a smaller scale never closes a way, not even one that
-  dries. Land does on every scale.
-- **The Olympic coast's area to be avoided** is meant for large ships, and every vessel is kept out of
-  most of it, at the price of about 25 nautical miles from Westport to Neah Bay.

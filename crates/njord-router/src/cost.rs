@@ -60,8 +60,6 @@ const NEAR_EDGE_EXTRA: f64 = 2.0;
 /// The cost of a traffic lane or a separation zone. A vessel may cross them, and does where that is
 /// the shorter way; where it costs little, a route goes round or beside them.
 const LANE_FACTOR: f64 = 1.2;
-/// The cost of an area that is to be avoided.
-const AVOID_FACTOR: f64 = 2.0;
 /// The cost of an area where entry is restricted. It is little, because the charts mark whole
 /// regions so in which all traffic is regulated, all of Puget Sound for one.
 const RESTRICTED_FACTOR: f64 = 1.1;
@@ -359,9 +357,6 @@ impl<'a> Costs<'a> {
         }
         if flags & (flag::LANE | flag::SEPARATION) != 0 {
             cost *= LANE_FACTOR;
-        }
-        if flags & flag::AVOID != 0 {
-            cost *= AVOID_FACTOR;
         }
         if flags & flag::RESTRICTED != 0 {
             cost *= RESTRICTED_FACTOR;

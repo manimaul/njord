@@ -224,17 +224,16 @@ fn overhead(object: &ChartObject) -> Option<u8> {
     Some(clearance.map_or(UNKNOWN_OVERHEAD, overhead_code))
 }
 
-/// The flags of an area's restrictions (`RESTRN`).
+/// The flags of an area's restrictions (`RESTRN`). An area to be avoided has none: those are meant
+/// for large ships.
 fn restriction(props: &JsonObject) -> u8 {
     const ENTRY_PROHIBITED: i64 = 7;
     const ENTRY_RESTRICTED: i64 = 8;
-    const TO_BE_AVOIDED: i64 = 14;
     integers(props, "RESTRN")
         .into_iter()
         .fold(0, |flags, value| match value {
             ENTRY_PROHIBITED => flags | flag::NO_ENTRY,
             ENTRY_RESTRICTED => flags | flag::RESTRICTED,
-            TO_BE_AVOIDED => flags | flag::AVOID,
             _ => flags,
         })
 }
@@ -1082,10 +1081,7 @@ mod tests {
             area(json!({"RESTRN": ["7", "1"]})),
             Some(Effect::Flags(flag::NO_ENTRY))
         );
-        assert_eq!(
-            area(json!({"RESTRN": ["14"]})),
-            Some(Effect::Flags(flag::AVOID))
-        );
+        assert_eq!(area(json!({"RESTRN": ["14"]})), None);
         assert_eq!(
             area(json!({"RESTRN": ["8"]})),
             Some(Effect::Flags(flag::RESTRICTED))

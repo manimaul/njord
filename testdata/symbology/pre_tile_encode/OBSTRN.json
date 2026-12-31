@@ -8,7 +8,8 @@
     "SY-7",
     "SY-8",
     "SY-9",
-    "SY-12"
+    "SY-12",
+    "D19"
   ],
   "generator": "PreTileEncodeFixtureTest.everyLayerable",
   "source": "150 cases from a recorded-read sweep over the S-57 catalogue values (shipped thresholds 3/6/9 m) plus 40 hand-written boundary cases",
@@ -22,6 +23,14 @@
       "expected": {
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -33,6 +42,14 @@
       "expected": {
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -44,6 +61,14 @@
       "expected": {
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -58,6 +83,15 @@
         "CATOBS": 0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -72,6 +106,15 @@
         "CATOBS": 1,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 1,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -86,6 +129,15 @@
         "CATOBS": 2,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 2,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -100,6 +152,15 @@
         "CATOBS": 3,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 3,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -114,6 +175,15 @@
         "CATOBS": 4,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 4,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -143,6 +213,16 @@
         "AP": "FOULAR01P",
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 6,
+          "AP": "FOULAR01P",
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -158,6 +238,16 @@
         "AP": "FOULAR01P",
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 7,
+          "AP": "FOULAR01P",
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -172,6 +262,14 @@
         "CATOBS": 8,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 8,
+          "SY": "FLTHAZ02",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -200,6 +298,14 @@
         "CATOBS": 10,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 10,
+          "SY": "FLTHAZ02",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -214,6 +320,15 @@
         "CATOBS": 11,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 11,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -232,6 +347,17 @@
         ],
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "0"
+          ],
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -250,6 +376,17 @@
         ],
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "1"
+          ],
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -268,6 +405,17 @@
         ],
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "2"
+          ],
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -286,6 +434,17 @@
         ],
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "3"
+          ],
+          "EA": true,
+          "SY": "LOWACC01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -304,6 +463,17 @@
         ],
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "4"
+          ],
+          "EA": true,
+          "SY": "LOWACC01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -322,6 +492,17 @@
         ],
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "5"
+          ],
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -340,6 +521,17 @@
         ],
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "6"
+          ],
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -358,6 +550,17 @@
         ],
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "7"
+          ],
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -376,6 +579,17 @@
         ],
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "8"
+          ],
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -394,6 +608,17 @@
         ],
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "9"
+          ],
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -412,6 +637,17 @@
         ],
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "10"
+          ],
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -430,6 +666,17 @@
         ],
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "11"
+          ],
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -448,6 +695,17 @@
         ],
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "12"
+          ],
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -462,6 +720,15 @@
         "QUASOU": [],
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [],
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -482,6 +749,18 @@
         ],
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "1",
+            "2"
+          ],
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -496,6 +775,15 @@
         "VALSOU": -1.5,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "VALSOU": -1.5,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -510,6 +798,15 @@
         "VALSOU": 0.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "VALSOU": 0.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -524,6 +821,15 @@
         "VALSOU": 0.5,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "VALSOU": 0.5,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -538,6 +844,15 @@
         "VALSOU": 2.9,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "VALSOU": 2.9,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -552,6 +867,15 @@
         "VALSOU": 3.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "VALSOU": 3.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -566,6 +890,15 @@
         "VALSOU": 3.1,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "VALSOU": 3.1,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -580,6 +913,15 @@
         "VALSOU": 5.9,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "VALSOU": 5.9,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -594,6 +936,15 @@
         "VALSOU": 6.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "VALSOU": 6.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -608,6 +959,15 @@
         "VALSOU": 6.1,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "VALSOU": 6.1,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -622,6 +982,15 @@
         "VALSOU": 8.9,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "VALSOU": 8.9,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -636,6 +1005,15 @@
         "VALSOU": 9.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "VALSOU": 9.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -650,6 +1028,15 @@
         "VALSOU": 9.1,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "VALSOU": 9.1,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -664,6 +1051,15 @@
         "VALSOU": 10.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "VALSOU": 10.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -678,6 +1074,15 @@
         "VALSOU": 15.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "VALSOU": 15.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -692,6 +1097,15 @@
         "VALSOU": 100.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "VALSOU": 100.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -706,6 +1120,15 @@
         "WATLEV": 0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "WATLEV": 0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -720,6 +1143,15 @@
         "WATLEV": 1,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "WATLEV": 1,
+          "EA": true,
+          "SY": "OBSTRN11",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -779,6 +1211,15 @@
         "WATLEV": 5,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "WATLEV": 5,
+          "EA": true,
+          "SY": "OBSTRN03",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -793,6 +1234,15 @@
         "WATLEV": 6,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "WATLEV": 6,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -820,6 +1270,15 @@
         "WATLEV": 8,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "WATLEV": 8,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -840,6 +1299,18 @@
         ],
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 1,
+          "QUASOU": [
+            "1"
+          ],
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -860,6 +1331,18 @@
         ],
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 1,
+          "QUASOU": [
+            "2"
+          ],
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -880,6 +1363,18 @@
         ],
         "SY": "LOWACC01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 1,
+          "QUASOU": [
+            "3"
+          ],
+          "EA": true,
+          "SY": "LOWACC01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -900,6 +1395,18 @@
         ],
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 1,
+          "QUASOU": [
+            "12"
+          ],
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -920,6 +1427,18 @@
         ],
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 2,
+          "QUASOU": [
+            "1"
+          ],
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -940,6 +1459,18 @@
         ],
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 2,
+          "QUASOU": [
+            "2"
+          ],
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -960,6 +1491,18 @@
         ],
         "SY": "LOWACC01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 2,
+          "QUASOU": [
+            "3"
+          ],
+          "EA": true,
+          "SY": "LOWACC01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -980,6 +1523,18 @@
         ],
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 2,
+          "QUASOU": [
+            "12"
+          ],
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1000,6 +1555,18 @@
         ],
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 3,
+          "QUASOU": [
+            "1"
+          ],
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1020,6 +1587,18 @@
         ],
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 3,
+          "QUASOU": [
+            "2"
+          ],
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1040,6 +1619,18 @@
         ],
         "SY": "LOWACC01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 3,
+          "QUASOU": [
+            "3"
+          ],
+          "EA": true,
+          "SY": "LOWACC01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1060,6 +1651,18 @@
         ],
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 3,
+          "QUASOU": [
+            "12"
+          ],
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1080,6 +1683,18 @@
         ],
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 11,
+          "QUASOU": [
+            "1"
+          ],
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1100,6 +1715,18 @@
         ],
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 11,
+          "QUASOU": [
+            "2"
+          ],
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1120,6 +1747,18 @@
         ],
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 11,
+          "QUASOU": [
+            "3"
+          ],
+          "EA": true,
+          "SY": "LOWACC01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1140,6 +1779,18 @@
         ],
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 11,
+          "QUASOU": [
+            "12"
+          ],
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1156,6 +1807,16 @@
         "VALSOU": 0.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 1,
+          "VALSOU": 0.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1172,6 +1833,16 @@
         "VALSOU": 3.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 1,
+          "VALSOU": 3.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1188,6 +1859,16 @@
         "VALSOU": 6.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 1,
+          "VALSOU": 6.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1204,6 +1885,16 @@
         "VALSOU": 10.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 1,
+          "VALSOU": 10.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1220,6 +1911,16 @@
         "VALSOU": 0.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 2,
+          "VALSOU": 0.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1236,6 +1937,16 @@
         "VALSOU": 3.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 2,
+          "VALSOU": 3.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1252,6 +1963,16 @@
         "VALSOU": 6.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 2,
+          "VALSOU": 6.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1268,6 +1989,16 @@
         "VALSOU": 10.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 2,
+          "VALSOU": 10.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1284,6 +2015,16 @@
         "VALSOU": 0.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 3,
+          "VALSOU": 0.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1300,6 +2041,16 @@
         "VALSOU": 3.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 3,
+          "VALSOU": 3.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1316,6 +2067,16 @@
         "VALSOU": 6.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 3,
+          "VALSOU": 6.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1332,6 +2093,16 @@
         "VALSOU": 10.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 3,
+          "VALSOU": 10.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1348,6 +2119,16 @@
         "VALSOU": 0.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 11,
+          "VALSOU": 0.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1364,6 +2145,16 @@
         "VALSOU": 3.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 11,
+          "VALSOU": 3.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1380,6 +2171,16 @@
         "VALSOU": 6.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 11,
+          "VALSOU": 6.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1396,6 +2197,16 @@
         "VALSOU": 10.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 11,
+          "VALSOU": 10.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1412,6 +2223,16 @@
         "WATLEV": 1,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 1,
+          "WATLEV": 1,
+          "EA": true,
+          "SY": "OBSTRN11",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1428,6 +2249,16 @@
         "WATLEV": 2,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 1,
+          "WATLEV": 2,
+          "EA": true,
+          "SY": "OBSTRN11",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1444,6 +2275,16 @@
         "WATLEV": 3,
         "SY": "ISODGR01",
         "AC": "DEPVS"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 1,
+          "WATLEV": 3,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPVS"
+        }
       }
     },
     {
@@ -1460,6 +2301,16 @@
         "WATLEV": 8,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 1,
+          "WATLEV": 8,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1476,6 +2327,16 @@
         "WATLEV": 1,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 2,
+          "WATLEV": 1,
+          "EA": true,
+          "SY": "OBSTRN11",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1492,6 +2353,16 @@
         "WATLEV": 2,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 2,
+          "WATLEV": 2,
+          "EA": true,
+          "SY": "OBSTRN11",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1508,6 +2379,16 @@
         "WATLEV": 3,
         "SY": "ISODGR01",
         "AC": "DEPVS"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 2,
+          "WATLEV": 3,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPVS"
+        }
       }
     },
     {
@@ -1524,6 +2405,16 @@
         "WATLEV": 8,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 2,
+          "WATLEV": 8,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1540,6 +2431,16 @@
         "WATLEV": 1,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 3,
+          "WATLEV": 1,
+          "EA": true,
+          "SY": "OBSTRN11",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1556,6 +2457,16 @@
         "WATLEV": 2,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 3,
+          "WATLEV": 2,
+          "EA": true,
+          "SY": "OBSTRN11",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1572,6 +2483,16 @@
         "WATLEV": 3,
         "SY": "ISODGR01",
         "AC": "DEPVS"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 3,
+          "WATLEV": 3,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPVS"
+        }
       }
     },
     {
@@ -1588,6 +2509,16 @@
         "WATLEV": 8,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 3,
+          "WATLEV": 8,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1604,6 +2535,16 @@
         "WATLEV": 1,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 11,
+          "WATLEV": 1,
+          "EA": true,
+          "SY": "OBSTRN11",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1654,6 +2595,16 @@
         "WATLEV": 8,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 11,
+          "WATLEV": 8,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1680,6 +2631,24 @@
         "FEET": 0,
         "FATHOMS": 0,
         "FATHOMS_FT": 0
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "1"
+          ],
+          "VALSOU": 0.0,
+          "EA": true,
+          "SY": "DANGER01",
+          "AC": "DEPIT",
+          "METERS": 0.0,
+          "METERS_W": 0,
+          "METERS_T": 0,
+          "FEET": 0,
+          "FATHOMS": 0,
+          "FATHOMS_FT": 0
+        }
       }
     },
     {
@@ -1706,6 +2675,24 @@
         "FEET": 9,
         "FATHOMS": 1,
         "FATHOMS_FT": 3
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "1"
+          ],
+          "VALSOU": 3.0,
+          "EA": true,
+          "SY": "DANGER01",
+          "AC": "DEPIT",
+          "METERS": 3.0,
+          "METERS_W": 3,
+          "METERS_T": 0,
+          "FEET": 9,
+          "FATHOMS": 1,
+          "FATHOMS_FT": 3
+        }
       }
     },
     {
@@ -1732,6 +2719,24 @@
         "FEET": 19,
         "FATHOMS": 3,
         "FATHOMS_FT": 1
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "1"
+          ],
+          "VALSOU": 6.0,
+          "EA": true,
+          "SY": "DANGER01",
+          "AC": "DEPIT",
+          "METERS": 6.0,
+          "METERS_W": 6,
+          "METERS_T": 0,
+          "FEET": 19,
+          "FATHOMS": 3,
+          "FATHOMS_FT": 1
+        }
       }
     },
     {
@@ -1758,6 +2763,24 @@
         "FEET": 32,
         "FATHOMS": 5,
         "FATHOMS_FT": 2
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "1"
+          ],
+          "VALSOU": 10.0,
+          "EA": true,
+          "SY": "DANGER02",
+          "AC": "DEPIT",
+          "METERS": 10.0,
+          "METERS_W": 10,
+          "METERS_T": 0,
+          "FEET": 32,
+          "FATHOMS": 5,
+          "FATHOMS_FT": 2
+        }
       }
     },
     {
@@ -1778,6 +2801,18 @@
         "VALSOU": 0.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "2"
+          ],
+          "VALSOU": 0.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1798,6 +2833,18 @@
         "VALSOU": 3.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "2"
+          ],
+          "VALSOU": 3.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1818,6 +2865,18 @@
         "VALSOU": 6.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "2"
+          ],
+          "VALSOU": 6.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1838,6 +2897,18 @@
         "VALSOU": 10.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "2"
+          ],
+          "VALSOU": 10.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1858,6 +2929,18 @@
         "VALSOU": 0.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "3"
+          ],
+          "VALSOU": 0.0,
+          "EA": true,
+          "SY": "LOWACC01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1878,6 +2961,18 @@
         "VALSOU": 3.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "3"
+          ],
+          "VALSOU": 3.0,
+          "EA": true,
+          "SY": "LOWACC01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1898,6 +2993,18 @@
         "VALSOU": 6.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "3"
+          ],
+          "VALSOU": 6.0,
+          "EA": true,
+          "SY": "LOWACC01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1918,6 +3025,18 @@
         "VALSOU": 10.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "3"
+          ],
+          "VALSOU": 10.0,
+          "EA": true,
+          "SY": "LOWACC01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1938,6 +3057,18 @@
         "VALSOU": 0.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "12"
+          ],
+          "VALSOU": 0.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1958,6 +3089,18 @@
         "VALSOU": 3.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "12"
+          ],
+          "VALSOU": 3.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1978,6 +3121,18 @@
         "VALSOU": 6.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "12"
+          ],
+          "VALSOU": 6.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -1998,6 +3153,18 @@
         "VALSOU": 10.0,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "12"
+          ],
+          "VALSOU": 10.0,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -2018,6 +3185,18 @@
         "WATLEV": 1,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "1"
+          ],
+          "WATLEV": 1,
+          "EA": true,
+          "SY": "OBSTRN11",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -2080,6 +3259,18 @@
         "WATLEV": 8,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "1"
+          ],
+          "WATLEV": 8,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -2100,6 +3291,18 @@
         "WATLEV": 1,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "2"
+          ],
+          "WATLEV": 1,
+          "EA": true,
+          "SY": "OBSTRN11",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -2162,6 +3365,18 @@
         "WATLEV": 8,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "2"
+          ],
+          "WATLEV": 8,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -2182,6 +3397,18 @@
         "WATLEV": 1,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "3"
+          ],
+          "WATLEV": 1,
+          "EA": true,
+          "SY": "OBSTRN11",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -2244,6 +3471,18 @@
         "WATLEV": 8,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "3"
+          ],
+          "WATLEV": 8,
+          "EA": true,
+          "SY": "LOWACC01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -2264,6 +3503,18 @@
         "WATLEV": 1,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "12"
+          ],
+          "WATLEV": 1,
+          "EA": true,
+          "SY": "OBSTRN11",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -2326,6 +3577,18 @@
         "WATLEV": 8,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "QUASOU": [
+            "12"
+          ],
+          "WATLEV": 8,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -2342,6 +3605,16 @@
         "WATLEV": 1,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "VALSOU": 0.0,
+          "WATLEV": 1,
+          "EA": true,
+          "SY": "OBSTRN11",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -2392,6 +3665,16 @@
         "WATLEV": 8,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "VALSOU": 0.0,
+          "WATLEV": 8,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -2408,6 +3691,16 @@
         "WATLEV": 1,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "VALSOU": 3.0,
+          "WATLEV": 1,
+          "EA": true,
+          "SY": "OBSTRN11",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -2458,6 +3751,16 @@
         "WATLEV": 8,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "VALSOU": 3.0,
+          "WATLEV": 8,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -2474,6 +3777,16 @@
         "WATLEV": 1,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "VALSOU": 6.0,
+          "WATLEV": 1,
+          "EA": true,
+          "SY": "OBSTRN11",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -2524,6 +3837,16 @@
         "WATLEV": 8,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "VALSOU": 6.0,
+          "WATLEV": 8,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -2540,6 +3863,16 @@
         "WATLEV": 1,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "VALSOU": 10.0,
+          "WATLEV": 1,
+          "EA": true,
+          "SY": "OBSTRN11",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -2590,6 +3923,16 @@
         "WATLEV": 8,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "VALSOU": 10.0,
+          "WATLEV": 8,
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -2633,6 +3976,16 @@
         "AP": "FOULAR01P",
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 6,
+          "AP": "FOULAR01P",
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -2648,6 +4001,16 @@
         "AP": "FOULAR01P",
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 6,
+          "AP": "FOULAR01P",
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -2663,6 +4026,16 @@
         "AP": "FOULAR01P",
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 7,
+          "AP": "FOULAR01P",
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -2678,6 +4051,16 @@
         "AP": "FOULAR01P",
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 7,
+          "AP": "FOULAR01P",
+          "EA": true,
+          "SY": "OBSTRN01",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -2720,6 +4103,14 @@
         "CATOBS": 10,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 10,
+          "SY": "FLTHAZ02",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -2734,6 +4125,14 @@
         "CATOBS": 10,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 10,
+          "SY": "FLTHAZ02",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -2762,6 +4161,25 @@
         "FEET": 6,
         "FATHOMS": 1,
         "FATHOMS_FT": 0
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 1,
+          "QUASOU": [
+            1
+          ],
+          "VALSOU": 2.0,
+          "EA": true,
+          "SY": "DANGER01",
+          "AC": "DEPIT",
+          "METERS": 2.0,
+          "METERS_W": 2,
+          "METERS_T": 0,
+          "FEET": 6,
+          "FATHOMS": 1,
+          "FATHOMS_FT": 0
+        }
       }
     },
     {
@@ -2790,6 +4208,25 @@
         "FEET": 6,
         "FATHOMS": 1,
         "FATHOMS_FT": 0
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATOBS": 1,
+          "QUASOU": [
+            1
+          ],
+          "VALSOU": 2.0,
+          "EA": true,
+          "SY": "DANGER01",
+          "AC": "DEPIT",
+          "METERS": 2.0,
+          "METERS_W": 2,
+          "METERS_T": 0,
+          "FEET": 6,
+          "FATHOMS": 1,
+          "FATHOMS_FT": 0
+        }
       }
     },
     {
@@ -3392,6 +4829,15 @@
         "WATLEV": 5,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "WATLEV": 5,
+          "EA": true,
+          "SY": "OBSTRN03",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -3406,6 +4852,15 @@
         "WATLEV": 5,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "WATLEV": 5,
+          "EA": true,
+          "SY": "OBSTRN03",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -3420,6 +4875,15 @@
         "WATLEV": 1,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "WATLEV": 1,
+          "EA": true,
+          "SY": "OBSTRN11",
+          "AC": "DEPIT"
+        }
       }
     },
     {
@@ -3434,6 +4898,15 @@
         "WATLEV": 1,
         "SY": "ISODGR01",
         "AC": "DEPIT"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "WATLEV": 1,
+          "EA": true,
+          "SY": "OBSTRN11",
+          "AC": "DEPIT"
+        }
       }
     }
   ]

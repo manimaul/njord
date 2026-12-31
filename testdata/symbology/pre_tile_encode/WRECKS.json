@@ -8,7 +8,8 @@
     "SY-7",
     "SY-8",
     "SY-9",
-    "SY-12"
+    "SY-12",
+    "D19"
   ],
   "generator": "PreTileEncodeFixtureTest.everyLayerable",
   "source": "82 cases from a recorded-read sweep over the S-57 catalogue values (shipped thresholds 3/6/9 m) plus 14 hand-written boundary cases",
@@ -21,6 +22,12 @@
       },
       "expected": {
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "SY": "WRECKS05"
+        }
       }
     },
     {
@@ -31,6 +38,12 @@
       },
       "expected": {
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "SY": "WRECKS05"
+        }
       }
     },
     {
@@ -41,6 +54,12 @@
       },
       "expected": {
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "SY": "WRECKS05"
+        }
       }
     },
     {
@@ -54,6 +73,13 @@
       "expected": {
         "CATWRK": 0,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATWRK": 0,
+          "SY": "WRECKS05"
+        }
       }
     },
     {
@@ -67,6 +93,13 @@
       "expected": {
         "CATWRK": 1,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATWRK": 1,
+          "SY": "WRECKS05"
+        }
       }
     },
     {
@@ -93,6 +126,13 @@
       "expected": {
         "CATWRK": 3,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATWRK": 3,
+          "SY": "FOULGND1"
+        }
       }
     },
     {
@@ -132,6 +172,13 @@
       "expected": {
         "CATWRK": 6,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATWRK": 6,
+          "SY": "WRECKS05"
+        }
       }
     },
     {
@@ -340,6 +387,13 @@
       "expected": {
         "WATLEV": 0,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "WATLEV": 0,
+          "SY": "WRECKS05"
+        }
       }
     },
     {
@@ -353,6 +407,13 @@
       "expected": {
         "WATLEV": 1,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "WATLEV": 1,
+          "SY": "WRECKS01"
+        }
       }
     },
     {
@@ -366,6 +427,13 @@
       "expected": {
         "WATLEV": 2,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "WATLEV": 2,
+          "SY": "WRECKS01"
+        }
       }
     },
     {
@@ -392,6 +460,13 @@
       "expected": {
         "WATLEV": 4,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "WATLEV": 4,
+          "SY": "WRECKS01"
+        }
       }
     },
     {
@@ -405,6 +480,13 @@
       "expected": {
         "WATLEV": 5,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "WATLEV": 5,
+          "SY": "WRECKS05"
+        }
       }
     },
     {
@@ -418,6 +500,13 @@
       "expected": {
         "WATLEV": 6,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "WATLEV": 6,
+          "SY": "WRECKS05"
+        }
       }
     },
     {
@@ -431,6 +520,13 @@
       "expected": {
         "WATLEV": 7,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "WATLEV": 7,
+          "SY": "WRECKS05"
+        }
       }
     },
     {
@@ -444,6 +540,13 @@
       "expected": {
         "WATLEV": 8,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "WATLEV": 8,
+          "SY": "WRECKS05"
+        }
       }
     },
     {
@@ -699,6 +802,14 @@
         "CATWRK": 1,
         "WATLEV": 1,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATWRK": 1,
+          "WATLEV": 1,
+          "SY": "WRECKS01"
+        }
       }
     },
     {
@@ -714,6 +825,14 @@
         "CATWRK": 1,
         "WATLEV": 2,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATWRK": 1,
+          "WATLEV": 2,
+          "SY": "WRECKS01"
+        }
       }
     },
     {
@@ -744,6 +863,14 @@
         "CATWRK": 1,
         "WATLEV": 8,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATWRK": 1,
+          "WATLEV": 8,
+          "SY": "WRECKS05"
+        }
       }
     },
     {
@@ -819,6 +946,14 @@
         "CATWRK": 3,
         "WATLEV": 1,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATWRK": 3,
+          "WATLEV": 1,
+          "SY": "FOULGND1"
+        }
       }
     },
     {
@@ -834,6 +969,14 @@
         "CATWRK": 3,
         "WATLEV": 2,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATWRK": 3,
+          "WATLEV": 2,
+          "SY": "FOULGND1"
+        }
       }
     },
     {
@@ -864,6 +1007,14 @@
         "CATWRK": 3,
         "WATLEV": 8,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATWRK": 3,
+          "WATLEV": 8,
+          "SY": "FOULGND1"
+        }
       }
     },
     {
@@ -879,6 +1030,14 @@
         "CATWRK": 6,
         "WATLEV": 1,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATWRK": 6,
+          "WATLEV": 1,
+          "SY": "WRECKS01"
+        }
       }
     },
     {
@@ -894,6 +1053,14 @@
         "CATWRK": 6,
         "WATLEV": 2,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATWRK": 6,
+          "WATLEV": 2,
+          "SY": "WRECKS01"
+        }
       }
     },
     {
@@ -924,6 +1091,14 @@
         "CATWRK": 6,
         "WATLEV": 8,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATWRK": 6,
+          "WATLEV": 8,
+          "SY": "WRECKS05"
+        }
       }
     },
     {
@@ -1177,6 +1352,13 @@
       "expected": {
         "CATWRK": 1,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATWRK": 1,
+          "SY": "WRECKS05"
+        }
       }
     },
     {
@@ -1203,6 +1385,13 @@
       "expected": {
         "CATWRK": 3,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "CATWRK": 3,
+          "SY": "FOULGND1"
+        }
       }
     },
     {
@@ -1356,6 +1545,13 @@
       "expected": {
         "WATLEV": 4,
         "SY": "ISODGR01"
+      },
+      "port": {
+        "decision": "D19",
+        "expected": {
+          "WATLEV": 4,
+          "SY": "WRECKS01"
+        }
       }
     }
   ]

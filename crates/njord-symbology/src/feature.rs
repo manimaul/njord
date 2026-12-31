@@ -34,6 +34,19 @@ impl GeometryType {
     }
 }
 
+/// The water a feature lies in, as the depth areas of its chart state it.
+///
+/// Only the hazards (OBSTRN, UWTROC and WRECKS) read it, to tell an isolated danger from a hazard
+/// in water that is shallow anyway ([`is_isolated_danger`](crate::isolated_danger::is_isolated_danger)).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct WaterBelow {
+    /// DRVAL1, the shallowest depth in meters, of every depth area (DEPARE) and dredged area
+    /// (DRGARE) the feature lies in. An area that states none is left out.
+    pub shallowest_depths: Vec<f32>,
+    /// Whether the feature lies in an unsurveyed area (UNSARE).
+    pub unsurveyed: bool,
+}
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ChartFeature {
     /// The S-57 object class acronym (`BOYLAT`), which selects the layerable by key.
@@ -47,6 +60,9 @@ pub struct ChartFeature {
     /// it, to tell a floating platform (a buoy) from a rigid one (a beacon); the fixtures call it
     /// `assoc`.
     pub associated_layer_names: Vec<String>,
+    /// The water under the feature, found when the tile is built; empty for a feature that is not
+    /// a hazard.
+    pub water_below: WaterBelow,
 }
 
 impl ChartFeature {

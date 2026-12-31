@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **The isolated danger symbol (`ISODGR01`) marks isolated dangers, as S-52 defines them**: an
+  obstruction, rock or wreck no deeper than `safetyDepth` that lies in water at least that deep.
+  - It used to go to every snag and stump, however shallow the water around it, and never to a rock.
+    Most harbors lose nearly all of their magenta symbols, and those hazards get the ordinary symbol
+    of their kind. Rocks and dangerous wrecks in deep water, which had an ordinary symbol, now get
+    the magenta one, without a depth label.
+  - The style is unchanged. **The tiles change, so what holds old ones must be renewed after the
+    deploy**: clear the tile cache (`DELETE /v1/cache`), and render each region again
+    (`POST /v1/regions?name=<region>`) for the apps to download.
 - **Fewer depth labels, and the shallower depth always wins.** The design is in
   `docs/SOUNDING_DECLUTTER.md`.
   - Depths deeper than `safetyDepth` keep more space around them, so fewer show until the user zooms in.

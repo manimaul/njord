@@ -1,0 +1,203 @@
+{
+ "pins": "what decision D19 changes in the api_03_tiles goldens: the symbol of each obstruction the recorded Kotlin tile draws as an isolated danger although it lies in shallow water",
+ "decisions": [
+  "D19"
+ ],
+ "source": "each golden's features with the symbol ISODGR01, with the SY and EA of testdata/geo/tiles, 2026-12-30",
+ "patches": {
+  "tile_14_2616_5742": [
+   {
+    "path": "/decoded/OBSTRN/features/1/properties/SY",
+    "value": "ISODGR01"
+   },
+   {
+    "path": "/decoded/OBSTRN/features/2/properties/SY",
+    "value": "ISODGR01"
+   },
+   {
+    "path": "/decoded/OBSTRN/features/3/properties/SY",
+    "value": "ISODGR01"
+   },
+   {
+    "path": "/decoded/OBSTRN/features/4/properties/SY",
+    "value": "OBSTRN03"
+   },
+   {
+    "path": "/decoded/OBSTRN/features/4/properties/EA",
+    "value": true
+   },
+   {
+    "path": "/decoded/OBSTRN/features/5/properties/SY",
+    "value": "OBSTRN03"
+   },
+   {
+    "path": "/decoded/OBSTRN/features/5/properties/EA",
+    "value": true
+   },
+   {
+    "path": "/decoded/OBSTRN/features/6/properties/SY",
+    "value": "OBSTRN03"
+   },
+   {
+    "path": "/decoded/OBSTRN/features/6/properties/EA",
+    "value": true
+   },
+   {
+    "path": "/decoded/OBSTRN/features/8/properties/SY",
+    "value": "OBSTRN01"
+   },
+   {
+    "path": "/decoded/OBSTRN/features/8/properties/EA",
+    "value": true
+   }
+  ],
+  "tile_14_2619_5744": [
+   {
+    "path": "/decoded/OBSTRN/features/0/properties/SY",
+    "value": "OBSTRN01"
+   },
+   {
+    "path": "/decoded/OBSTRN/features/0/properties/EA",
+    "value": true
+   },
+   {
+    "path": "/decoded/OBSTRN/features/1/properties/SY",
+    "value": "OBSTRN01"
+   },
+   {
+    "path": "/decoded/OBSTRN/features/1/properties/EA",
+    "value": true
+   },
+   {
+    "path": "/decoded/OBSTRN/features/2/properties/SY",
+    "value": "OBSTRN01"
+   },
+   {
+    "path": "/decoded/OBSTRN/features/2/properties/EA",
+    "value": true
+   },
+   {
+    "path": "/decoded/OBSTRN/features/6/properties/SY",
+    "value": "OBSTRN01"
+   },
+   {
+    "path": "/decoded/OBSTRN/features/6/properties/EA",
+    "value": true
+   },
+   {
+    "path": "/decoded/OBSTRN/features/9/properties/SY",
+    "value": "OBSTRN01"
+   },
+   {
+    "path": "/decoded/OBSTRN/features/9/properties/EA",
+    "value": true
+   },
+   {
+    "path": "/decoded/OBSTRN/features/10/properties/SY",
+    "value": "ISODGR01"
+   }
+  ],
+  "tile_15_5233_11485": [
+   {
+    "path": "/decoded/OBSTRN/features/0/properties/SY",
+    "value": "OBSTRN03"
+   },
+   {
+    "path": "/decoded/OBSTRN/features/0/properties/EA",
+    "value": true
+   },
+   {
+    "path": "/decoded/OBSTRN/features/1/properties/SY",
+    "value": "OBSTRN03"
+   },
+   {
+    "path": "/decoded/OBSTRN/features/1/properties/EA",
+    "value": true
+   },
+   {
+    "path": "/decoded/OBSTRN/features/2/properties/SY",
+    "value": "OBSTRN03"
+   },
+   {
+    "path": "/decoded/OBSTRN/features/2/properties/EA",
+    "value": true
+   }
+  ],
+  "tile_15_5238_11488": [
+   {
+    "path": "/decoded/OBSTRN/features/0/properties/SY",
+    "value": "OBSTRN01"
+   },
+   {
+    "path": "/decoded/OBSTRN/features/0/properties/EA",
+    "value": true
+   },
+   {
+    "path": "/decoded/OBSTRN/features/1/properties/SY",
+    "value": "OBSTRN01"
+   },
+   {
+    "path": "/decoded/OBSTRN/features/1/properties/EA",
+    "value": true
+   },
+   {
+    "path": "/decoded/OBSTRN/features/2/properties/SY",
+    "value": "OBSTRN01"
+   },
+   {
+    "path": "/decoded/OBSTRN/features/2/properties/EA",
+    "value": true
+   },
+   {
+    "path": "/decoded/OBSTRN/features/3/properties/SY",
+    "value": "ISODGR01"
+   }
+  ],
+  "tile_info_14_2619_5744": [
+   {
+    "path": "/84/props/SY",
+    "value": "OBSTRN01"
+   },
+   {
+    "path": "/84/props/EA",
+    "value": true
+   },
+   {
+    "path": "/85/props/SY",
+    "value": "OBSTRN01"
+   },
+   {
+    "path": "/85/props/EA",
+    "value": true
+   },
+   {
+    "path": "/86/props/SY",
+    "value": "OBSTRN01"
+   },
+   {
+    "path": "/86/props/EA",
+    "value": true
+   },
+   {
+    "path": "/90/props/SY",
+    "value": "OBSTRN01"
+   },
+   {
+    "path": "/90/props/EA",
+    "value": true
+   },
+   {
+    "path": "/93/props/SY",
+    "value": "OBSTRN01"
+   },
+   {
+    "path": "/93/props/EA",
+    "value": true
+   },
+   {
+    "path": "/94/props/SY",
+    "value": "ISODGR01"
+   }
+  ]
+ }
+}

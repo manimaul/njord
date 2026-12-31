@@ -16,7 +16,7 @@ use njord_symbology::layers::light_description::{self, LightDescription};
 use njord_symbology::layers::sbdare;
 use njord_symbology::{
     ChartFeature, ColorLibrary, Colour, Context, GeometryType, LayerFactory, Layerable,
-    SymbologyConfig, add_sounding_conversions, build_sector_svg, style,
+    SymbologyConfig, WaterBelow, add_sounding_conversions, build_sector_svg, style,
 };
 use njord_testdata::{
     Failures, cases, first_difference, json_files, load, port_expected, testdata,
@@ -55,6 +55,7 @@ fn feature(layer: &str, input: &Value) -> ChartFeature {
             .and_then(Value::as_array)
             .map(|a| a.iter().map(|s| s.as_str().unwrap().to_owned()).collect())
             .unwrap_or_default(),
+        ..Default::default()
     }
 }
 
@@ -460,4 +461,155 @@ fn the_font_has_the_subscript_digits() {
         let id = [0x08, 0x80 | digit, 0x41];
         assert!(font.windows(3).any(|w| w == id), "no U+208{digit}");
     }
+}
+
+/// ISODGR01 goes to a hazard no deeper than the safety depth (6 m) that lies in water at least that
+/// deep, and to no other. The last column is the symbol each case gets.
+#[test]
+fn isolated_dangers() {
+    let factory = factory();
+    let deep: &[f32] = &[10.0];
+    let shallow: &[f32] = &[0.0];
+    let danger = "ISODGR01";
+    let cases: &[(&str, Value, &[f32], &str)] = &[
+        // The water decides, for every class.
+        ("OBSTRN", json!({"CATOBS": 1, "WATLEV": 3}), deep, danger),
+        (
+            "OBSTRN",
+            json!({"CATOBS": 1, "WATLEV": 3}),
+            shallow,
+            "OBSTRN01",
+        ),
+        ("OBSTRN", json!({"CATOBS": 1, "WATLEV": 3}), &[], "OBSTRN01"),
+        (
+            "OBSTRN",
+            json!({"CATOBS": 1, "WATLEV": 4}),
+            shallow,
+            "OBSTRN03",
+        ),
+        ("OBSTRN", json!({}), deep, danger),
+        ("OBSTRN", json!({}), shallow, "OBSTRN01"),
+        ("OBSTRN", json!({"WATLEV": 5}), shallow, "OBSTRN03"),
+        ("UWTROC", json!({"WATLEV": 4}), deep, danger),
+        ("UWTROC", json!({"WATLEV": 4}), shallow, "UWTROC03"),
+        ("UWTROC", json!({}), shallow, "UWTROC04"),
+        ("WRECKS", json!({"CATWRK": 2, "WATLEV": 3}), deep, danger),
+        (
+            "WRECKS",
+            json!({"CATWRK": 2, "WATLEV": 3}),
+            shallow,
+            "WRECKS05",
+        ),
+        ("WRECKS", json!({}), shallow, "WRECKS05"),
+        ("WRECKS", json!({"WATLEV": 4}), shallow, "WRECKS01"),
+        // The threshold itself is deep enough water, and shallow enough for the hazard.
+        (
+            "WRECKS",
+            json!({"CATWRK": 2, "VALSOU": 6.0}),
+            &[6.0],
+            danger,
+        ),
+        (
+            "WRECKS",
+            json!({"CATWRK": 2, "VALSOU": 6.1}),
+            &[6.0],
+            "WRECKS05",
+        ),
+        (
+            "WRECKS",
+            json!({"CATWRK": 2, "VALSOU": 6.0}),
+            &[5.9],
+            "WRECKS05",
+        ),
+        // On the edge of two depth areas, the deeper one counts.
+        ("UWTROC", json!({"WATLEV": 3}), &[0.0, 9.0], danger),
+        // Above water it is seen, not hit.
+        ("OBSTRN", json!({"WATLEV": 1}), deep, "OBSTRN11"),
+        ("OBSTRN", json!({"WATLEV": 2}), deep, "OBSTRN11"),
+        (
+            "WRECKS",
+            json!({"CATWRK": 5, "WATLEV": 2}),
+            deep,
+            "WRECKS01",
+        ),
+        // Without a depth, EXPSOU 1 and 3 make a submerged hazard as deep as the water; 2 does not.
+        (
+            "UWTROC",
+            json!({"WATLEV": 3, "EXPSOU": 1}),
+            deep,
+            "UWTROC04",
+        ),
+        (
+            "UWTROC",
+            json!({"WATLEV": 3, "EXPSOU": 3}),
+            deep,
+            "UWTROC04",
+        ),
+        ("UWTROC", json!({"WATLEV": 3, "EXPSOU": 2}), deep, danger),
+        ("UWTROC", json!({"WATLEV": 4, "EXPSOU": 1}), deep, danger),
+        // A non-dangerous wreck of unknown depth is taken to be 20.1 m down.
+        (
+            "WRECKS",
+            json!({"CATWRK": 1, "WATLEV": 3}),
+            deep,
+            "WRECKS04",
+        ),
+        ("WRECKS", json!({"CATWRK": 1, "VALSOU": 3.0}), deep, danger),
+        // These have a symbol of their own wherever they lie.
+        (
+            "OBSTRN",
+            json!({"CATOBS": 7, "WATLEV": 3}),
+            deep,
+            "OBSTRN01",
+        ),
+        ("OBSTRN", json!({"CATOBS": 9}), deep, "ACHARE02"),
+        ("OBSTRN", json!({"CATOBS": 10}), deep, "FLTHAZ02"),
+        ("OBSTRN", json!({"WATLEV": 7}), deep, "FLTHAZ02"),
+        ("WRECKS", json!({"CATWRK": 3}), deep, "FOULGND1"),
+    ];
+    let mut failures = Failures::default();
+    for (layer, props, water, expected) in cases {
+        let mut f = feature(layer, &json!({"props": props, "geometry_type": "POINT"}));
+        f.water_below.shallowest_depths = water.to_vec();
+        factory.pre_tile_encode(&mut f);
+        let actual = f.props["SY"].as_str().unwrap();
+        failures.check(
+            format!("{layer} {props} over {water:?}"),
+            if actual == *expected {
+                Ok(())
+            } else {
+                Err(format!("{actual}, not {expected}"))
+            },
+        );
+    }
+    failures.assert_none(cases.len());
+
+    // Over unsurveyed water nothing vouches for the depth EXPSOU refers to.
+    let mut f = feature("UWTROC", &json!({"props": {"WATLEV": 3, "EXPSOU": 1}}));
+    f.water_below = WaterBelow {
+        shallowest_depths: deep.to_vec(),
+        unsurveyed: true,
+    };
+    factory.pre_tile_encode(&mut f);
+    assert_eq!(f.props["SY"], danger);
+}
+
+/// An isolated danger is drawn as the symbol alone: no depth label beside it, an area's symbol is
+/// not suppressed, and a doubtful depth does not replace it.
+#[test]
+fn an_isolated_danger_stands_alone() {
+    let props = json!({"VALSOU": 4.2, "QUASOU": ["6", "3"], "WATLEV": 3});
+    let encode = |depth: f32| {
+        let mut f = feature(
+            "OBSTRN",
+            &json!({"props": props, "geometry_type": "POLYGON"}),
+        );
+        f.water_below.shallowest_depths = vec![depth];
+        factory().pre_tile_encode(&mut f);
+        f.props
+    };
+    let danger = encode(10.0);
+    assert_eq!(danger["SY"], "ISODGR01");
+    assert!(!danger.contains_key("METERS") && !danger.contains_key("EA"));
+    assert_eq!(encode(0.0)["SY"], "LOWACC01");
 }

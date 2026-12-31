@@ -73,7 +73,7 @@ too large to write inline lives in `port_bodies/`, with its own header saying ho
 (D14's `geojson_existing_layer.json` comes from the seeded database through Kotlin's own query,
 not from the Rust server), and so do the patches that are one per golden
 (`style_ply_outline.json`, `style_name_labels.json`,
-`style_soundings.json`, `tile_ply_outline.json`).
+`style_soundings.json`, `tile_ply_outline.json`, `tile_isolated_danger.json`).
 
 Three `port` decisions are not Kotlin defects. D18 draws the depths in bands, one label each
 (`docs/SOUNDING_DECLUTTER.md`). D17 takes the names of buoys, light floats, beacons,

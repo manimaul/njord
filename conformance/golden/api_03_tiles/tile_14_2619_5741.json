@@ -17,13 +17,17 @@
   "data_dependent": true,
   "volatile": false,
   "port": {
-    "decision": "D16",
+    "decision": "D16, D20",
     "body_patch": [
       {
         "path": "/decoded/PLY/features/0/properties",
         "value": {
           "restricted": false
         }
+      },
+      {
+        "path": "/decoded/UWTROC/features/0/properties/SY",
+        "value": "UWTROC04"
       }
     ]
   },

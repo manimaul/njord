@@ -11,6 +11,9 @@
   - The style is unchanged. **The tiles change, so what holds old ones must be renewed after the
     deploy**: clear the tile cache (`DELETE /v1/cache`), and render each region again
     (`POST /v1/regions?name=<region>`) for the apps to download.
+- **The two rock symbols are no longer swapped.** A rock that is always under water is drawn as
+  `UWTROC03` (a cross in a dotted circle), and one that covers and uncovers or is awash as `UWTROC04`,
+  as S-52 has it. This changes the tiles too, so the renewal above covers it.
 - **Fewer depth labels, and the shallower depth always wins.** The design is in
   `docs/SOUNDING_DECLUTTER.md`.
   - Depths deeper than `safetyDepth` keep more space around them, so fewer show until the user zooms in.

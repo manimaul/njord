@@ -9,7 +9,8 @@
     "SY-8",
     "SY-9",
     "SY-12",
-    "D19"
+    "D19",
+    "D20"
   ],
   "generator": "PreTileEncodeFixtureTest.everyLayerable",
   "source": "12 cases from a recorded-read sweep over the S-57 catalogue values (shipped thresholds 3/6/9 m) plus 9 hand-written boundary cases",
@@ -93,6 +94,13 @@
       "expected": {
         "WATLEV": 1,
         "SY": "UWTROC03"
+      },
+      "port": {
+        "decision": "D20",
+        "expected": {
+          "WATLEV": 1,
+          "SY": "UWTROC04"
+        }
       }
     },
     {
@@ -126,6 +134,13 @@
       "expected": {
         "WATLEV": 3,
         "SY": "UWTROC04"
+      },
+      "port": {
+        "decision": "D20",
+        "expected": {
+          "WATLEV": 3,
+          "SY": "UWTROC03"
+        }
       }
     },
     {
@@ -139,6 +154,13 @@
       "expected": {
         "WATLEV": 4,
         "SY": "UWTROC03"
+      },
+      "port": {
+        "decision": "D20",
+        "expected": {
+          "WATLEV": 4,
+          "SY": "UWTROC04"
+        }
       }
     },
     {
@@ -152,6 +174,13 @@
       "expected": {
         "WATLEV": 5,
         "SY": "UWTROC03"
+      },
+      "port": {
+        "decision": "D20",
+        "expected": {
+          "WATLEV": 5,
+          "SY": "UWTROC04"
+        }
       }
     },
     {
@@ -165,6 +194,13 @@
       "expected": {
         "WATLEV": 6,
         "SY": "UWTROC03"
+      },
+      "port": {
+        "decision": "D20",
+        "expected": {
+          "WATLEV": 6,
+          "SY": "UWTROC04"
+        }
       }
     },
     {
@@ -238,6 +274,13 @@
       "expected": {
         "WATLEV": 1,
         "SY": "UWTROC03"
+      },
+      "port": {
+        "decision": "D20",
+        "expected": {
+          "WATLEV": 1,
+          "SY": "UWTROC04"
+        }
       }
     },
     {
@@ -271,6 +314,13 @@
       "expected": {
         "WATLEV": 3,
         "SY": "UWTROC04"
+      },
+      "port": {
+        "decision": "D20",
+        "expected": {
+          "WATLEV": 3,
+          "SY": "UWTROC03"
+        }
       }
     },
     {
@@ -284,6 +334,13 @@
       "expected": {
         "WATLEV": 4,
         "SY": "UWTROC03"
+      },
+      "port": {
+        "decision": "D20",
+        "expected": {
+          "WATLEV": 4,
+          "SY": "UWTROC04"
+        }
       }
     },
     {
@@ -297,6 +354,13 @@
       "expected": {
         "WATLEV": 5,
         "SY": "UWTROC03"
+      },
+      "port": {
+        "decision": "D20",
+        "expected": {
+          "WATLEV": 5,
+          "SY": "UWTROC04"
+        }
       }
     },
     {
@@ -310,6 +374,13 @@
       "expected": {
         "WATLEV": 6,
         "SY": "UWTROC03"
+      },
+      "port": {
+        "decision": "D20",
+        "expected": {
+          "WATLEV": 6,
+          "SY": "UWTROC04"
+        }
       }
     },
     {

@@ -53,6 +53,9 @@ where the two legitimately differ keeps the Kotlin value in `expected` and adds
 the header's `decisions`. The Rust tests assert `port.expected` when present. Conformance cases
 that only pass on the port are tagged `port_only` and skipped against a Kotlin server.
 
+D20 is a Kotlin defect found after the port: the two rock symbols were swapped
+(`symbology/pre_tile_encode*/UWTROC.json` as `port` blocks, `geo/tiles/14_2619_5741` in place).
+
 D19 is a Kotlin defect found after the port: the isolated danger symbol was drawn without regard to
 the water around a hazard. `symbology/pre_tile_encode*` has it as `port` blocks. Those cases name no
 depth areas, so none of them is an isolated danger; the obstructions in `geo/tiles/*` that changed

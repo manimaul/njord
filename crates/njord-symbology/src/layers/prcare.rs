@@ -5,6 +5,8 @@
 //! Acronym: PRCARE
 //!
 //! Code: 96
+//!
+//! The symbol in the middle of an area is a [`sign`](crate::layers::sign).
 
 use crate::layers::prelude::*;
 use crate::layers::restriction;
@@ -36,12 +38,6 @@ impl Layerable for Prcare {
                     ..Default::default()
                 },
             ),
-            b.area_layer_with_point_symbol(AreaPointSymbolOpts {
-                symbol: Some(SYMBOL),
-                // Room for lights / buoys.
-                icon_offset: Some(vec![30.0, 30.0]),
-                ..Default::default()
-            }),
         ]
     }
 }

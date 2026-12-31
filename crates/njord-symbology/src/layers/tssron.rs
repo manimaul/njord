@@ -5,6 +5,8 @@
 //! Acronym: TSSRON
 //!
 //! Code: 150
+//!
+//! The symbol in the middle of an area is a [`sign`](crate::layers::sign).
 
 use crate::layers::prelude::*;
 use crate::layers::restriction;
@@ -21,18 +23,12 @@ impl Layerable for Tssron {
     }
 
     fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {
-        vec![
-            b.line_layer_with_color(
-                LINE_COLOR,
-                LineColorOpts {
-                    style: LineStyle::CustomDash(3.0, 2.0),
-                    ..Default::default()
-                },
-            ),
-            b.area_layer_with_point_symbol(AreaPointSymbolOpts {
-                symbol: Some(Sprite::TSSRON51),
+        vec![b.line_layer_with_color(
+            LINE_COLOR,
+            LineColorOpts {
+                style: LineStyle::CustomDash(3.0, 2.0),
                 ..Default::default()
-            }),
-        ]
+            },
+        )]
     }
 }

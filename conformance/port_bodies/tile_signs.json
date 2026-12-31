@@ -1,0 +1,283 @@
+{
+ "pins": "what decision D32 changes in the api_03_tiles goldens: the layer SIGN, the signs of areas, which the Kotlin server never had",
+ "decisions": [
+  "D32"
+ ],
+ "source": "the SIGN layer of testdata/geo/tiles, with y counted upward as these goldens have it, 2026-12-31",
+ "patches": {
+  "tile_14_2616_5742": [
+   {
+    "path": "/decoded/SIGN",
+    "value": {
+     "extent": 4096,
+     "version": 2,
+     "features": [
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "FIDN": 892809091,
+        "FIDS": 1,
+        "GRUP": 2,
+        "LC": "CHMGD",
+        "LNAM": "022635372F830001",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 20,
+        "PRIM": 3,
+        "RCID": 2986,
+        "RESTRN": "[\"2\",\"6\",\"24\"]",
+        "RVER": 1,
+        "SCAMIN": 29999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "SY": "ACHRES61"
+       },
+       "geometry": [
+        576,
+        4040
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "tile_14_2619_5741": [
+   {
+    "path": "/decoded/SIGN",
+    "value": {
+     "extent": 4096,
+     "version": 2,
+     "features": [
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "FIDN": 14024909,
+        "FIDS": 50,
+        "GRUP": 2,
+        "LC": "TRFCF",
+        "LNAM": "022600D600CD0032",
+        "NAME": "US5WA22M.000",
+        "OBJL": 96,
+        "PRIM": 3,
+        "RCID": 5177,
+        "RVER": 1,
+        "SORDAT": "20060807",
+        "SORIND": "US,US,reprt,L-865/06",
+        "SY": "PRCARE12",
+        "TXTDSC": "US5WA22C.TXT"
+       },
+       "geometry": [
+        1272,
+        2800
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATTSS": 1,
+        "FIDN": 14026108,
+        "FIDS": 50,
+        "GRUP": 2,
+        "INFORM": "Northbound Puget Sound Traffic Lane",
+        "LNAM": "022600D6057C0032",
+        "NAME": "US5WA22M.000",
+        "OBJL": 148,
+        "ORIENT": 50.0,
+        "PRIM": 3,
+        "RCID": 5178,
+        "RVER": 1,
+        "SORDAT": "20060807",
+        "SORIND": "US,US,reprt,L-865/06",
+        "SY": "TSSLPT51",
+        "_SZ": 16
+       },
+       "geometry": [
+        2231,
+        3221
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "tile_14_2619_5744": [
+   {
+    "path": "/decoded/SIGN",
+    "value": {
+     "extent": 4096,
+     "version": 2,
+     "features": [
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "FIDN": 467611226,
+        "FIDS": 1,
+        "GRUP": 2,
+        "INFORM": "Regulated navigation area, 33 CFR 165.1311",
+        "LC": "CHMGD",
+        "LNAM": "02261BDF2E5A0001",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 112,
+        "OBJNAM": "Olympic View Resource Area",
+        "PRIM": 3,
+        "RCID": 5060,
+        "RESTRN": "[\"1\",\"9\",\"24\"]",
+        "RVER": 1,
+        "SCAMIN": 29999,
+        "SORDAT": "20110701",
+        "SORIND": "US,US,graph,Chart 18453",
+        "SY": "ACHRES61",
+        "_SZ": 17
+       },
+       "geometry": [
+        3427,
+        1
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "tile_14_2621_5745": [
+   {
+    "path": "/decoded/SIGN",
+    "value": {
+     "extent": 4096,
+     "version": 2,
+     "features": [
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATREA": "[\"1\"]",
+        "FIDN": 105877,
+        "FIDS": 1,
+        "GRUP": 2,
+        "INFORM": "Security Zone; 33 CFR 165.1321; (see note A)",
+        "LC": "CHMGD",
+        "LNAM": "022600019D950001",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 112,
+        "PRIM": 3,
+        "RCID": 5064,
+        "RESTRN": "[\"8\"]",
+        "RVER": 2,
+        "SCAMIN": 29999,
+        "SORDAT": "20040827",
+        "SORIND": "US,US,reprt,L-1280/04",
+        "SY": "ENTRES61",
+        "TXTDSC": "US5WA22A.TXT"
+       },
+       "geometry": [
+        3960,
+        3784
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "tile_15_5238_11482": [
+   {
+    "path": "/decoded/SIGN",
+    "value": {
+     "extent": 4096,
+     "version": 2,
+     "features": [
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "FIDN": 14024909,
+        "FIDS": 50,
+        "GRUP": 2,
+        "LC": "TRFCF",
+        "LNAM": "022600D600CD0032",
+        "NAME": "US5WA22M.000",
+        "OBJL": 96,
+        "PRIM": 3,
+        "RCID": 5177,
+        "RVER": 1,
+        "SORDAT": "20060807",
+        "SORIND": "US,US,reprt,L-865/06",
+        "SY": "PRCARE12",
+        "TXTDSC": "US5WA22C.TXT"
+       },
+       "geometry": [
+        2048,
+        2040
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATTSS": 1,
+        "FIDN": 14026108,
+        "FIDS": 50,
+        "GRUP": 2,
+        "INFORM": "Northbound Puget Sound Traffic Lane",
+        "LNAM": "022600D6057C0032",
+        "NAME": "US5WA22M.000",
+        "OBJL": 148,
+        "ORIENT": 50.0,
+        "PRIM": 3,
+        "RCID": 5178,
+        "RVER": 1,
+        "SORDAT": "20060807",
+        "SORIND": "US,US,reprt,L-865/06",
+        "SY": "TSSLPT51",
+        "_SZ": 17
+       },
+       "geometry": [
+        4095,
+        1861
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "tile_16_10476_22965": [
+   {
+    "path": "/decoded/SIGN",
+    "value": {
+     "extent": 4096,
+     "version": 2,
+     "features": [
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "FIDN": 14024909,
+        "FIDS": 50,
+        "GRUP": 2,
+        "LC": "TRFCF",
+        "LNAM": "022600D600CD0032",
+        "NAME": "US5WA22M.000",
+        "OBJL": 96,
+        "PRIM": 3,
+        "RCID": 5177,
+        "RVER": 1,
+        "SORDAT": "20060807",
+        "SORIND": "US,US,reprt,L-865/06",
+        "SY": "PRCARE12",
+        "TXTDSC": "US5WA22C.TXT"
+       },
+       "geometry": [
+        2048,
+        2048
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

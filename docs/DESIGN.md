@@ -126,6 +126,8 @@ When a tile request arrives at `/v1/tile/{z}/{x}/{y}`, `TileEncoder` assembles t
 
    The chart's safety contour is added here too, as layer `SAFCON`: the edges between its depth areas on either side of `safetyDepth`, which no S-57 object holds.
 
+   So are the signs of areas, as points of the layer `SIGN`: the arrows of routes and the symbols of restrictions, each where it fits within its area and clear of the others.
+
 7. **Base map**: For tiles with no chart coverage, `BaseFeatureDao` queries Natural Earth data (`base_features`) at the appropriate scale as a fallback.
 
 8. **Cache**: The encoded tile bytes are stored in an LRU in-memory `TileCache` (disabled if `config.debugTile = true`).

@@ -113,6 +113,22 @@ pub fn add_validity(props: &mut JsonObject) {
     }
 }
 
+/// The dates [`add_validity`] added to a feature, the same text for features that are there on the same days.
+/// Empty for one without dates.
+pub fn key(props: &JsonObject) -> String {
+    [
+        FROM,
+        UNTIL,
+        SEASON_FROM,
+        SEASON_UNTIL,
+        WINTER_FROM,
+        WINTER_UNTIL,
+    ]
+    .iter()
+    .filter_map(|key| Some(format!("{key}{};", props.get(*key)?)))
+    .collect()
+}
+
 /// A MapLibre filter that lets through the features that are there on `day`, and those without dates.
 ///
 /// It is in the old filter syntax, as all of the style's filters are: MapLibre does not take both in one.

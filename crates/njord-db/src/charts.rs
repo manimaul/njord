@@ -398,7 +398,7 @@ impl Db {
         Ok(result)
     }
 
-    /// The features of one `layer` of `chart_names` intersecting `area` and drawn at `zoom`, by chart.
+    /// The features of the `layers` of `chart_names` intersecting `area` and drawn at `zoom`, by chart.
     ///
     /// It is for a rule that looks further than the tile it draws. Geometries are clipped to the box of
     /// `area`, and rows are in id order. The names of associated layers are not read. An empty
@@ -410,11 +410,11 @@ impl Db {
     /// [`Error::Sql`](crate::Error::Sql) when a statement fails,
     /// and [`Error::Geometry`](crate::Error::Geometry) or [`Error::Json`](crate::Error::Json) when
     /// `area` cannot be encoded or a row does not decode.
-    pub async fn find_layer_features_4326(
+    pub async fn find_layers_features_4326(
         &self,
         area: &Geometry,
         chart_names: &[String],
-        layer: &str,
+        layers: &[&str],
         zoom: i32,
     ) -> Result<IndexMap<String, Vec<ChartFeature>>> {
         let mut result: IndexMap<String, Vec<ChartFeature>> = IndexMap::new();
@@ -427,7 +427,7 @@ impl Db {
              SELECT st_asbinary(ST_ClipByBox2D(f.geom, (table area)::box2d)),
                     f.props, f.layer, false, f.chart_name
              FROM features f
-             WHERE f.chart_name = ANY($2) AND f.layer = $4
+             WHERE f.chart_name = ANY($2) AND f.layer = ANY($4)
                AND $3 >= f.z_min AND $3 <= f.z_max
                AND st_intersects(f.geom, (table area))
              ORDER BY f.chart_name, f.id;",
@@ -435,7 +435,7 @@ impl Db {
         .bind(to_wkb(area)?)
         .bind(chart_names)
         .bind(zoom)
-        .bind(layer)
+        .bind(layers)
         .fetch_all(&mut *conn)
         .await?;
         for row in &rows {

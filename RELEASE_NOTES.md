@@ -3,16 +3,19 @@
 ## Unreleased
 
 - **The fourteen high findings of the S-52 audit are fixed**, but for the zones of confidence, which are
-  left out on purpose (`docs/S52_ADHERENCE_AUDIT.md`, decisions D25 to D31 in
+  left out on purpose (`docs/S52_ADHERENCE_AUDIT.md`, decisions D25 to D32 in
   `docs/TEST_COVERAGE_AUDIT.md`).
   - Rocks and obstructions of known depth show it, in the danger symbol for that depth. Obstruction
     lines and areas have a danger outline and their depth. A doubtful depth no longer hides the danger.
   - An isolated danger stays on the chart when zoomed out past its `SCAMIN`.
   - Restricted areas, and the other areas with a restriction, show what is restricted: entry, anchoring,
     fishing and so on.
-  - Traffic lanes have their own arrow. The server places it, so that it stays between the limits of the
-    lane and off the next arrow. A lane too narrow for it has none until the user zooms in. Roundabouts,
-    crossings and deep water routes have their symbols.
+    Areas with the same restriction share a symbol where they meet.
+  - Traffic lanes have their own arrow. Roundabouts, crossings and deep water routes have their symbols.
+  - The server places those symbols, the ones of the other routes and precautionary areas, and the ones of
+    restrictions, in the new tile layer `SIGN`. They stay within the limits of their area and off each
+    other, whatever tiles and charts the area is on. An area too narrow for its symbol has none until the
+    user zooms in.
     The arrows of currents and calling-in points stay right on a chart that is not north up.
   - Lights: an obscured or faint sector is dashed, white-red and white-green lights are red and green, and
     floodlights, strip lights and directional lights have their own symbols.
@@ -26,8 +29,8 @@
   - Fishing stakes (`FSHFAC03`) are drawn. Their image lay outside the sprite sheet.
   - **Tiles, style and sprites all change.** After the deploy, clear the tile cache and render each region
     again, as below. A client that bundles the style must fetch the style and the sprite sheets together.
-    A client with the new style and an old region archive has no arrows in traffic lanes until it
-    downloads the region again. A client with the old ones still draws the new tiles, without the restriction symbols, and with strip
+    A client with the new style and an old region archive has no symbols in traffic lanes, the other
+    routes and precautionary areas until it downloads the region again. A client with the old ones still draws the new tiles, without the restriction symbols, and with strip
     lights, floodlights and spotlights turned by 135° and a directional light's flare not turned.
   - **The low accuracy marks need each chart ingested again**, because the quality of a position is read
     from the chart file. Everything else works with the charts already stored.

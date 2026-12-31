@@ -5,6 +5,8 @@
 //! Acronym: TSSCRS
 //!
 //! Code: 147
+//!
+//! The symbol in the middle of an area is a [`sign`](crate::layers::sign).
 
 use crate::layers::prelude::*;
 use crate::layers::restriction;
@@ -30,12 +32,6 @@ impl Layerable for Tsscrs {
                     ..Default::default()
                 },
             ),
-            b.area_layer_with_point_symbol(AreaPointSymbolOpts {
-                symbol: Some(Sprite::TSSCRS51),
-                // The sprite's pivot point.
-                icon_offset: Some(vec![-34.0, 30.2]),
-                ..Default::default()
-            }),
         ]
     }
 }

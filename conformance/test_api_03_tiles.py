@@ -47,6 +47,8 @@ MARK_SYMBOLS = json.loads((Path(__file__).parent / "port_bodies" / "tile_mark_sy
 # D25 to D29 (docs/TEST_COVERAGE_AUDIT.md): obstructions, lights, restrictions, traffic and pipelines as
 # S-52 has them, and the quality of a position (QUAPOS). The patches are by decision, then by case.
 S52_HIGH = json.loads((Path(__file__).parent / "port_bodies" / "tile_s52_high.json").read_text())["patches"]
+# D32 (docs/TEST_COVERAGE_AUDIT.md): the port places the signs of areas, layer SIGN.
+SIGNS = json.loads((Path(__file__).parent / "port_bodies" / "tile_signs.json").read_text())["patches"]
 DECISIONS = (
     ("D16", PLY_OUTLINE),
     ("D19", ISOLATED_DANGER),
@@ -54,6 +56,7 @@ DECISIONS = (
     ("D23", SAFETY_CONTOUR),
     ("D24", MARK_SYMBOLS),
     *S52_HIGH.items(),
+    ("D32", SIGNS),
 )
 
 

@@ -5,6 +5,8 @@
 //! Acronym: RCTLPT
 //!
 //! Code: 110
+//!
+//! The symbol in the middle of an area is a [`sign`](crate::layers::sign).
 
 use crate::layers::prelude::*;
 
@@ -21,19 +23,11 @@ impl Layerable for Rctlpt {
     }
 
     fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {
-        vec![
-            b.point_layer_from_symbol(PointSymbolOpts {
-                icon_rotate: Some(IconRot::Property("ORIENT".into())),
-                icon_rotation_alignment: Some(IconRotationAlignment::Map),
-                icon_allow_overlap: false,
-                ..Default::default()
-            }),
-            b.area_layer_with_point_symbol(AreaPointSymbolOpts {
-                icon_rotate: Some(IconRot::Property("ORIENT".into())),
-                icon_rotation_alignment: Some(IconRotationAlignment::Map),
-                icon_allow_overlap: false,
-                ..Default::default()
-            }),
-        ]
+        vec![b.point_layer_from_symbol(PointSymbolOpts {
+            icon_rotate: Some(IconRot::Property("ORIENT".into())),
+            icon_rotation_alignment: Some(IconRotationAlignment::Map),
+            icon_allow_overlap: false,
+            ..Default::default()
+        })]
     }
 }

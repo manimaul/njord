@@ -17,7 +17,7 @@
   "data_dependent": true,
   "volatile": false,
   "port": {
-    "decision": "D23, D27, D29",
+    "decision": "D23, D27, D29, D32",
     "body_patch": [
       {
         "path": "/decoded/SAFCON",
@@ -79,6 +79,44 @@
       {
         "path": "/decoded/DEPCNT/features/1/properties/QUAPOS",
         "value": 4
+      },
+      {
+        "path": "/decoded/SIGN",
+        "value": {
+          "extent": 4096,
+          "version": 2,
+          "features": [
+            {
+              "type": "Point",
+              "properties": {
+                "AGEN": 550,
+                "CATREA": "[\"1\"]",
+                "FIDN": 105877,
+                "FIDS": 1,
+                "GRUP": 2,
+                "INFORM": "Security Zone; 33 CFR 165.1321; (see note A)",
+                "LC": "CHMGD",
+                "LNAM": "022600019D950001",
+                "MINZ": 13,
+                "NAME": "US5WA22M.000",
+                "OBJL": 112,
+                "PRIM": 3,
+                "RCID": 5064,
+                "RESTRN": "[\"8\"]",
+                "RVER": 2,
+                "SCAMIN": 29999,
+                "SORDAT": "20040827",
+                "SORIND": "US,US,reprt,L-1280/04",
+                "SY": "ENTRES61",
+                "TXTDSC": "US5WA22A.TXT"
+              },
+              "geometry": [
+                3960,
+                3784
+              ]
+            }
+          ]
+        }
       }
     ]
   },

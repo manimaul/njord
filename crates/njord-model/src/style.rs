@@ -107,6 +107,7 @@ style_properties! {
         line_dash_array: Vec<f32> = "line-dasharray",
         /// A sprite name or an expression.
         line_pattern: Value = "line-pattern",
+        icon_opacity: Value = "icon-opacity",
         circle_opacity: f32 = "circle-opacity",
         circle_color: Value = "circle-color",
         circle_stroke_color: Value = "circle-stroke-color",

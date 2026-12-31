@@ -6,8 +6,8 @@
 //!
 //! Code: 112
 //!
-//! Only the boundary is drawn here. The symbol, which says what is restricted, is
-//! [`restriction`](crate::layers::restriction)'s.
+//! Only the boundary is drawn here. The symbol, which says what is restricted, is a
+//! [`sign`](crate::layers::sign).
 
 use crate::layers::prelude::*;
 use crate::layers::restriction;

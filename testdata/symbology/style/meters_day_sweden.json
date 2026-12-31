@@ -15,7 +15,8 @@
     "D28",
     "D29",
     "D30",
-    "D31"
+    "D31",
+    "D32"
   ],
   "generator": "StyleFixtureTest.everyStyle",
   "source": "StyleHandler.styleString with the shipped config/application.json thresholds and resources/colors.json",
@@ -2149,35 +2150,7 @@
             ]
           },
           {
-            "id": "TSSLPT_point_1",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "TSSLPT",
-            "filter": [
-              "any",
-              [
-                "==",
-                "$type",
-                "Point"
-              ]
-            ],
-            "layout": {
-              "icon-image": [
-                "get",
-                "SY"
-              ],
-              "icon-anchor": "center",
-              "icon-allow-overlap": true,
-              "icon-rotate": [
-                "get",
-                "ORIENT"
-              ],
-              "icon-rotation-alignment": "map",
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "TSSLPT_area_point2",
+            "id": "TSSLPT_area_point1",
             "type": "symbol",
             "source": "src_senc",
             "source-layer": "TSSLPT",
@@ -2206,7 +2179,7 @@
             }
           },
           {
-            "id": "TSSLPT_text_3",
+            "id": "TSSLPT_text_2",
             "paint": {
               "text-color": "#000000",
               "text-halo-color": "#fafafa",
@@ -2303,40 +2276,6 @@
             ]
           },
           {
-            "id": "TWRTPT_area_point2",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "TWRTPT",
-            "filter": [
-              "all",
-              [
-                "==",
-                "$type",
-                "Polygon"
-              ],
-              [
-                "!=",
-                "EA",
-                true
-              ]
-            ],
-            "layout": {
-              "icon-image": [
-                "get",
-                "SY"
-              ],
-              "icon-anchor": "center",
-              "icon-allow-overlap": false,
-              "icon-keep-upright": false,
-              "icon-rotate": [
-                "get",
-                "ORIENT"
-              ],
-              "icon-rotation-alignment": "map",
-              "symbol-placement": "point"
-            }
-          },
-          {
             "id": "TSEZNE_fill_1",
             "paint": {
               "fill-color": "#CBA9F9",
@@ -2405,36 +2344,6 @@
             ]
           },
           {
-            "id": "TSSCRS_area_point3",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "TSSCRS",
-            "filter": [
-              "all",
-              [
-                "==",
-                "$type",
-                "Polygon"
-              ],
-              [
-                "!=",
-                "EA",
-                true
-              ]
-            ],
-            "layout": {
-              "icon-image": "TSSCRS51",
-              "icon-anchor": "center",
-              "icon-allow-overlap": true,
-              "icon-keep-upright": false,
-              "icon-offset": [
-                -34.0,
-                30.2
-              ],
-              "symbol-placement": "point"
-            }
-          },
-          {
             "id": "TSSRON_line_1",
             "paint": {
               "line-color": "#CBA9F9",
@@ -2454,32 +2363,6 @@
             ]
           },
           {
-            "id": "TSSRON_area_point2",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "TSSRON",
-            "filter": [
-              "all",
-              [
-                "==",
-                "$type",
-                "Polygon"
-              ],
-              [
-                "!=",
-                "EA",
-                true
-              ]
-            ],
-            "layout": {
-              "icon-image": "TSSRON51",
-              "icon-anchor": "center",
-              "icon-allow-overlap": true,
-              "icon-keep-upright": false,
-              "symbol-placement": "point"
-            }
-          },
-          {
             "id": "DWRTPT_line_1",
             "paint": {
               "line-color": "#C045D1",
@@ -2497,94 +2380,6 @@
               "$type",
               "Point"
             ]
-          },
-          {
-            "id": "DWRTPT_area_point2",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "DWRTPT",
-            "filter": [
-              "all",
-              [
-                "==",
-                "$type",
-                "Polygon"
-              ],
-              [
-                "has",
-                "SY"
-              ]
-            ],
-            "layout": {
-              "icon-image": [
-                "get",
-                "SY"
-              ],
-              "icon-anchor": "center",
-              "icon-allow-overlap": true,
-              "icon-keep-upright": false,
-              "icon-rotate": [
-                "get",
-                "ORIENT"
-              ],
-              "icon-rotation-alignment": "map",
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "DWRTPT_area_point3",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "DWRTPT",
-            "filter": [
-              "all",
-              [
-                "==",
-                "$type",
-                "Polygon"
-              ],
-              [
-                "!has",
-                "SY"
-              ]
-            ],
-            "layout": {
-              "icon-image": "TSLDEF51",
-              "icon-anchor": "center",
-              "icon-allow-overlap": true,
-              "icon-keep-upright": false,
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "DWRTPT_area_point4",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "DWRTPT",
-            "filter": [
-              "all",
-              [
-                "==",
-                "$type",
-                "Polygon"
-              ],
-              [
-                "!=",
-                "EA",
-                true
-              ]
-            ],
-            "layout": {
-              "icon-image": "DWRTPT51",
-              "icon-anchor": "center",
-              "icon-allow-overlap": true,
-              "icon-keep-upright": false,
-              "icon-offset": [
-                2.2,
-                -32.8
-              ],
-              "symbol-placement": "point"
-            }
           },
           {
             "id": "DWRTCL_line_1",
@@ -3846,40 +3641,6 @@
             }
           },
           {
-            "id": "RCTLPT_area_point2",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "RCTLPT",
-            "filter": [
-              "all",
-              [
-                "==",
-                "$type",
-                "Polygon"
-              ],
-              [
-                "!=",
-                "EA",
-                true
-              ]
-            ],
-            "layout": {
-              "icon-image": [
-                "get",
-                "SY"
-              ],
-              "icon-anchor": "center",
-              "icon-allow-overlap": false,
-              "icon-keep-upright": false,
-              "icon-rotate": [
-                "get",
-                "ORIENT"
-              ],
-              "icon-rotation-alignment": "map",
-              "symbol-placement": "point"
-            }
-          },
-          {
             "id": "NAVLNE_line_1",
             "paint": {
               "line-color": "#4C5B63",
@@ -4589,36 +4350,6 @@
             ]
           },
           {
-            "id": "PRCARE_area_point3",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "PRCARE",
-            "filter": [
-              "all",
-              [
-                "==",
-                "$type",
-                "Polygon"
-              ],
-              [
-                "!=",
-                "EA",
-                true
-              ]
-            ],
-            "layout": {
-              "icon-image": "PRCARE12",
-              "icon-anchor": "center",
-              "icon-allow-overlap": true,
-              "icon-keep-upright": false,
-              "icon-offset": [
-                30.0,
-                30.0
-              ],
-              "symbol-placement": "point"
-            }
-          },
-          {
             "id": "SNDWAV_point_1",
             "type": "symbol",
             "source": "src_senc",
@@ -4951,26 +4682,66 @@
             }
           },
           {
-            "id": "RESARE_RESTRICTION",
+            "id": "SIGN_point_1",
             "type": "symbol",
             "source": "src_senc",
-            "source-layer": "RESARE",
+            "source-layer": "SIGN",
             "filter": [
               "all",
               [
-                "==",
-                "$type",
-                "Polygon"
+                "in",
+                "SY",
+                "TSSLPT51",
+                "RCTLPT52",
+                "TWRTPT53",
+                "TWRTPT52",
+                "DWRUTE51"
               ],
               [
-                "has",
-                "RS"
+                "!has",
+                "_SZ"
               ]
             ],
             "layout": {
               "icon-image": [
                 "get",
-                "RS"
+                "SY"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-rotate": [
+                "get",
+                "ORIENT"
+              ],
+              "icon-rotation-alignment": "map",
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "SIGN_point_2",
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "SIGN",
+            "filter": [
+              "all",
+              [
+                "!in",
+                "SY",
+                "TSSLPT51",
+                "RCTLPT52",
+                "TWRTPT53",
+                "TWRTPT52",
+                "DWRUTE51"
+              ],
+              [
+                "!has",
+                "_SZ"
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "SY"
               ],
               "icon-anchor": "center",
               "icon-allow-overlap": true,
@@ -4978,110 +4749,118 @@
                 "match",
                 [
                   "get",
-                  "RS"
+                  "SY"
                 ],
-                "ENTRES51",
+                "TSSCRS51",
                 [
                   "literal",
                   [
-                    -37.6,
-                    -14.3
+                    15.25,
+                    -11.25
                   ]
                 ],
                 "ENTRES61",
                 [
                   "literal",
                   [
-                    -37.6,
-                    -13.8
+                    15.75,
+                    0.25
                   ]
                 ],
                 "ENTRES71",
                 [
                   "literal",
                   [
-                    -42.1,
-                    -14.3
+                    18.5,
+                    0.0
                   ]
                 ],
-                "ACHRES51",
+                "ENTRES51",
                 [
                   "literal",
                   [
-                    35.3,
-                    34.3
+                    18.75,
+                    0.0
                   ]
                 ],
                 "ACHRES61",
                 [
                   "literal",
                   [
-                    39.2,
-                    34.3
+                    -12.0,
+                    -9.5
                   ]
                 ],
                 "ACHRES71",
                 [
                   "literal",
                   [
-                    35.3,
-                    34.3
+                    -8.0,
+                    -9.5
                   ]
                 ],
-                "FSHRES51",
+                "ACHRES51",
                 [
                   "literal",
                   [
-                    39.1,
-                    -19.2
+                    -12.0,
+                    -9.5
                   ]
                 ],
                 "FSHRES61",
                 [
                   "literal",
                   [
-                    41.6,
-                    -19.2
+                    -19.5,
+                    7.5
                   ]
                 ],
                 "FSHRES71",
                 [
                   "literal",
                   [
-                    39.1,
-                    -19.2
+                    -15.0,
+                    7.5
                   ]
                 ],
-                "CTYARE51",
+                "FSHRES51",
                 [
                   "literal",
                   [
-                    -33.7,
-                    30.1
+                    -19.75,
+                    7.5
                   ]
                 ],
                 "CTYARE71",
                 [
                   "literal",
                   [
-                    -38.3,
-                    30.1
+                    14.5,
+                    -11.25
                   ]
                 ],
-                "INFARE51",
+                "CTYARE51",
                 [
                   "literal",
                   [
-                    41.6,
-                    5.6
+                    14.75,
+                    -11.25
                   ]
                 ],
                 "RSRDEF51",
                 [
                   "literal",
                   [
-                    -37.4,
-                    -14.6
+                    12.75,
+                    0.0
+                  ]
+                ],
+                "INFARE51",
+                [
+                  "literal",
+                  [
+                    -26.25,
+                    0.0
                   ]
                 ],
                 "ESSARE01",
@@ -5089,7 +4868,7 @@
                   "literal",
                   [
                     0.0,
-                    14.2
+                    -4.75
                   ]
                 ],
                 "PSSARE01",
@@ -5097,7 +4876,15 @@
                   "literal",
                   [
                     0.0,
-                    14.2
+                    -4.75
+                  ]
+                ],
+                "DWRTPT51",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    15.0
                   ]
                 ],
                 [
@@ -5112,137 +4899,211 @@
             }
           },
           {
-            "id": "ACHARE_RESTRICTION",
+            "id": "SIGN_point_3",
+            "paint": {
+              "icon-opacity": [
+                "step",
+                [
+                  "zoom"
+                ],
+                0,
+                11,
+                1
+              ]
+            },
             "type": "symbol",
             "source": "src_senc",
-            "source-layer": "ACHARE",
+            "source-layer": "SIGN",
             "filter": [
               "all",
               [
-                "==",
-                "$type",
-                "Polygon"
+                "in",
+                "SY",
+                "TSSLPT51",
+                "RCTLPT52",
+                "TWRTPT53",
+                "TWRTPT52",
+                "DWRUTE51"
               ],
               [
-                "has",
-                "RS"
+                "==",
+                "_SZ",
+                11
               ]
             ],
             "layout": {
               "icon-image": [
                 "get",
-                "RS"
+                "SY"
               ],
               "icon-anchor": "center",
               "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
+              "icon-rotate": [
+                "get",
+                "ORIENT"
+              ],
+              "icon-rotation-alignment": "map",
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "SIGN_point_4",
+            "paint": {
+              "icon-opacity": [
+                "step",
+                [
+                  "zoom"
+                ],
+                0,
+                11,
+                1
+              ]
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "SIGN",
+            "filter": [
+              "all",
+              [
+                "!in",
+                "SY",
+                "TSSLPT51",
+                "RCTLPT52",
+                "TWRTPT53",
+                "TWRTPT52",
+                "DWRUTE51"
+              ],
+              [
+                "==",
+                "_SZ",
+                11
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "SY"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
               "icon-offset": [
                 "match",
                 [
                   "get",
-                  "RS"
+                  "SY"
                 ],
-                "ENTRES51",
+                "TSSCRS51",
                 [
                   "literal",
                   [
-                    -37.6,
-                    -14.3
+                    15.25,
+                    -11.25
                   ]
                 ],
                 "ENTRES61",
                 [
                   "literal",
                   [
-                    -37.6,
-                    -13.8
+                    15.75,
+                    0.25
                   ]
                 ],
                 "ENTRES71",
                 [
                   "literal",
                   [
-                    -42.1,
-                    -14.3
+                    18.5,
+                    0.0
                   ]
                 ],
-                "ACHRES51",
+                "ENTRES51",
                 [
                   "literal",
                   [
-                    35.3,
-                    34.3
+                    18.75,
+                    0.0
                   ]
                 ],
                 "ACHRES61",
                 [
                   "literal",
                   [
-                    39.2,
-                    34.3
+                    -12.0,
+                    -9.5
                   ]
                 ],
                 "ACHRES71",
                 [
                   "literal",
                   [
-                    35.3,
-                    34.3
+                    -8.0,
+                    -9.5
                   ]
                 ],
-                "FSHRES51",
+                "ACHRES51",
                 [
                   "literal",
                   [
-                    39.1,
-                    -19.2
+                    -12.0,
+                    -9.5
                   ]
                 ],
                 "FSHRES61",
                 [
                   "literal",
                   [
-                    41.6,
-                    -19.2
+                    -19.5,
+                    7.5
                   ]
                 ],
                 "FSHRES71",
                 [
                   "literal",
                   [
-                    39.1,
-                    -19.2
+                    -15.0,
+                    7.5
                   ]
                 ],
-                "CTYARE51",
+                "FSHRES51",
                 [
                   "literal",
                   [
-                    -33.7,
-                    30.1
+                    -19.75,
+                    7.5
                   ]
                 ],
                 "CTYARE71",
                 [
                   "literal",
                   [
-                    -38.3,
-                    30.1
+                    14.5,
+                    -11.25
                   ]
                 ],
-                "INFARE51",
+                "CTYARE51",
                 [
                   "literal",
                   [
-                    41.6,
-                    5.6
+                    14.75,
+                    -11.25
                   ]
                 ],
                 "RSRDEF51",
                 [
                   "literal",
                   [
-                    -37.4,
-                    -14.6
+                    12.75,
+                    0.0
+                  ]
+                ],
+                "INFARE51",
+                [
+                  "literal",
+                  [
+                    -26.25,
+                    0.0
                   ]
                 ],
                 "ESSARE01",
@@ -5250,7 +5111,7 @@
                   "literal",
                   [
                     0.0,
-                    14.2
+                    -4.75
                   ]
                 ],
                 "PSSARE01",
@@ -5258,7 +5119,15 @@
                   "literal",
                   [
                     0.0,
-                    14.2
+                    -4.75
+                  ]
+                ],
+                "DWRTPT51",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    15.0
                   ]
                 ],
                 [
@@ -5273,137 +5142,211 @@
             }
           },
           {
-            "id": "CBLARE_RESTRICTION",
+            "id": "SIGN_point_5",
+            "paint": {
+              "icon-opacity": [
+                "step",
+                [
+                  "zoom"
+                ],
+                0,
+                12,
+                1
+              ]
+            },
             "type": "symbol",
             "source": "src_senc",
-            "source-layer": "CBLARE",
+            "source-layer": "SIGN",
             "filter": [
               "all",
               [
-                "==",
-                "$type",
-                "Polygon"
+                "in",
+                "SY",
+                "TSSLPT51",
+                "RCTLPT52",
+                "TWRTPT53",
+                "TWRTPT52",
+                "DWRUTE51"
               ],
               [
-                "has",
-                "RS"
+                "==",
+                "_SZ",
+                12
               ]
             ],
             "layout": {
               "icon-image": [
                 "get",
-                "RS"
+                "SY"
               ],
               "icon-anchor": "center",
               "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
+              "icon-rotate": [
+                "get",
+                "ORIENT"
+              ],
+              "icon-rotation-alignment": "map",
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "SIGN_point_6",
+            "paint": {
+              "icon-opacity": [
+                "step",
+                [
+                  "zoom"
+                ],
+                0,
+                12,
+                1
+              ]
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "SIGN",
+            "filter": [
+              "all",
+              [
+                "!in",
+                "SY",
+                "TSSLPT51",
+                "RCTLPT52",
+                "TWRTPT53",
+                "TWRTPT52",
+                "DWRUTE51"
+              ],
+              [
+                "==",
+                "_SZ",
+                12
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "SY"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
               "icon-offset": [
                 "match",
                 [
                   "get",
-                  "RS"
+                  "SY"
                 ],
-                "ENTRES51",
+                "TSSCRS51",
                 [
                   "literal",
                   [
-                    -37.6,
-                    -14.3
+                    15.25,
+                    -11.25
                   ]
                 ],
                 "ENTRES61",
                 [
                   "literal",
                   [
-                    -37.6,
-                    -13.8
+                    15.75,
+                    0.25
                   ]
                 ],
                 "ENTRES71",
                 [
                   "literal",
                   [
-                    -42.1,
-                    -14.3
+                    18.5,
+                    0.0
                   ]
                 ],
-                "ACHRES51",
+                "ENTRES51",
                 [
                   "literal",
                   [
-                    35.3,
-                    34.3
+                    18.75,
+                    0.0
                   ]
                 ],
                 "ACHRES61",
                 [
                   "literal",
                   [
-                    39.2,
-                    34.3
+                    -12.0,
+                    -9.5
                   ]
                 ],
                 "ACHRES71",
                 [
                   "literal",
                   [
-                    35.3,
-                    34.3
+                    -8.0,
+                    -9.5
                   ]
                 ],
-                "FSHRES51",
+                "ACHRES51",
                 [
                   "literal",
                   [
-                    39.1,
-                    -19.2
+                    -12.0,
+                    -9.5
                   ]
                 ],
                 "FSHRES61",
                 [
                   "literal",
                   [
-                    41.6,
-                    -19.2
+                    -19.5,
+                    7.5
                   ]
                 ],
                 "FSHRES71",
                 [
                   "literal",
                   [
-                    39.1,
-                    -19.2
+                    -15.0,
+                    7.5
                   ]
                 ],
-                "CTYARE51",
+                "FSHRES51",
                 [
                   "literal",
                   [
-                    -33.7,
-                    30.1
+                    -19.75,
+                    7.5
                   ]
                 ],
                 "CTYARE71",
                 [
                   "literal",
                   [
-                    -38.3,
-                    30.1
+                    14.5,
+                    -11.25
                   ]
                 ],
-                "INFARE51",
+                "CTYARE51",
                 [
                   "literal",
                   [
-                    41.6,
-                    5.6
+                    14.75,
+                    -11.25
                   ]
                 ],
                 "RSRDEF51",
                 [
                   "literal",
                   [
-                    -37.4,
-                    -14.6
+                    12.75,
+                    0.0
+                  ]
+                ],
+                "INFARE51",
+                [
+                  "literal",
+                  [
+                    -26.25,
+                    0.0
                   ]
                 ],
                 "ESSARE01",
@@ -5411,7 +5354,7 @@
                   "literal",
                   [
                     0.0,
-                    14.2
+                    -4.75
                   ]
                 ],
                 "PSSARE01",
@@ -5419,7 +5362,15 @@
                   "literal",
                   [
                     0.0,
-                    14.2
+                    -4.75
+                  ]
+                ],
+                "DWRTPT51",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    15.0
                   ]
                 ],
                 [
@@ -5434,137 +5385,211 @@
             }
           },
           {
-            "id": "DMPGRD_RESTRICTION",
+            "id": "SIGN_point_7",
+            "paint": {
+              "icon-opacity": [
+                "step",
+                [
+                  "zoom"
+                ],
+                0,
+                13,
+                1
+              ]
+            },
             "type": "symbol",
             "source": "src_senc",
-            "source-layer": "DMPGRD",
+            "source-layer": "SIGN",
             "filter": [
               "all",
               [
-                "==",
-                "$type",
-                "Polygon"
+                "in",
+                "SY",
+                "TSSLPT51",
+                "RCTLPT52",
+                "TWRTPT53",
+                "TWRTPT52",
+                "DWRUTE51"
               ],
               [
-                "has",
-                "RS"
+                "==",
+                "_SZ",
+                13
               ]
             ],
             "layout": {
               "icon-image": [
                 "get",
-                "RS"
+                "SY"
               ],
               "icon-anchor": "center",
               "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
+              "icon-rotate": [
+                "get",
+                "ORIENT"
+              ],
+              "icon-rotation-alignment": "map",
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "SIGN_point_8",
+            "paint": {
+              "icon-opacity": [
+                "step",
+                [
+                  "zoom"
+                ],
+                0,
+                13,
+                1
+              ]
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "SIGN",
+            "filter": [
+              "all",
+              [
+                "!in",
+                "SY",
+                "TSSLPT51",
+                "RCTLPT52",
+                "TWRTPT53",
+                "TWRTPT52",
+                "DWRUTE51"
+              ],
+              [
+                "==",
+                "_SZ",
+                13
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "SY"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
               "icon-offset": [
                 "match",
                 [
                   "get",
-                  "RS"
+                  "SY"
                 ],
-                "ENTRES51",
+                "TSSCRS51",
                 [
                   "literal",
                   [
-                    -37.6,
-                    -14.3
+                    15.25,
+                    -11.25
                   ]
                 ],
                 "ENTRES61",
                 [
                   "literal",
                   [
-                    -37.6,
-                    -13.8
+                    15.75,
+                    0.25
                   ]
                 ],
                 "ENTRES71",
                 [
                   "literal",
                   [
-                    -42.1,
-                    -14.3
+                    18.5,
+                    0.0
                   ]
                 ],
-                "ACHRES51",
+                "ENTRES51",
                 [
                   "literal",
                   [
-                    35.3,
-                    34.3
+                    18.75,
+                    0.0
                   ]
                 ],
                 "ACHRES61",
                 [
                   "literal",
                   [
-                    39.2,
-                    34.3
+                    -12.0,
+                    -9.5
                   ]
                 ],
                 "ACHRES71",
                 [
                   "literal",
                   [
-                    35.3,
-                    34.3
+                    -8.0,
+                    -9.5
                   ]
                 ],
-                "FSHRES51",
+                "ACHRES51",
                 [
                   "literal",
                   [
-                    39.1,
-                    -19.2
+                    -12.0,
+                    -9.5
                   ]
                 ],
                 "FSHRES61",
                 [
                   "literal",
                   [
-                    41.6,
-                    -19.2
+                    -19.5,
+                    7.5
                   ]
                 ],
                 "FSHRES71",
                 [
                   "literal",
                   [
-                    39.1,
-                    -19.2
+                    -15.0,
+                    7.5
                   ]
                 ],
-                "CTYARE51",
+                "FSHRES51",
                 [
                   "literal",
                   [
-                    -33.7,
-                    30.1
+                    -19.75,
+                    7.5
                   ]
                 ],
                 "CTYARE71",
                 [
                   "literal",
                   [
-                    -38.3,
-                    30.1
+                    14.5,
+                    -11.25
                   ]
                 ],
-                "INFARE51",
+                "CTYARE51",
                 [
                   "literal",
                   [
-                    41.6,
-                    5.6
+                    14.75,
+                    -11.25
                   ]
                 ],
                 "RSRDEF51",
                 [
                   "literal",
                   [
-                    -37.4,
-                    -14.6
+                    12.75,
+                    0.0
+                  ]
+                ],
+                "INFARE51",
+                [
+                  "literal",
+                  [
+                    -26.25,
+                    0.0
                   ]
                 ],
                 "ESSARE01",
@@ -5572,7 +5597,7 @@
                   "literal",
                   [
                     0.0,
-                    14.2
+                    -4.75
                   ]
                 ],
                 "PSSARE01",
@@ -5580,7 +5605,15 @@
                   "literal",
                   [
                     0.0,
-                    14.2
+                    -4.75
+                  ]
+                ],
+                "DWRTPT51",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    15.0
                   ]
                 ],
                 [
@@ -5595,137 +5628,211 @@
             }
           },
           {
-            "id": "DRGARE_RESTRICTION",
+            "id": "SIGN_point_9",
+            "paint": {
+              "icon-opacity": [
+                "step",
+                [
+                  "zoom"
+                ],
+                0,
+                14,
+                1
+              ]
+            },
             "type": "symbol",
             "source": "src_senc",
-            "source-layer": "DRGARE",
+            "source-layer": "SIGN",
             "filter": [
               "all",
               [
-                "==",
-                "$type",
-                "Polygon"
+                "in",
+                "SY",
+                "TSSLPT51",
+                "RCTLPT52",
+                "TWRTPT53",
+                "TWRTPT52",
+                "DWRUTE51"
               ],
               [
-                "has",
-                "RS"
+                "==",
+                "_SZ",
+                14
               ]
             ],
             "layout": {
               "icon-image": [
                 "get",
-                "RS"
+                "SY"
               ],
               "icon-anchor": "center",
               "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
+              "icon-rotate": [
+                "get",
+                "ORIENT"
+              ],
+              "icon-rotation-alignment": "map",
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "SIGN_point_10",
+            "paint": {
+              "icon-opacity": [
+                "step",
+                [
+                  "zoom"
+                ],
+                0,
+                14,
+                1
+              ]
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "SIGN",
+            "filter": [
+              "all",
+              [
+                "!in",
+                "SY",
+                "TSSLPT51",
+                "RCTLPT52",
+                "TWRTPT53",
+                "TWRTPT52",
+                "DWRUTE51"
+              ],
+              [
+                "==",
+                "_SZ",
+                14
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "SY"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
               "icon-offset": [
                 "match",
                 [
                   "get",
-                  "RS"
+                  "SY"
                 ],
-                "ENTRES51",
+                "TSSCRS51",
                 [
                   "literal",
                   [
-                    -37.6,
-                    -14.3
+                    15.25,
+                    -11.25
                   ]
                 ],
                 "ENTRES61",
                 [
                   "literal",
                   [
-                    -37.6,
-                    -13.8
+                    15.75,
+                    0.25
                   ]
                 ],
                 "ENTRES71",
                 [
                   "literal",
                   [
-                    -42.1,
-                    -14.3
+                    18.5,
+                    0.0
                   ]
                 ],
-                "ACHRES51",
+                "ENTRES51",
                 [
                   "literal",
                   [
-                    35.3,
-                    34.3
+                    18.75,
+                    0.0
                   ]
                 ],
                 "ACHRES61",
                 [
                   "literal",
                   [
-                    39.2,
-                    34.3
+                    -12.0,
+                    -9.5
                   ]
                 ],
                 "ACHRES71",
                 [
                   "literal",
                   [
-                    35.3,
-                    34.3
+                    -8.0,
+                    -9.5
                   ]
                 ],
-                "FSHRES51",
+                "ACHRES51",
                 [
                   "literal",
                   [
-                    39.1,
-                    -19.2
+                    -12.0,
+                    -9.5
                   ]
                 ],
                 "FSHRES61",
                 [
                   "literal",
                   [
-                    41.6,
-                    -19.2
+                    -19.5,
+                    7.5
                   ]
                 ],
                 "FSHRES71",
                 [
                   "literal",
                   [
-                    39.1,
-                    -19.2
+                    -15.0,
+                    7.5
                   ]
                 ],
-                "CTYARE51",
+                "FSHRES51",
                 [
                   "literal",
                   [
-                    -33.7,
-                    30.1
+                    -19.75,
+                    7.5
                   ]
                 ],
                 "CTYARE71",
                 [
                   "literal",
                   [
-                    -38.3,
-                    30.1
+                    14.5,
+                    -11.25
                   ]
                 ],
-                "INFARE51",
+                "CTYARE51",
                 [
                   "literal",
                   [
-                    41.6,
-                    5.6
+                    14.75,
+                    -11.25
                   ]
                 ],
                 "RSRDEF51",
                 [
                   "literal",
                   [
-                    -37.4,
-                    -14.6
+                    12.75,
+                    0.0
+                  ]
+                ],
+                "INFARE51",
+                [
+                  "literal",
+                  [
+                    -26.25,
+                    0.0
                   ]
                 ],
                 "ESSARE01",
@@ -5733,7 +5840,7 @@
                   "literal",
                   [
                     0.0,
-                    14.2
+                    -4.75
                   ]
                 ],
                 "PSSARE01",
@@ -5741,7 +5848,15 @@
                   "literal",
                   [
                     0.0,
-                    14.2
+                    -4.75
+                  ]
+                ],
+                "DWRTPT51",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    15.0
                   ]
                 ],
                 [
@@ -5756,137 +5871,211 @@
             }
           },
           {
-            "id": "DWRTPT_RESTRICTION",
+            "id": "SIGN_point_11",
+            "paint": {
+              "icon-opacity": [
+                "step",
+                [
+                  "zoom"
+                ],
+                0,
+                15,
+                1
+              ]
+            },
             "type": "symbol",
             "source": "src_senc",
-            "source-layer": "DWRTPT",
+            "source-layer": "SIGN",
             "filter": [
               "all",
               [
-                "==",
-                "$type",
-                "Polygon"
+                "in",
+                "SY",
+                "TSSLPT51",
+                "RCTLPT52",
+                "TWRTPT53",
+                "TWRTPT52",
+                "DWRUTE51"
               ],
               [
-                "has",
-                "RS"
+                "==",
+                "_SZ",
+                15
               ]
             ],
             "layout": {
               "icon-image": [
                 "get",
-                "RS"
+                "SY"
               ],
               "icon-anchor": "center",
               "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
+              "icon-rotate": [
+                "get",
+                "ORIENT"
+              ],
+              "icon-rotation-alignment": "map",
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "SIGN_point_12",
+            "paint": {
+              "icon-opacity": [
+                "step",
+                [
+                  "zoom"
+                ],
+                0,
+                15,
+                1
+              ]
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "SIGN",
+            "filter": [
+              "all",
+              [
+                "!in",
+                "SY",
+                "TSSLPT51",
+                "RCTLPT52",
+                "TWRTPT53",
+                "TWRTPT52",
+                "DWRUTE51"
+              ],
+              [
+                "==",
+                "_SZ",
+                15
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "SY"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
               "icon-offset": [
                 "match",
                 [
                   "get",
-                  "RS"
+                  "SY"
                 ],
-                "ENTRES51",
+                "TSSCRS51",
                 [
                   "literal",
                   [
-                    -37.6,
-                    -14.3
+                    15.25,
+                    -11.25
                   ]
                 ],
                 "ENTRES61",
                 [
                   "literal",
                   [
-                    -37.6,
-                    -13.8
+                    15.75,
+                    0.25
                   ]
                 ],
                 "ENTRES71",
                 [
                   "literal",
                   [
-                    -42.1,
-                    -14.3
+                    18.5,
+                    0.0
                   ]
                 ],
-                "ACHRES51",
+                "ENTRES51",
                 [
                   "literal",
                   [
-                    35.3,
-                    34.3
+                    18.75,
+                    0.0
                   ]
                 ],
                 "ACHRES61",
                 [
                   "literal",
                   [
-                    39.2,
-                    34.3
+                    -12.0,
+                    -9.5
                   ]
                 ],
                 "ACHRES71",
                 [
                   "literal",
                   [
-                    35.3,
-                    34.3
+                    -8.0,
+                    -9.5
                   ]
                 ],
-                "FSHRES51",
+                "ACHRES51",
                 [
                   "literal",
                   [
-                    39.1,
-                    -19.2
+                    -12.0,
+                    -9.5
                   ]
                 ],
                 "FSHRES61",
                 [
                   "literal",
                   [
-                    41.6,
-                    -19.2
+                    -19.5,
+                    7.5
                   ]
                 ],
                 "FSHRES71",
                 [
                   "literal",
                   [
-                    39.1,
-                    -19.2
+                    -15.0,
+                    7.5
                   ]
                 ],
-                "CTYARE51",
+                "FSHRES51",
                 [
                   "literal",
                   [
-                    -33.7,
-                    30.1
+                    -19.75,
+                    7.5
                   ]
                 ],
                 "CTYARE71",
                 [
                   "literal",
                   [
-                    -38.3,
-                    30.1
+                    14.5,
+                    -11.25
                   ]
                 ],
-                "INFARE51",
+                "CTYARE51",
                 [
                   "literal",
                   [
-                    41.6,
-                    5.6
+                    14.75,
+                    -11.25
                   ]
                 ],
                 "RSRDEF51",
                 [
                   "literal",
                   [
-                    -37.4,
-                    -14.6
+                    12.75,
+                    0.0
+                  ]
+                ],
+                "INFARE51",
+                [
+                  "literal",
+                  [
+                    -26.25,
+                    0.0
                   ]
                 ],
                 "ESSARE01",
@@ -5894,7 +6083,7 @@
                   "literal",
                   [
                     0.0,
-                    14.2
+                    -4.75
                   ]
                 ],
                 "PSSARE01",
@@ -5902,7 +6091,15 @@
                   "literal",
                   [
                     0.0,
-                    14.2
+                    -4.75
+                  ]
+                ],
+                "DWRTPT51",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    15.0
                   ]
                 ],
                 [
@@ -5917,137 +6114,211 @@
             }
           },
           {
-            "id": "FAIRWY_RESTRICTION",
+            "id": "SIGN_point_13",
+            "paint": {
+              "icon-opacity": [
+                "step",
+                [
+                  "zoom"
+                ],
+                0,
+                16,
+                1
+              ]
+            },
             "type": "symbol",
             "source": "src_senc",
-            "source-layer": "FAIRWY",
+            "source-layer": "SIGN",
             "filter": [
               "all",
               [
-                "==",
-                "$type",
-                "Polygon"
+                "in",
+                "SY",
+                "TSSLPT51",
+                "RCTLPT52",
+                "TWRTPT53",
+                "TWRTPT52",
+                "DWRUTE51"
               ],
               [
-                "has",
-                "RS"
+                "==",
+                "_SZ",
+                16
               ]
             ],
             "layout": {
               "icon-image": [
                 "get",
-                "RS"
+                "SY"
               ],
               "icon-anchor": "center",
               "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
+              "icon-rotate": [
+                "get",
+                "ORIENT"
+              ],
+              "icon-rotation-alignment": "map",
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "SIGN_point_14",
+            "paint": {
+              "icon-opacity": [
+                "step",
+                [
+                  "zoom"
+                ],
+                0,
+                16,
+                1
+              ]
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "SIGN",
+            "filter": [
+              "all",
+              [
+                "!in",
+                "SY",
+                "TSSLPT51",
+                "RCTLPT52",
+                "TWRTPT53",
+                "TWRTPT52",
+                "DWRUTE51"
+              ],
+              [
+                "==",
+                "_SZ",
+                16
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "SY"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
               "icon-offset": [
                 "match",
                 [
                   "get",
-                  "RS"
+                  "SY"
                 ],
-                "ENTRES51",
+                "TSSCRS51",
                 [
                   "literal",
                   [
-                    -37.6,
-                    -14.3
+                    15.25,
+                    -11.25
                   ]
                 ],
                 "ENTRES61",
                 [
                   "literal",
                   [
-                    -37.6,
-                    -13.8
+                    15.75,
+                    0.25
                   ]
                 ],
                 "ENTRES71",
                 [
                   "literal",
                   [
-                    -42.1,
-                    -14.3
+                    18.5,
+                    0.0
                   ]
                 ],
-                "ACHRES51",
+                "ENTRES51",
                 [
                   "literal",
                   [
-                    35.3,
-                    34.3
+                    18.75,
+                    0.0
                   ]
                 ],
                 "ACHRES61",
                 [
                   "literal",
                   [
-                    39.2,
-                    34.3
+                    -12.0,
+                    -9.5
                   ]
                 ],
                 "ACHRES71",
                 [
                   "literal",
                   [
-                    35.3,
-                    34.3
+                    -8.0,
+                    -9.5
                   ]
                 ],
-                "FSHRES51",
+                "ACHRES51",
                 [
                   "literal",
                   [
-                    39.1,
-                    -19.2
+                    -12.0,
+                    -9.5
                   ]
                 ],
                 "FSHRES61",
                 [
                   "literal",
                   [
-                    41.6,
-                    -19.2
+                    -19.5,
+                    7.5
                   ]
                 ],
                 "FSHRES71",
                 [
                   "literal",
                   [
-                    39.1,
-                    -19.2
+                    -15.0,
+                    7.5
                   ]
                 ],
-                "CTYARE51",
+                "FSHRES51",
                 [
                   "literal",
                   [
-                    -33.7,
-                    30.1
+                    -19.75,
+                    7.5
                   ]
                 ],
                 "CTYARE71",
                 [
                   "literal",
                   [
-                    -38.3,
-                    30.1
+                    14.5,
+                    -11.25
                   ]
                 ],
-                "INFARE51",
+                "CTYARE51",
                 [
                   "literal",
                   [
-                    41.6,
-                    5.6
+                    14.75,
+                    -11.25
                   ]
                 ],
                 "RSRDEF51",
                 [
                   "literal",
                   [
-                    -37.4,
-                    -14.6
+                    12.75,
+                    0.0
+                  ]
+                ],
+                "INFARE51",
+                [
+                  "literal",
+                  [
+                    -26.25,
+                    0.0
                   ]
                 ],
                 "ESSARE01",
@@ -6055,7 +6326,7 @@
                   "literal",
                   [
                     0.0,
-                    14.2
+                    -4.75
                   ]
                 ],
                 "PSSARE01",
@@ -6063,7 +6334,15 @@
                   "literal",
                   [
                     0.0,
-                    14.2
+                    -4.75
+                  ]
+                ],
+                "DWRTPT51",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    15.0
                   ]
                 ],
                 [
@@ -6078,137 +6357,211 @@
             }
           },
           {
-            "id": "ICNARE_RESTRICTION",
+            "id": "SIGN_point_15",
+            "paint": {
+              "icon-opacity": [
+                "step",
+                [
+                  "zoom"
+                ],
+                0,
+                17,
+                1
+              ]
+            },
             "type": "symbol",
             "source": "src_senc",
-            "source-layer": "ICNARE",
+            "source-layer": "SIGN",
             "filter": [
               "all",
               [
-                "==",
-                "$type",
-                "Polygon"
+                "in",
+                "SY",
+                "TSSLPT51",
+                "RCTLPT52",
+                "TWRTPT53",
+                "TWRTPT52",
+                "DWRUTE51"
               ],
               [
-                "has",
-                "RS"
+                "==",
+                "_SZ",
+                17
               ]
             ],
             "layout": {
               "icon-image": [
                 "get",
-                "RS"
+                "SY"
               ],
               "icon-anchor": "center",
               "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
+              "icon-rotate": [
+                "get",
+                "ORIENT"
+              ],
+              "icon-rotation-alignment": "map",
+              "symbol-placement": "point"
+            }
+          },
+          {
+            "id": "SIGN_point_16",
+            "paint": {
+              "icon-opacity": [
+                "step",
+                [
+                  "zoom"
+                ],
+                0,
+                17,
+                1
+              ]
+            },
+            "type": "symbol",
+            "source": "src_senc",
+            "source-layer": "SIGN",
+            "filter": [
+              "all",
+              [
+                "!in",
+                "SY",
+                "TSSLPT51",
+                "RCTLPT52",
+                "TWRTPT53",
+                "TWRTPT52",
+                "DWRUTE51"
+              ],
+              [
+                "==",
+                "_SZ",
+                17
+              ]
+            ],
+            "layout": {
+              "icon-image": [
+                "get",
+                "SY"
+              ],
+              "icon-anchor": "center",
+              "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
               "icon-offset": [
                 "match",
                 [
                   "get",
-                  "RS"
+                  "SY"
                 ],
-                "ENTRES51",
+                "TSSCRS51",
                 [
                   "literal",
                   [
-                    -37.6,
-                    -14.3
+                    15.25,
+                    -11.25
                   ]
                 ],
                 "ENTRES61",
                 [
                   "literal",
                   [
-                    -37.6,
-                    -13.8
+                    15.75,
+                    0.25
                   ]
                 ],
                 "ENTRES71",
                 [
                   "literal",
                   [
-                    -42.1,
-                    -14.3
+                    18.5,
+                    0.0
                   ]
                 ],
-                "ACHRES51",
+                "ENTRES51",
                 [
                   "literal",
                   [
-                    35.3,
-                    34.3
+                    18.75,
+                    0.0
                   ]
                 ],
                 "ACHRES61",
                 [
                   "literal",
                   [
-                    39.2,
-                    34.3
+                    -12.0,
+                    -9.5
                   ]
                 ],
                 "ACHRES71",
                 [
                   "literal",
                   [
-                    35.3,
-                    34.3
+                    -8.0,
+                    -9.5
                   ]
                 ],
-                "FSHRES51",
+                "ACHRES51",
                 [
                   "literal",
                   [
-                    39.1,
-                    -19.2
+                    -12.0,
+                    -9.5
                   ]
                 ],
                 "FSHRES61",
                 [
                   "literal",
                   [
-                    41.6,
-                    -19.2
+                    -19.5,
+                    7.5
                   ]
                 ],
                 "FSHRES71",
                 [
                   "literal",
                   [
-                    39.1,
-                    -19.2
+                    -15.0,
+                    7.5
                   ]
                 ],
-                "CTYARE51",
+                "FSHRES51",
                 [
                   "literal",
                   [
-                    -33.7,
-                    30.1
+                    -19.75,
+                    7.5
                   ]
                 ],
                 "CTYARE71",
                 [
                   "literal",
                   [
-                    -38.3,
-                    30.1
+                    14.5,
+                    -11.25
                   ]
                 ],
-                "INFARE51",
+                "CTYARE51",
                 [
                   "literal",
                   [
-                    41.6,
-                    5.6
+                    14.75,
+                    -11.25
                   ]
                 ],
                 "RSRDEF51",
                 [
                   "literal",
                   [
-                    -37.4,
-                    -14.6
+                    12.75,
+                    0.0
+                  ]
+                ],
+                "INFARE51",
+                [
+                  "literal",
+                  [
+                    -26.25,
+                    0.0
                   ]
                 ],
                 "ESSARE01",
@@ -6216,7 +6569,7 @@
                   "literal",
                   [
                     0.0,
-                    14.2
+                    -4.75
                   ]
                 ],
                 "PSSARE01",
@@ -6224,7 +6577,15 @@
                   "literal",
                   [
                     0.0,
-                    14.2
+                    -4.75
+                  ]
+                ],
+                "DWRTPT51",
+                [
+                  "literal",
+                  [
+                    0.0,
+                    15.0
                   ]
                 ],
                 [
@@ -6239,298 +6600,211 @@
             }
           },
           {
-            "id": "ISTZNE_RESTRICTION",
+            "id": "SIGN_point_17",
+            "paint": {
+              "icon-opacity": [
+                "step",
+                [
+                  "zoom"
+                ],
+                0,
+                18,
+                1
+              ]
+            },
             "type": "symbol",
             "source": "src_senc",
-            "source-layer": "ISTZNE",
+            "source-layer": "SIGN",
             "filter": [
               "all",
               [
-                "==",
-                "$type",
-                "Polygon"
+                "in",
+                "SY",
+                "TSSLPT51",
+                "RCTLPT52",
+                "TWRTPT53",
+                "TWRTPT52",
+                "DWRUTE51"
               ],
               [
-                "has",
-                "RS"
+                "==",
+                "_SZ",
+                18
               ]
             ],
             "layout": {
               "icon-image": [
                 "get",
-                "RS"
+                "SY"
               ],
               "icon-anchor": "center",
               "icon-allow-overlap": true,
-              "icon-offset": [
-                "match",
-                [
-                  "get",
-                  "RS"
-                ],
-                "ENTRES51",
-                [
-                  "literal",
-                  [
-                    -37.6,
-                    -14.3
-                  ]
-                ],
-                "ENTRES61",
-                [
-                  "literal",
-                  [
-                    -37.6,
-                    -13.8
-                  ]
-                ],
-                "ENTRES71",
-                [
-                  "literal",
-                  [
-                    -42.1,
-                    -14.3
-                  ]
-                ],
-                "ACHRES51",
-                [
-                  "literal",
-                  [
-                    35.3,
-                    34.3
-                  ]
-                ],
-                "ACHRES61",
-                [
-                  "literal",
-                  [
-                    39.2,
-                    34.3
-                  ]
-                ],
-                "ACHRES71",
-                [
-                  "literal",
-                  [
-                    35.3,
-                    34.3
-                  ]
-                ],
-                "FSHRES51",
-                [
-                  "literal",
-                  [
-                    39.1,
-                    -19.2
-                  ]
-                ],
-                "FSHRES61",
-                [
-                  "literal",
-                  [
-                    41.6,
-                    -19.2
-                  ]
-                ],
-                "FSHRES71",
-                [
-                  "literal",
-                  [
-                    39.1,
-                    -19.2
-                  ]
-                ],
-                "CTYARE51",
-                [
-                  "literal",
-                  [
-                    -33.7,
-                    30.1
-                  ]
-                ],
-                "CTYARE71",
-                [
-                  "literal",
-                  [
-                    -38.3,
-                    30.1
-                  ]
-                ],
-                "INFARE51",
-                [
-                  "literal",
-                  [
-                    41.6,
-                    5.6
-                  ]
-                ],
-                "RSRDEF51",
-                [
-                  "literal",
-                  [
-                    -37.4,
-                    -14.6
-                  ]
-                ],
-                "ESSARE01",
-                [
-                  "literal",
-                  [
-                    0.0,
-                    14.2
-                  ]
-                ],
-                "PSSARE01",
-                [
-                  "literal",
-                  [
-                    0.0,
-                    14.2
-                  ]
-                ],
-                [
-                  "literal",
-                  [
-                    0,
-                    0
-                  ]
-                ]
+              "icon-ignore-placement": true,
+              "icon-rotate": [
+                "get",
+                "ORIENT"
               ],
+              "icon-rotation-alignment": "map",
               "symbol-placement": "point"
             }
           },
           {
-            "id": "MARCUL_RESTRICTION",
+            "id": "SIGN_point_18",
+            "paint": {
+              "icon-opacity": [
+                "step",
+                [
+                  "zoom"
+                ],
+                0,
+                18,
+                1
+              ]
+            },
             "type": "symbol",
             "source": "src_senc",
-            "source-layer": "MARCUL",
+            "source-layer": "SIGN",
             "filter": [
               "all",
               [
-                "==",
-                "$type",
-                "Polygon"
+                "!in",
+                "SY",
+                "TSSLPT51",
+                "RCTLPT52",
+                "TWRTPT53",
+                "TWRTPT52",
+                "DWRUTE51"
               ],
               [
-                "has",
-                "RS"
+                "==",
+                "_SZ",
+                18
               ]
             ],
             "layout": {
               "icon-image": [
                 "get",
-                "RS"
+                "SY"
               ],
               "icon-anchor": "center",
               "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
               "icon-offset": [
                 "match",
                 [
                   "get",
-                  "RS"
+                  "SY"
                 ],
-                "ENTRES51",
+                "TSSCRS51",
                 [
                   "literal",
                   [
-                    -37.6,
-                    -14.3
+                    15.25,
+                    -11.25
                   ]
                 ],
                 "ENTRES61",
                 [
                   "literal",
                   [
-                    -37.6,
-                    -13.8
+                    15.75,
+                    0.25
                   ]
                 ],
                 "ENTRES71",
                 [
                   "literal",
                   [
-                    -42.1,
-                    -14.3
+                    18.5,
+                    0.0
                   ]
                 ],
-                "ACHRES51",
+                "ENTRES51",
                 [
                   "literal",
                   [
-                    35.3,
-                    34.3
+                    18.75,
+                    0.0
                   ]
                 ],
                 "ACHRES61",
                 [
                   "literal",
                   [
-                    39.2,
-                    34.3
+                    -12.0,
+                    -9.5
                   ]
                 ],
                 "ACHRES71",
                 [
                   "literal",
                   [
-                    35.3,
-                    34.3
+                    -8.0,
+                    -9.5
                   ]
                 ],
-                "FSHRES51",
+                "ACHRES51",
                 [
                   "literal",
                   [
-                    39.1,
-                    -19.2
+                    -12.0,
+                    -9.5
                   ]
                 ],
                 "FSHRES61",
                 [
                   "literal",
                   [
-                    41.6,
-                    -19.2
+                    -19.5,
+                    7.5
                   ]
                 ],
                 "FSHRES71",
                 [
                   "literal",
                   [
-                    39.1,
-                    -19.2
+                    -15.0,
+                    7.5
                   ]
                 ],
-                "CTYARE51",
+                "FSHRES51",
                 [
                   "literal",
                   [
-                    -33.7,
-                    30.1
+                    -19.75,
+                    7.5
                   ]
                 ],
                 "CTYARE71",
                 [
                   "literal",
                   [
-                    -38.3,
-                    30.1
+                    14.5,
+                    -11.25
                   ]
                 ],
-                "INFARE51",
+                "CTYARE51",
                 [
                   "literal",
                   [
-                    41.6,
-                    5.6
+                    14.75,
+                    -11.25
                   ]
                 ],
                 "RSRDEF51",
                 [
                   "literal",
                   [
-                    -37.4,
-                    -14.6
+                    12.75,
+                    0.0
+                  ]
+                ],
+                "INFARE51",
+                [
+                  "literal",
+                  [
+                    -26.25,
+                    0.0
                   ]
                 ],
                 "ESSARE01",
@@ -6538,7 +6812,7 @@
                   "literal",
                   [
                     0.0,
-                    14.2
+                    -4.75
                   ]
                 ],
                 "PSSARE01",
@@ -6546,1456 +6820,15 @@
                   "literal",
                   [
                     0.0,
-                    14.2
+                    -4.75
                   ]
                 ],
-                [
-                  "literal",
-                  [
-                    0,
-                    0
-                  ]
-                ]
-              ],
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "MIPARE_RESTRICTION",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "MIPARE",
-            "filter": [
-              "all",
-              [
-                "==",
-                "$type",
-                "Polygon"
-              ],
-              [
-                "has",
-                "RS"
-              ]
-            ],
-            "layout": {
-              "icon-image": [
-                "get",
-                "RS"
-              ],
-              "icon-anchor": "center",
-              "icon-allow-overlap": true,
-              "icon-offset": [
-                "match",
-                [
-                  "get",
-                  "RS"
-                ],
-                "ENTRES51",
-                [
-                  "literal",
-                  [
-                    -37.6,
-                    -14.3
-                  ]
-                ],
-                "ENTRES61",
-                [
-                  "literal",
-                  [
-                    -37.6,
-                    -13.8
-                  ]
-                ],
-                "ENTRES71",
-                [
-                  "literal",
-                  [
-                    -42.1,
-                    -14.3
-                  ]
-                ],
-                "ACHRES51",
-                [
-                  "literal",
-                  [
-                    35.3,
-                    34.3
-                  ]
-                ],
-                "ACHRES61",
-                [
-                  "literal",
-                  [
-                    39.2,
-                    34.3
-                  ]
-                ],
-                "ACHRES71",
-                [
-                  "literal",
-                  [
-                    35.3,
-                    34.3
-                  ]
-                ],
-                "FSHRES51",
-                [
-                  "literal",
-                  [
-                    39.1,
-                    -19.2
-                  ]
-                ],
-                "FSHRES61",
-                [
-                  "literal",
-                  [
-                    41.6,
-                    -19.2
-                  ]
-                ],
-                "FSHRES71",
-                [
-                  "literal",
-                  [
-                    39.1,
-                    -19.2
-                  ]
-                ],
-                "CTYARE51",
-                [
-                  "literal",
-                  [
-                    -33.7,
-                    30.1
-                  ]
-                ],
-                "CTYARE71",
-                [
-                  "literal",
-                  [
-                    -38.3,
-                    30.1
-                  ]
-                ],
-                "INFARE51",
-                [
-                  "literal",
-                  [
-                    41.6,
-                    5.6
-                  ]
-                ],
-                "RSRDEF51",
-                [
-                  "literal",
-                  [
-                    -37.4,
-                    -14.6
-                  ]
-                ],
-                "ESSARE01",
+                "DWRTPT51",
                 [
                   "literal",
                   [
                     0.0,
-                    14.2
-                  ]
-                ],
-                "PSSARE01",
-                [
-                  "literal",
-                  [
-                    0.0,
-                    14.2
-                  ]
-                ],
-                [
-                  "literal",
-                  [
-                    0,
-                    0
-                  ]
-                ]
-              ],
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "OSPARE_RESTRICTION",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "OSPARE",
-            "filter": [
-              "all",
-              [
-                "==",
-                "$type",
-                "Polygon"
-              ],
-              [
-                "has",
-                "RS"
-              ]
-            ],
-            "layout": {
-              "icon-image": [
-                "get",
-                "RS"
-              ],
-              "icon-anchor": "center",
-              "icon-allow-overlap": true,
-              "icon-offset": [
-                "match",
-                [
-                  "get",
-                  "RS"
-                ],
-                "ENTRES51",
-                [
-                  "literal",
-                  [
-                    -37.6,
-                    -14.3
-                  ]
-                ],
-                "ENTRES61",
-                [
-                  "literal",
-                  [
-                    -37.6,
-                    -13.8
-                  ]
-                ],
-                "ENTRES71",
-                [
-                  "literal",
-                  [
-                    -42.1,
-                    -14.3
-                  ]
-                ],
-                "ACHRES51",
-                [
-                  "literal",
-                  [
-                    35.3,
-                    34.3
-                  ]
-                ],
-                "ACHRES61",
-                [
-                  "literal",
-                  [
-                    39.2,
-                    34.3
-                  ]
-                ],
-                "ACHRES71",
-                [
-                  "literal",
-                  [
-                    35.3,
-                    34.3
-                  ]
-                ],
-                "FSHRES51",
-                [
-                  "literal",
-                  [
-                    39.1,
-                    -19.2
-                  ]
-                ],
-                "FSHRES61",
-                [
-                  "literal",
-                  [
-                    41.6,
-                    -19.2
-                  ]
-                ],
-                "FSHRES71",
-                [
-                  "literal",
-                  [
-                    39.1,
-                    -19.2
-                  ]
-                ],
-                "CTYARE51",
-                [
-                  "literal",
-                  [
-                    -33.7,
-                    30.1
-                  ]
-                ],
-                "CTYARE71",
-                [
-                  "literal",
-                  [
-                    -38.3,
-                    30.1
-                  ]
-                ],
-                "INFARE51",
-                [
-                  "literal",
-                  [
-                    41.6,
-                    5.6
-                  ]
-                ],
-                "RSRDEF51",
-                [
-                  "literal",
-                  [
-                    -37.4,
-                    -14.6
-                  ]
-                ],
-                "ESSARE01",
-                [
-                  "literal",
-                  [
-                    0.0,
-                    14.2
-                  ]
-                ],
-                "PSSARE01",
-                [
-                  "literal",
-                  [
-                    0.0,
-                    14.2
-                  ]
-                ],
-                [
-                  "literal",
-                  [
-                    0,
-                    0
-                  ]
-                ]
-              ],
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "PIPARE_RESTRICTION",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "PIPARE",
-            "filter": [
-              "all",
-              [
-                "==",
-                "$type",
-                "Polygon"
-              ],
-              [
-                "has",
-                "RS"
-              ]
-            ],
-            "layout": {
-              "icon-image": [
-                "get",
-                "RS"
-              ],
-              "icon-anchor": "center",
-              "icon-allow-overlap": true,
-              "icon-offset": [
-                "match",
-                [
-                  "get",
-                  "RS"
-                ],
-                "ENTRES51",
-                [
-                  "literal",
-                  [
-                    -37.6,
-                    -14.3
-                  ]
-                ],
-                "ENTRES61",
-                [
-                  "literal",
-                  [
-                    -37.6,
-                    -13.8
-                  ]
-                ],
-                "ENTRES71",
-                [
-                  "literal",
-                  [
-                    -42.1,
-                    -14.3
-                  ]
-                ],
-                "ACHRES51",
-                [
-                  "literal",
-                  [
-                    35.3,
-                    34.3
-                  ]
-                ],
-                "ACHRES61",
-                [
-                  "literal",
-                  [
-                    39.2,
-                    34.3
-                  ]
-                ],
-                "ACHRES71",
-                [
-                  "literal",
-                  [
-                    35.3,
-                    34.3
-                  ]
-                ],
-                "FSHRES51",
-                [
-                  "literal",
-                  [
-                    39.1,
-                    -19.2
-                  ]
-                ],
-                "FSHRES61",
-                [
-                  "literal",
-                  [
-                    41.6,
-                    -19.2
-                  ]
-                ],
-                "FSHRES71",
-                [
-                  "literal",
-                  [
-                    39.1,
-                    -19.2
-                  ]
-                ],
-                "CTYARE51",
-                [
-                  "literal",
-                  [
-                    -33.7,
-                    30.1
-                  ]
-                ],
-                "CTYARE71",
-                [
-                  "literal",
-                  [
-                    -38.3,
-                    30.1
-                  ]
-                ],
-                "INFARE51",
-                [
-                  "literal",
-                  [
-                    41.6,
-                    5.6
-                  ]
-                ],
-                "RSRDEF51",
-                [
-                  "literal",
-                  [
-                    -37.4,
-                    -14.6
-                  ]
-                ],
-                "ESSARE01",
-                [
-                  "literal",
-                  [
-                    0.0,
-                    14.2
-                  ]
-                ],
-                "PSSARE01",
-                [
-                  "literal",
-                  [
-                    0.0,
-                    14.2
-                  ]
-                ],
-                [
-                  "literal",
-                  [
-                    0,
-                    0
-                  ]
-                ]
-              ],
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "PRCARE_RESTRICTION",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "PRCARE",
-            "filter": [
-              "all",
-              [
-                "==",
-                "$type",
-                "Polygon"
-              ],
-              [
-                "has",
-                "RS"
-              ]
-            ],
-            "layout": {
-              "icon-image": [
-                "get",
-                "RS"
-              ],
-              "icon-anchor": "center",
-              "icon-allow-overlap": true,
-              "icon-offset": [
-                "match",
-                [
-                  "get",
-                  "RS"
-                ],
-                "ENTRES51",
-                [
-                  "literal",
-                  [
-                    -37.6,
-                    -14.3
-                  ]
-                ],
-                "ENTRES61",
-                [
-                  "literal",
-                  [
-                    -37.6,
-                    -13.8
-                  ]
-                ],
-                "ENTRES71",
-                [
-                  "literal",
-                  [
-                    -42.1,
-                    -14.3
-                  ]
-                ],
-                "ACHRES51",
-                [
-                  "literal",
-                  [
-                    35.3,
-                    34.3
-                  ]
-                ],
-                "ACHRES61",
-                [
-                  "literal",
-                  [
-                    39.2,
-                    34.3
-                  ]
-                ],
-                "ACHRES71",
-                [
-                  "literal",
-                  [
-                    35.3,
-                    34.3
-                  ]
-                ],
-                "FSHRES51",
-                [
-                  "literal",
-                  [
-                    39.1,
-                    -19.2
-                  ]
-                ],
-                "FSHRES61",
-                [
-                  "literal",
-                  [
-                    41.6,
-                    -19.2
-                  ]
-                ],
-                "FSHRES71",
-                [
-                  "literal",
-                  [
-                    39.1,
-                    -19.2
-                  ]
-                ],
-                "CTYARE51",
-                [
-                  "literal",
-                  [
-                    -33.7,
-                    30.1
-                  ]
-                ],
-                "CTYARE71",
-                [
-                  "literal",
-                  [
-                    -38.3,
-                    30.1
-                  ]
-                ],
-                "INFARE51",
-                [
-                  "literal",
-                  [
-                    41.6,
-                    5.6
-                  ]
-                ],
-                "RSRDEF51",
-                [
-                  "literal",
-                  [
-                    -37.4,
-                    -14.6
-                  ]
-                ],
-                "ESSARE01",
-                [
-                  "literal",
-                  [
-                    0.0,
-                    14.2
-                  ]
-                ],
-                "PSSARE01",
-                [
-                  "literal",
-                  [
-                    0.0,
-                    14.2
-                  ]
-                ],
-                [
-                  "literal",
-                  [
-                    0,
-                    0
-                  ]
-                ]
-              ],
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "SPLARE_RESTRICTION",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "SPLARE",
-            "filter": [
-              "all",
-              [
-                "==",
-                "$type",
-                "Polygon"
-              ],
-              [
-                "has",
-                "RS"
-              ]
-            ],
-            "layout": {
-              "icon-image": [
-                "get",
-                "RS"
-              ],
-              "icon-anchor": "center",
-              "icon-allow-overlap": true,
-              "icon-offset": [
-                "match",
-                [
-                  "get",
-                  "RS"
-                ],
-                "ENTRES51",
-                [
-                  "literal",
-                  [
-                    -37.6,
-                    -14.3
-                  ]
-                ],
-                "ENTRES61",
-                [
-                  "literal",
-                  [
-                    -37.6,
-                    -13.8
-                  ]
-                ],
-                "ENTRES71",
-                [
-                  "literal",
-                  [
-                    -42.1,
-                    -14.3
-                  ]
-                ],
-                "ACHRES51",
-                [
-                  "literal",
-                  [
-                    35.3,
-                    34.3
-                  ]
-                ],
-                "ACHRES61",
-                [
-                  "literal",
-                  [
-                    39.2,
-                    34.3
-                  ]
-                ],
-                "ACHRES71",
-                [
-                  "literal",
-                  [
-                    35.3,
-                    34.3
-                  ]
-                ],
-                "FSHRES51",
-                [
-                  "literal",
-                  [
-                    39.1,
-                    -19.2
-                  ]
-                ],
-                "FSHRES61",
-                [
-                  "literal",
-                  [
-                    41.6,
-                    -19.2
-                  ]
-                ],
-                "FSHRES71",
-                [
-                  "literal",
-                  [
-                    39.1,
-                    -19.2
-                  ]
-                ],
-                "CTYARE51",
-                [
-                  "literal",
-                  [
-                    -33.7,
-                    30.1
-                  ]
-                ],
-                "CTYARE71",
-                [
-                  "literal",
-                  [
-                    -38.3,
-                    30.1
-                  ]
-                ],
-                "INFARE51",
-                [
-                  "literal",
-                  [
-                    41.6,
-                    5.6
-                  ]
-                ],
-                "RSRDEF51",
-                [
-                  "literal",
-                  [
-                    -37.4,
-                    -14.6
-                  ]
-                ],
-                "ESSARE01",
-                [
-                  "literal",
-                  [
-                    0.0,
-                    14.2
-                  ]
-                ],
-                "PSSARE01",
-                [
-                  "literal",
-                  [
-                    0.0,
-                    14.2
-                  ]
-                ],
-                [
-                  "literal",
-                  [
-                    0,
-                    0
-                  ]
-                ]
-              ],
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "SUBTLN_RESTRICTION",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "SUBTLN",
-            "filter": [
-              "all",
-              [
-                "==",
-                "$type",
-                "Polygon"
-              ],
-              [
-                "has",
-                "RS"
-              ]
-            ],
-            "layout": {
-              "icon-image": [
-                "get",
-                "RS"
-              ],
-              "icon-anchor": "center",
-              "icon-allow-overlap": true,
-              "icon-offset": [
-                "match",
-                [
-                  "get",
-                  "RS"
-                ],
-                "ENTRES51",
-                [
-                  "literal",
-                  [
-                    -37.6,
-                    -14.3
-                  ]
-                ],
-                "ENTRES61",
-                [
-                  "literal",
-                  [
-                    -37.6,
-                    -13.8
-                  ]
-                ],
-                "ENTRES71",
-                [
-                  "literal",
-                  [
-                    -42.1,
-                    -14.3
-                  ]
-                ],
-                "ACHRES51",
-                [
-                  "literal",
-                  [
-                    35.3,
-                    34.3
-                  ]
-                ],
-                "ACHRES61",
-                [
-                  "literal",
-                  [
-                    39.2,
-                    34.3
-                  ]
-                ],
-                "ACHRES71",
-                [
-                  "literal",
-                  [
-                    35.3,
-                    34.3
-                  ]
-                ],
-                "FSHRES51",
-                [
-                  "literal",
-                  [
-                    39.1,
-                    -19.2
-                  ]
-                ],
-                "FSHRES61",
-                [
-                  "literal",
-                  [
-                    41.6,
-                    -19.2
-                  ]
-                ],
-                "FSHRES71",
-                [
-                  "literal",
-                  [
-                    39.1,
-                    -19.2
-                  ]
-                ],
-                "CTYARE51",
-                [
-                  "literal",
-                  [
-                    -33.7,
-                    30.1
-                  ]
-                ],
-                "CTYARE71",
-                [
-                  "literal",
-                  [
-                    -38.3,
-                    30.1
-                  ]
-                ],
-                "INFARE51",
-                [
-                  "literal",
-                  [
-                    41.6,
-                    5.6
-                  ]
-                ],
-                "RSRDEF51",
-                [
-                  "literal",
-                  [
-                    -37.4,
-                    -14.6
-                  ]
-                ],
-                "ESSARE01",
-                [
-                  "literal",
-                  [
-                    0.0,
-                    14.2
-                  ]
-                ],
-                "PSSARE01",
-                [
-                  "literal",
-                  [
-                    0.0,
-                    14.2
-                  ]
-                ],
-                [
-                  "literal",
-                  [
-                    0,
-                    0
-                  ]
-                ]
-              ],
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "TSSCRS_RESTRICTION",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "TSSCRS",
-            "filter": [
-              "all",
-              [
-                "==",
-                "$type",
-                "Polygon"
-              ],
-              [
-                "has",
-                "RS"
-              ]
-            ],
-            "layout": {
-              "icon-image": [
-                "get",
-                "RS"
-              ],
-              "icon-anchor": "center",
-              "icon-allow-overlap": true,
-              "icon-offset": [
-                "match",
-                [
-                  "get",
-                  "RS"
-                ],
-                "ENTRES51",
-                [
-                  "literal",
-                  [
-                    -37.6,
-                    -14.3
-                  ]
-                ],
-                "ENTRES61",
-                [
-                  "literal",
-                  [
-                    -37.6,
-                    -13.8
-                  ]
-                ],
-                "ENTRES71",
-                [
-                  "literal",
-                  [
-                    -42.1,
-                    -14.3
-                  ]
-                ],
-                "ACHRES51",
-                [
-                  "literal",
-                  [
-                    35.3,
-                    34.3
-                  ]
-                ],
-                "ACHRES61",
-                [
-                  "literal",
-                  [
-                    39.2,
-                    34.3
-                  ]
-                ],
-                "ACHRES71",
-                [
-                  "literal",
-                  [
-                    35.3,
-                    34.3
-                  ]
-                ],
-                "FSHRES51",
-                [
-                  "literal",
-                  [
-                    39.1,
-                    -19.2
-                  ]
-                ],
-                "FSHRES61",
-                [
-                  "literal",
-                  [
-                    41.6,
-                    -19.2
-                  ]
-                ],
-                "FSHRES71",
-                [
-                  "literal",
-                  [
-                    39.1,
-                    -19.2
-                  ]
-                ],
-                "CTYARE51",
-                [
-                  "literal",
-                  [
-                    -33.7,
-                    30.1
-                  ]
-                ],
-                "CTYARE71",
-                [
-                  "literal",
-                  [
-                    -38.3,
-                    30.1
-                  ]
-                ],
-                "INFARE51",
-                [
-                  "literal",
-                  [
-                    41.6,
-                    5.6
-                  ]
-                ],
-                "RSRDEF51",
-                [
-                  "literal",
-                  [
-                    -37.4,
-                    -14.6
-                  ]
-                ],
-                "ESSARE01",
-                [
-                  "literal",
-                  [
-                    0.0,
-                    14.2
-                  ]
-                ],
-                "PSSARE01",
-                [
-                  "literal",
-                  [
-                    0.0,
-                    14.2
-                  ]
-                ],
-                [
-                  "literal",
-                  [
-                    0,
-                    0
-                  ]
-                ]
-              ],
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "TSSLPT_RESTRICTION",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "TSSLPT",
-            "filter": [
-              "all",
-              [
-                "==",
-                "$type",
-                "Polygon"
-              ],
-              [
-                "has",
-                "RS"
-              ]
-            ],
-            "layout": {
-              "icon-image": [
-                "get",
-                "RS"
-              ],
-              "icon-anchor": "center",
-              "icon-allow-overlap": true,
-              "icon-offset": [
-                "match",
-                [
-                  "get",
-                  "RS"
-                ],
-                "ENTRES51",
-                [
-                  "literal",
-                  [
-                    -37.6,
-                    -14.3
-                  ]
-                ],
-                "ENTRES61",
-                [
-                  "literal",
-                  [
-                    -37.6,
-                    -13.8
-                  ]
-                ],
-                "ENTRES71",
-                [
-                  "literal",
-                  [
-                    -42.1,
-                    -14.3
-                  ]
-                ],
-                "ACHRES51",
-                [
-                  "literal",
-                  [
-                    35.3,
-                    34.3
-                  ]
-                ],
-                "ACHRES61",
-                [
-                  "literal",
-                  [
-                    39.2,
-                    34.3
-                  ]
-                ],
-                "ACHRES71",
-                [
-                  "literal",
-                  [
-                    35.3,
-                    34.3
-                  ]
-                ],
-                "FSHRES51",
-                [
-                  "literal",
-                  [
-                    39.1,
-                    -19.2
-                  ]
-                ],
-                "FSHRES61",
-                [
-                  "literal",
-                  [
-                    41.6,
-                    -19.2
-                  ]
-                ],
-                "FSHRES71",
-                [
-                  "literal",
-                  [
-                    39.1,
-                    -19.2
-                  ]
-                ],
-                "CTYARE51",
-                [
-                  "literal",
-                  [
-                    -33.7,
-                    30.1
-                  ]
-                ],
-                "CTYARE71",
-                [
-                  "literal",
-                  [
-                    -38.3,
-                    30.1
-                  ]
-                ],
-                "INFARE51",
-                [
-                  "literal",
-                  [
-                    41.6,
-                    5.6
-                  ]
-                ],
-                "RSRDEF51",
-                [
-                  "literal",
-                  [
-                    -37.4,
-                    -14.6
-                  ]
-                ],
-                "ESSARE01",
-                [
-                  "literal",
-                  [
-                    0.0,
-                    14.2
-                  ]
-                ],
-                "PSSARE01",
-                [
-                  "literal",
-                  [
-                    0.0,
-                    14.2
-                  ]
-                ],
-                [
-                  "literal",
-                  [
-                    0,
-                    0
-                  ]
-                ]
-              ],
-              "symbol-placement": "point"
-            }
-          },
-          {
-            "id": "TSSRON_RESTRICTION",
-            "type": "symbol",
-            "source": "src_senc",
-            "source-layer": "TSSRON",
-            "filter": [
-              "all",
-              [
-                "==",
-                "$type",
-                "Polygon"
-              ],
-              [
-                "has",
-                "RS"
-              ]
-            ],
-            "layout": {
-              "icon-image": [
-                "get",
-                "RS"
-              ],
-              "icon-anchor": "center",
-              "icon-allow-overlap": true,
-              "icon-offset": [
-                "match",
-                [
-                  "get",
-                  "RS"
-                ],
-                "ENTRES51",
-                [
-                  "literal",
-                  [
-                    -37.6,
-                    -14.3
-                  ]
-                ],
-                "ENTRES61",
-                [
-                  "literal",
-                  [
-                    -37.6,
-                    -13.8
-                  ]
-                ],
-                "ENTRES71",
-                [
-                  "literal",
-                  [
-                    -42.1,
-                    -14.3
-                  ]
-                ],
-                "ACHRES51",
-                [
-                  "literal",
-                  [
-                    35.3,
-                    34.3
-                  ]
-                ],
-                "ACHRES61",
-                [
-                  "literal",
-                  [
-                    39.2,
-                    34.3
-                  ]
-                ],
-                "ACHRES71",
-                [
-                  "literal",
-                  [
-                    35.3,
-                    34.3
-                  ]
-                ],
-                "FSHRES51",
-                [
-                  "literal",
-                  [
-                    39.1,
-                    -19.2
-                  ]
-                ],
-                "FSHRES61",
-                [
-                  "literal",
-                  [
-                    41.6,
-                    -19.2
-                  ]
-                ],
-                "FSHRES71",
-                [
-                  "literal",
-                  [
-                    39.1,
-                    -19.2
-                  ]
-                ],
-                "CTYARE51",
-                [
-                  "literal",
-                  [
-                    -33.7,
-                    30.1
-                  ]
-                ],
-                "CTYARE71",
-                [
-                  "literal",
-                  [
-                    -38.3,
-                    30.1
-                  ]
-                ],
-                "INFARE51",
-                [
-                  "literal",
-                  [
-                    41.6,
-                    5.6
-                  ]
-                ],
-                "RSRDEF51",
-                [
-                  "literal",
-                  [
-                    -37.4,
-                    -14.6
-                  ]
-                ],
-                "ESSARE01",
-                [
-                  "literal",
-                  [
-                    0.0,
-                    14.2
-                  ]
-                ],
-                "PSSARE01",
-                [
-                  "literal",
-                  [
-                    0.0,
-                    14.2
+                    15.0
                   ]
                 ],
                 [

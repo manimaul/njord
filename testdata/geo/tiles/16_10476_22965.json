@@ -5,7 +5,8 @@
     "TE-2",
     "TE-4",
     "TE-5",
-    "TE-6"
+    "TE-6",
+    "D32"
   ],
   "generator": "GoldenTilesTest.golden tiles",
   "source": "fixtures/US5WA22M (edition 40 update 4), fixtures/synthetic/US4ZZ01M+US5ZZ02M, libgdal ne_110_extract coastline at 110m; GDAL 3.13.1; shallow/safety/deep = 3.0/6.0/9.0",
@@ -460,6 +461,40 @@
                     [
                       4104,
                       4104
+                    ]
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "SIGN",
+            "extent": 4096,
+            "features": [
+              {
+                "type": "POINT",
+                "props": {
+                  "AGEN": 550,
+                  "FIDN": 14024909,
+                  "FIDS": 50,
+                  "GRUP": 2,
+                  "LC": "TRFCF",
+                  "LNAM": "022600D600CD0032",
+                  "NAME": "US5WA22M.000",
+                  "OBJL": 96,
+                  "PRIM": 3,
+                  "RCID": 5177,
+                  "RVER": 1,
+                  "SORDAT": "20060807",
+                  "SORIND": "US,US,reprt,L-865/06",
+                  "SY": "PRCARE12",
+                  "TXTDSC": "US5WA22C.TXT"
+                },
+                "geometry": [
+                  [
+                    [
+                      2048,
+                      2048
                     ]
                   ]
                 ]

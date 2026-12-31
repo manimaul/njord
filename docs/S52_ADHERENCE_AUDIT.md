@@ -5,7 +5,7 @@ rules (`crates/njord-symbology`), the tile encoder, the generated MapLibre style
 The MX Mariner apps, which draw the same style in their own code, are out of scope._
 
 **Status (2026-12-30):** the Critical and High findings are fixed after the audit, except that njord will not draw the zones of
-confidence (`M_QUAL`, part of H13). The fixes are decisions D21 to D32 in [`TEST_COVERAGE_AUDIT.md`](TEST_COVERAGE_AUDIT.md) §3. The findings below describe the code as it was
+confidence (`M_QUAL`, part of H13). The fixes are decisions D21 to D34 in [`TEST_COVERAGE_AUDIT.md`](TEST_COVERAGE_AUDIT.md) §3. The findings below describe the code as it was
 audited; §9 says what is done and what each fix leaves open.
 
 ## 1. Summary
@@ -163,7 +163,7 @@ Paths without a directory are under `crates/njord-symbology/src/layers/`.
   between their dashes (D28).
 - The overscale warning is a factor in the web UI, with no pattern on the chart.
 - A traffic lane narrower than its arrow on the screen has none until the user zooms in (D31), and the same goes for a restricted
-  area and its symbol (D32). S-52 draws the symbol over the limits.
+  area and its symbol (D32). S-52 draws the symbol over the limits. The signs of cautions and information follow the same rule (D34).
 - Isolated dangers in shallow water are not offered as an option; horizontal clearance is shown; heights can be in feet; a
   drying rock ledge has no `RCKLDG01` pattern.
 

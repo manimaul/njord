@@ -36,7 +36,7 @@ impl Entry {
     /// This entry's style layers for one request, ids numbered from 1.
     pub fn layers(&self, cx: &Context, depth: Depth, theme: &Theme) -> Vec<Layer> {
         let mut b = LayerBuilder::new(cx, &self.key, self.source_layer(), depth, theme);
-        self.layerable.layers(&mut b)
+        limit::split(self.source_layer(), self.layerable.layers(&mut b))
     }
 }
 

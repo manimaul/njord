@@ -21,6 +21,8 @@
 //!    so a smaller-scale chart drawn later never paints over a larger-scale one. Every
 //!    intersecting chart, eligible or not, contributes its coverage boundary to layer `PLY`,
 //!    with the prop `restricted` saying whether the chart is a restricted one.
+//!    An area that ends at the edge of its chart, or of a larger-scale one, has its real limits as lines
+//!    of the layer `LIMIT`, which the style outlines it by (`njord_symbology::layers::limit`).
 //!    Where an area of the tile has a sign, such as a lane's arrow or the symbol of a restriction, the
 //!    places of the signs are added as points of the layer `SIGN` ([`add_signs`]).
 //! 3. Where `include` is still not empty, the Natural Earth base features of the zoom's scale
@@ -37,19 +39,21 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt;
 use std::sync::Arc;
 
-use geo_types::{Geometry, MultiPolygon, Polygon, Rect};
+use geo::LinesIter;
+use geo_types::{Geometry, Line, MultiPolygon, Polygon, Rect};
 use njord_db::{ChartFeature as DbFeature, ChartInfo, Db};
 use njord_geo::geometry::{
-    boundary, difference, envelope, intersection, is_empty, is_valid, lies_in, shared_edges,
-    to_tile_pixels,
+    borders as borders_between, boundary, difference, envelope, intersection, is_empty, is_valid,
+    lies_in, outline_without, shared_edges, to_tile_pixels,
 };
 use njord_geo::{
     DirectedArea, PLACEMENT_REACH, SymbolAreas, TILE_SYSTEM, VectorTileEncoder, filter_props,
     find_base_map_scale, place_symbols,
 };
 use njord_model::{ChartFeatureInfo, IndexMap, JsonObject, Sprite};
+use njord_symbology::layers::limit;
 use njord_symbology::layers::sign::{self, Sign};
-use njord_symbology::validity::{self, add_validity};
+use njord_symbology::validity::add_validity;
 use njord_symbology::{ChartFeature, GeometryType, LayerFactory, WaterBelow, float_value};
 use serde_json::Value;
 
@@ -324,11 +328,18 @@ fn add_charts(
     let mut infos = Vec::new();
     let mut producers = BTreeSet::new();
     let mut has_signs = false;
+    let tile = include.clone();
+    let tolerance = CUT_TOLERANCE * 360.0 / f64::from(t.z).exp2();
     for chart in &inputs.charts {
         if !is_empty(&Geometry::MultiPolygon(include.clone()))
             && eligible(chart, t.z, inputs.include_restricted)
         {
             let features = inputs.features.swap_remove(&chart.name).unwrap_or_default();
+            let cuts = if info {
+                Vec::new()
+            } else {
+                cuts(&tile, &include, &chart.covr, tolerance)
+            };
             let mut waters = waters_below(&features);
             let contour = (!info)
                 .then(|| safety_contour(&features, symbology.layers.cx.config.safety_depth))
@@ -357,6 +368,15 @@ fn add_charts(
                         props: props.clone(),
                         geom: Some(geojson::Geometry::from(&clipped)),
                     });
+                }
+                if limit::CLASSES.contains(&feature.layer.as_str())
+                    && let Some(limits) = outline_without(&clipped, &cuts, tolerance)
+                {
+                    let of_limits = limit::mark(&feature.layer, &mut props);
+                    if !is_empty(&limits) {
+                        let pixels = to_tile_pixels(&limits, t.x, t.y, t.z, &TILE_SYSTEM);
+                        encoder.add_feature(limit::LAYER, &of_limits, &pixels);
+                    }
                 }
                 let pixels = to_tile_pixels(&clipped, t.x, t.y, t.z, &TILE_SYSTEM);
                 encoder.add_feature(&feature.layer, &props, &pixels);
@@ -395,6 +415,41 @@ fn add_charts(
     })
 }
 
+/// How far from a chart's edge an area's edge still lies along it, as a part of the tile: half a unit of the
+/// tile's own coordinates, which no zoom shows.
+const CUT_TOLERANCE: f64 = 0.5 / 4096.0;
+
+/// The lines in a tile where the areas of a chart end without being at their limits: the edge of its coverage
+/// `covr`, and that of the larger-scale charts, which bounds the part of the tile that is left for it
+/// (`include`). The bounds of the tile itself (`tile`) are not among them, because they are out of sight.
+fn cuts(tile: &MultiPolygon, include: &MultiPolygon, covr: &Geometry, tolerance: f64) -> Vec<Line> {
+    let Some(bounds) = envelope(&Geometry::MultiPolygon(tile.clone())) else {
+        return Vec::new();
+    };
+    let (min, max) = (bounds.min(), bounds.max());
+    let on_bounds = |line: &Line| {
+        let along = |a: f64, b: f64, side: f64| {
+            (a - side).abs() <= tolerance && (b - side).abs() <= tolerance
+        };
+        let (a, b) = (line.start, line.end);
+        [min.x, max.x].iter().any(|side| along(a.x, b.x, *side))
+            || [min.y, max.y].iter().any(|side| along(a.y, b.y, *side))
+    };
+    let in_tile = |line: &Line| {
+        let (a, b) = (line.start, line.end);
+        a.x.min(b.x) <= max.x
+            && a.x.max(b.x) >= min.x
+            && a.y.min(b.y) <= max.y
+            && a.y.max(b.y) >= min.y
+    };
+    let edges =
+        |areas: &MultiPolygon| -> Vec<Line> { areas.lines_iter().filter(in_tile).collect() };
+    let mut cuts = edges(include);
+    cuts.retain(|line| !on_bounds(line));
+    cuts.extend(multi_polygon(covr).iter().flat_map(edges));
+    cuts
+}
+
 /// The least distance in screen pixels between two of the same arrow in neighboring tiles.
 const ARROW_SPACING: f64 = 128.0;
 /// The same for the upright signs, whose areas are seldom as narrow as a lane.
@@ -409,8 +464,8 @@ const SIGN_ZOOMS: u32 = 4;
 /// be whole, so `inputs` holds those of the neighboring tiles too. As in [`add_charts`], a chart draws only
 /// where no larger-scale one does.
 ///
-/// Areas with the same sign share it where they meet, whatever their class or chart, unless they are there at
-/// other dates: the style hides a sign with its area.
+/// Areas with the same sign can share it where they meet ([`Sign::group`]). It is then on one side of the line
+/// between them when both are of one chart, whose areas are each outlined.
 ///
 /// An area too narrow for its sign has one that is shown when the tile is stretched, because a region archive
 /// has no tiles deeper than the zoom of the chart.
@@ -425,14 +480,18 @@ fn add_signs(
     let mut include = MultiPolygon(vec![sign_window(t)]);
     // The props of each area that has a sign.
     let mut areas: Vec<JsonObject> = Vec::new();
-    // By sign and dates, in the same order in every tile. Each area is with its index in `areas`.
+    // By sign and what can share it, in the same order in every tile. Each area is with its index in `areas`.
     let mut signs: BTreeMap<(Sign, String), Vec<(usize, DirectedArea)>> = BTreeMap::new();
+    // The borders between outlined areas of one chart that share a sign, by the same.
+    let mut borders: BTreeMap<(Sign, String), Vec<Line>> = BTreeMap::new();
     for chart in &inputs.charts {
-        for feature in inputs.features.swap_remove(&chart.name).unwrap_or_default() {
+        let features = inputs.features.swap_remove(&chart.name).unwrap_or_default();
+        let mut outlined: BTreeMap<(Sign, String), Vec<&Geometry>> = BTreeMap::new();
+        for feature in &features {
             let Some(geometry) = &feature.geometry else {
                 continue;
             };
-            let mut props = symbolized(symbology, &feature, WaterBelow::default())?;
+            let mut props = symbolized(symbology, feature, WaterBelow::default())?;
             let own = sign::of(&feature.layer, &props);
             if own.is_empty() {
                 continue;
@@ -442,18 +501,33 @@ fn add_signs(
             let Some(area) = multi_polygon(&pixels) else {
                 continue;
             };
-            let dates = validity::key(&props);
             for sign in own {
                 let bearing = float_value(&props, "ORIENT").filter(|_| sign.is_turned());
                 let directed = DirectedArea {
                     area: area.clone(),
                     bearing: bearing.map_or(0.0, f64::from),
                 };
-                let of_sign = signs.entry((sign, dates.clone())).or_default();
+                let key = (sign, sign.group(&feature.layer, &props));
+                // The parts of a route are one route.
+                if !sign.is_turned() && limit::CLASSES.contains(&feature.layer.as_str()) {
+                    outlined.entry(key.clone()).or_default().push(geometry);
+                }
+                let of_sign = signs.entry(key).or_default();
                 of_sign.push((areas.len(), directed));
             }
             props.insert("NAME".into(), Value::String(chart.name.clone()));
             areas.push(props);
+        }
+        for (key, areas) in outlined {
+            let lines = Geometry::MultiLineString(borders_between(&areas));
+            if !is_empty(&lines) {
+                let visible = intersection(&lines, &include);
+                let pixels = to_tile_pixels(&visible, t.x, t.y, t.z, &TILE_SYSTEM);
+                borders
+                    .entry(key)
+                    .or_default()
+                    .extend(line_segments(&pixels));
+            }
         }
         if let Some(rest) = multi_polygon(&chart.covr).and_then(|c| difference(&include, &c)) {
             include = rest;
@@ -461,7 +535,9 @@ fn add_signs(
     }
     let (kinds, symbols): (Vec<_>, Vec<_>) = signs
         .into_iter()
-        .map(|((sign, _), of_sign)| {
+        .map(|(key, of_sign)| {
+            let borders = borders.remove(&key).unwrap_or_default();
+            let sign = key.0;
             let (indexes, areas): (Vec<_>, Vec<_>) = of_sign.into_iter().unzip();
             let [width, height] = sign.size().map(f64::from);
             let spacing = if sign.is_turned() {
@@ -474,6 +550,7 @@ fn add_signs(
                 height,
                 spacing,
                 areas,
+                borders,
             };
             ((sign, indexes), symbol)
         })
@@ -619,6 +696,15 @@ fn geometry_type(g: &Geometry) -> GeometryType {
     }
 }
 
+/// The segments of a line or lines; none of any other geometry.
+fn line_segments(g: &Geometry) -> Vec<Line> {
+    match g {
+        Geometry::LineString(line) => line.lines().collect(),
+        Geometry::MultiLineString(lines) => lines.iter().flat_map(|l| l.lines()).collect(),
+        _ => Vec::new(),
+    }
+}
+
 fn multi_polygon(g: &Geometry) -> Option<MultiPolygon> {
     match g {
         Geometry::Polygon(p) => Some(MultiPolygon(vec![p.clone()])),
@@ -753,6 +839,12 @@ mod tests {
     /// The signs of the areas in `charts`, which are in order of scale, in tile 0/0/0: the symbol of each and
     /// the name of the chart it is from.
     fn signs(charts: Vec<(&str, Geometry, Vec<DbFeature>)>) -> Vec<(String, String)> {
+        let points = sign_points(charts).into_iter();
+        points.map(|(symbol, chart, _)| (symbol, chart)).collect()
+    }
+
+    /// The same with the column of each sign, in tile pixels.
+    fn sign_points(charts: Vec<(&str, Geometry, Vec<DbFeature>)>) -> Vec<(String, String, f64)> {
         let inputs = ChartInputs {
             charts: charts
                 .iter()
@@ -784,13 +876,14 @@ mod tests {
             .map(|f| {
                 assert_eq!(f["type"], "POINT");
                 let prop = |key: &str| f["props"][key].as_str().unwrap().to_owned();
-                (prop("SY"), prop("NAME"))
+                let x = f["geometry"][0][0][0].as_f64().unwrap();
+                (prop("SY"), prop("NAME"), x)
             })
             .collect()
     }
 
     fn rect(x0: f64, x1: f64) -> Geometry {
-        Geometry::Rect(Rect::new((x0, -40.0), (x1, 40.0)))
+        Geometry::Polygon(Rect::new((x0, -40.0), (x1, 40.0)).to_polygon())
     }
 
     /// A lane on two neighboring charts has one arrow, and a smaller-scale chart below them adds none of its
@@ -868,6 +961,25 @@ mod tests {
         );
     }
 
+    /// Neighbors on one chart are outlined each, so the sign they share is beside the line between them. The
+    /// parts of one area on two charts have no line there.
+    #[test]
+    fn a_shared_sign_is_not_on_the_line_between_two_areas() {
+        let caution = |x0, x1| feature("CTNARE", rect(x0, x1), json!({"INFORM": "Shoal"}));
+        let from_the_line = |charts| {
+            let found = sign_points(charts);
+            assert_eq!(found.len(), 1, "{found:?}");
+            (found[0].2 - 2048.0).abs()
+        };
+        let one = vec![caution(-30.0, 0.0), caution(0.0, 30.0)];
+        assert!(from_the_line(vec![("ONE", rect(-90.0, 90.0), one)]) > 80.0);
+        let two = vec![
+            ("WEST", rect(-90.0, 0.0), vec![caution(-30.0, 0.0)]),
+            ("EAST", rect(0.0, 90.0), vec![caution(0.0, 30.0)]),
+        ];
+        assert!(from_the_line(two) < 80.0);
+    }
+
     /// The safety contour (safety depth 6 m) is the border of the first water that is deep enough, here
     /// 9.1 m because the chart has no 6 m contour, with a dredged area and an area without a DRVAL1 on
     /// its shallow side. Neither the border between two shallow areas nor the shore is part of it.
@@ -891,5 +1003,66 @@ mod tests {
         // Water as deep as the safety depth is safe.
         assert!(safety_contour(&features[..3], 5.4).is_some());
         assert!(safety_contour(&features[..2], 6.0).is_none());
+    }
+
+    /// A cable area that goes on in the next chart, and one of a smaller-scale chart that goes on under both, are
+    /// not outlined along the edges of the charts. One that ends before them keeps its own outline.
+    #[test]
+    fn an_area_has_no_limit_at_the_edge_of_a_chart() {
+        let area = |x0, x1| {
+            let bounds = Rect::new((x0, -20.0), (x1, 20.0)).to_polygon();
+            feature("CBLARE", bounds.into(), json!({}))
+        };
+        let charts = [
+            ("EAST", rect(0.0, 30.0), vec![area(0.0, 14.0)]),
+            (
+                "WEST",
+                rect(-30.0, 0.0),
+                vec![area(-14.0, 0.0), area(-25.0, -20.0)],
+            ),
+            ("SMALL", rect(-60.0, 60.0), vec![area(20.0, 45.0)]),
+        ];
+        let inputs = ChartInputs {
+            charts: charts
+                .iter()
+                .map(|(name, covr, _)| ChartInfo {
+                    name: (*name).into(),
+                    scale: 10_000,
+                    zoom: 0,
+                    covr: covr.clone(),
+                    restricted: false,
+                    producer: None,
+                })
+                .collect(),
+            features: charts
+                .into_iter()
+                .map(|(name, _, features)| (name.to_owned(), features))
+                .collect(),
+            include_restricted: false,
+        };
+        let t = TileXyz { z: 0, x: 0, y: 0 };
+        let drawn = add_charts(&symbology(), t, inputs, false).unwrap();
+        let view = decode_to_json(&drawn.encoder.encode()).unwrap();
+        let features = |layer: &str| {
+            let layers = view["layers"].as_array().unwrap();
+            let layer = layers.iter().find(|l| l["name"] == layer).unwrap();
+            layer["features"].as_array().unwrap().clone()
+        };
+        let areas = features("CBLARE");
+        let whole: Vec<_> = areas
+            .iter()
+            .filter(|f| f["props"]["_CUT"] != true)
+            .collect();
+        assert_eq!((areas.len(), whole.len()), (4, 1));
+        let limits = features(limit::LAYER);
+        assert_eq!(limits.len(), 3, "{limits:?}");
+        for limit in limits {
+            assert_eq!(limit["props"]["_CL"], "CBLARE");
+            assert_eq!(limit["type"], "LINESTRING", "{limit}");
+            // Three sides of a rectangle.
+            let lines = limit["geometry"].as_array().unwrap();
+            assert_eq!(lines.len(), 1, "{limit}");
+            assert_eq!(lines[0].as_array().unwrap().len(), 4, "{limit}");
+        }
     }
 }

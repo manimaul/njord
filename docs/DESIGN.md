@@ -126,7 +126,9 @@ When a tile request arrives at `/v1/tile/{z}/{x}/{y}`, `TileEncoder` assembles t
 
    The chart's safety contour is added here too, as layer `SAFCON`: the edges between its depth areas on either side of `safetyDepth`, which no S-57 object holds.
 
-   So are the signs of areas, as points of the layer `SIGN`: the arrows of routes and the symbols of restrictions, each where it fits within its area and clear of the others.
+   So are the signs of areas, as points of the layer `SIGN`: the arrows of routes, the symbols of restrictions and the marks of cautions, each where it fits within its area and clear of the others.
+
+   An area that ends at the edge of its chart, or where a larger-scale chart begins, has no limit there. Its polygon has the prop `_CUT`, and its real limits are lines of the layer `LIMIT`.
 
 7. **Base map**: For tiles with no chart coverage, `BaseFeatureDao` queries Natural Earth data (`base_features`) at the appropriate scale as a fallback.
 

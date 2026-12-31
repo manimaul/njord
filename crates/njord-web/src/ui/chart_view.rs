@@ -85,13 +85,40 @@ fn Indications() -> impl IntoView {
 
 /// The props a feature is drawn with, which are no S-57 attributes. The first six are shown apart from the
 /// attributes.
-const SKIP_KEYS: [&str; 19] = [
+const SKIP_KEYS: [&str; 21] = [
     "SY", "RS", "AP", "AC", "LC", "LP", "LS", "EA", "FR", "_LB", "_LDH", "_LDT", "_DS", "_DE",
-    "_PS", "_PE", "_WS", "_WE", "_SZ",
+    "_PS", "_PE", "_WS", "_WE", "_SZ", "_CL", "_CUT",
 ];
 
-/// The tile layer that holds the signs of areas, whatever the class of each area is.
-const SIGN_LAYER: &str = "SIGN";
+/// The tile layers that hold the signs of areas and the limits of those a chart's edge cuts, whatever the class
+/// of each area is.
+const AREA_PARTS: [&str; 2] = ["SIGN", "LIMIT"];
+
+fn is_area_part(feature: &MapFeature) -> bool {
+    let layer = feature.source_layer.as_deref();
+    layer.is_some_and(|l| AREA_PARTS.contains(&l))
+}
+
+/// Leaves out the parts of an area that is itself among the features, or of which another part is.
+fn without_repeats(features: Vec<MapFeature>) -> Vec<MapFeature> {
+    let object = |f: &MapFeature| {
+        let prop = |key: &str| f.properties.get(key).map(value_str);
+        Some((prop("NAME")?, prop("LNAM")?))
+    };
+    let whole = features.iter().filter(|f| !is_area_part(f));
+    let mut seen: Vec<_> = whole.filter_map(object).collect();
+    features
+        .into_iter()
+        .filter(|f| {
+            let Some(object) = object(f).filter(|_| is_area_part(f)) else {
+                return true;
+            };
+            let is_new = !seen.contains(&object);
+            seen.push(object);
+            is_new
+        })
+        .collect()
+}
 
 /// `JsonPrimitive.content` for a primitive (a string unquoted), JSON text otherwise.
 fn value_str(v: &Value) -> String {
@@ -128,9 +155,9 @@ fn chart_query(features: Vec<MapFeature>) -> AnyView {
                     body: view! { <ChartInfoList name=name/> }.into_any(),
                 })
                 .collect();
-            items.extend(features.into_iter().filter_map(|feature| {
+            items.extend(without_repeats(features).into_iter().filter_map(|feature| {
                 let mut layer = feature.source_layer.clone()?;
-                if layer == SIGN_LAYER {
+                if is_area_part(&feature) {
                     let code = feature.properties.get("OBJL").and_then(|v| v.as_i64());
                     let class = obj.values().find(|o| Some(i64::from(o.code)) == code);
                     layer = class.map_or(layer, |o| o.acronym.clone());

@@ -11,7 +11,7 @@ use std::collections::HashMap;
 
 use geo::algorithm::bool_ops::unary_union;
 use geo::{BooleanOps, BoundingRect, Intersects};
-use geo_types::{Coord, MultiPolygon, Point, Polygon, Rect, coord};
+use geo_types::{Coord, Line, MultiPolygon, Point, Polygon, Rect, coord};
 
 use crate::TILE_SYSTEM;
 
@@ -56,6 +56,9 @@ pub struct SymbolAreas {
     /// The least distance in screen pixels between two of these symbols in neighboring tiles, at most 512.
     pub spacing: f64,
     pub areas: Vec<DirectedArea>,
+    /// Lines within the areas that these symbols must not cross either, in tile pixels as the areas are: where
+    /// two of the areas border each other and both are outlined.
+    pub borders: Vec<Line>,
 }
 
 /// A place [`place_symbols`] found.
@@ -91,6 +94,7 @@ pub fn place_symbols(symbols: &[SymbolAreas], deeper: u32) -> Vec<Placement> {
         lanes.extend(groups.into_iter().map(|group| Lane {
             symbol,
             areas: &s.areas,
+            borders: &s.borders,
             shape: unary_union(group.members.iter().flat_map(|i| &s.areas[*i].area.0)),
             half: coord! {
                 x: s.width / 2.0 * PER_SCREEN_PIXEL + MARGIN,
@@ -129,6 +133,7 @@ struct Lane<'a> {
     symbol: usize,
     /// All of the symbol's areas.
     areas: &'a [DirectedArea],
+    borders: &'a [Line],
     /// The areas of this bearing as one shape.
     shape: MultiPolygon,
     /// Half the size of the symbol with its margin, in tile pixels.
@@ -294,7 +299,7 @@ fn candidates(lanes: &[Lane], (column, row): (i32, i32), deeper: u32) -> Vec<Can
             continue;
         }
         for stretch in &lane.shape.intersection(&bounds.to_polygon()) {
-            let outline = Outline::new(stretch, origin);
+            let outline = Outline::new(stretch, origin, lane.borders);
             let place = best_place(lane, i, &outline, &found)
                 .or_else(|| later_place(lane, i, &outline, &found, deeper));
             found.extend(place);
@@ -428,7 +433,7 @@ type Edge = (Coord, Coord);
 struct Outline {
     origin: Coord,
     edges: Vec<Edge>,
-    /// The edges that may be in each square of [`REACH`] a side, by row, from [`REACH`] beyond the tile's
+    /// The edges, and the borders, that may be in each square of [`REACH`] a side, by row, from [`REACH`] beyond the tile's
     /// top left.
     squares: Vec<Vec<Edge>>,
 }
@@ -437,7 +442,8 @@ impl Outline {
     /// The number of squares on each side: the tile's, and one more all around.
     const SIDE: usize = (TILE / REACH) as usize + 2;
 
-    fn new(stretch: &Polygon, origin: Coord) -> Outline {
+    /// `borders` are only what a symbol keeps clear of: they do not bound the stretch.
+    fn new(stretch: &Polygon, origin: Coord, borders: &[Line]) -> Outline {
         let mut outline = Outline {
             origin,
             edges: std::iter::once(stretch.exterior())
@@ -446,7 +452,8 @@ impl Outline {
                 .collect(),
             squares: vec![Vec::new(); Self::SIDE * Self::SIDE],
         };
-        for &(a, b) in &outline.edges {
+        let borders = borders.iter().map(|l| (l.start, l.end));
+        for (a, b) in outline.edges.clone().into_iter().chain(borders) {
             let ((x0, y0), (x1, y1)) = (outline.square(a), outline.square(b));
             for y in y0.min(y1)..=y0.max(y1) {
                 for x in x0.min(x1)..=x0.max(x1) {
@@ -575,6 +582,7 @@ mod tests {
             height: ARROW.1,
             spacing: SPACING,
             areas: areas.to_vec(),
+            borders: Vec::new(),
         }
     }
 
@@ -745,6 +753,7 @@ mod tests {
                     }
                 })
                 .collect(),
+            borders: Vec::new(),
         }
     }
 
@@ -753,6 +762,25 @@ mod tests {
     fn overlapping_areas_share_a_sign() {
         let areas = [[-900.0, -900.0, 900.0, 900.0], [100.0, 100.0, 400.0, 400.0]];
         assert_eq!(place_symbols(&[sign(40.0, 40.0, &areas)], 0).len(), 1);
+    }
+
+    /// Two outlined areas that border each other share a sign, which is on one side of their common limit.
+    #[test]
+    fn a_shared_sign_does_not_cross_a_border() {
+        let mut signs = sign(
+            40.0,
+            40.0,
+            &[[156.0, 0.0, 256.0, 512.0], [256.0, 0.0, 356.0, 512.0]],
+        );
+        let middle = |signs: &SymbolAreas| {
+            let found = place_symbols(std::slice::from_ref(signs), 0);
+            assert_eq!(found.len(), 1);
+            (found[0].at.x / PER_SCREEN_PIXEL - 256.0).abs()
+        };
+        assert!(middle(&signs) < 20.0);
+        let x = 256.0 * PER_SCREEN_PIXEL;
+        signs.borders = vec![Line::new((x, 0.0), (x, TILE))];
+        assert!(middle(&signs) >= 22.0);
     }
 
     /// Two different signs of one area are beside each other, and the second gives way where there is no room

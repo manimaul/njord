@@ -5,6 +5,8 @@
 //! Acronym: SPLARE
 //!
 //! Code: 131
+//!
+//! The symbol in the middle of an area is a [`sign`](crate::layers::sign).
 
 use crate::layers::prelude::*;
 use crate::layers::restriction;
@@ -22,19 +24,12 @@ impl Layerable for Splare {
     }
 
     fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {
-        vec![
-            b.area_layer_with_point_symbol(AreaPointSymbolOpts {
-                anchor: Anchor::Center,
-                icon_rotation_alignment: Some(IconRotationAlignment::Map),
+        vec![b.line_layer_with_color(
+            LINE_COLOR,
+            LineColorOpts {
+                style: LineStyle::DashLine,
                 ..Default::default()
-            }),
-            b.line_layer_with_color(
-                LINE_COLOR,
-                LineColorOpts {
-                    style: LineStyle::DashLine,
-                    ..Default::default()
-                },
-            ),
-        ]
+            },
+        )]
     }
 }

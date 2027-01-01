@@ -11,8 +11,8 @@ apps, is `docs/explorations_unimplemented/explore_auto_route_service.md` in the 
 repository.
 
 **Status (2026-12-31):** built, and measured on NOAA's Washington charts against six routes of a
-navigator. It is not deployed, and the grid is off in both environments. The values marked *judgment*
-below are the search's own.
+navigator. The router is not deployed. The grid is on in staging and off in production. The values
+marked *judgment* below are the search's own.
 
 ## The parts
 

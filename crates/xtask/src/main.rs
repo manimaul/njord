@@ -181,7 +181,7 @@ const STAGING: Environment = Environment {
     chart_max_replicas: 1,
     ingest_memory: "512Mi",
     ingest_workers: 1,
-    routing_grid: false,
+    routing_grid: true,
     enc_schedule: "0 4 * * *",
     walk_schedule: "0 5 * * *",
     priority_class: Some("njord-staging"),

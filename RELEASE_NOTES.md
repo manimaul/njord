@@ -8,7 +8,7 @@
   closes a way: elsewhere it does its best, and says how much of a route is doubtful or uncharted. It takes
   the admin signature.
   - `njord-ingest` builds the grid it searches when `enableRoutingGrid` is on, and after a chart update
-    draws only what changed. It is **off by default and in both environments**.
+    draws only what changed. It is **off by default, on in staging and off in production**.
   - The image has the new binary. Nothing runs it until `cargo xtask --execute apply router`.
 - **The fourteen high findings of the S-52 audit are fixed**, but for the zones of confidence, which are
   left out on purpose (`docs/S52_ADHERENCE_AUDIT.md`, decisions D25 to D34 in

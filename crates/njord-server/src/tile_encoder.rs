@@ -24,7 +24,10 @@
 //!    An area that ends at the edge of its chart, or of a larger-scale one, has its real limits as lines
 //!    of the layer `LIMIT`, which the style outlines it by (`njord_symbology::layers::limit`).
 //!    Where an area of the tile has a sign, such as a lane's arrow or the symbol of a restriction, the
-//!    places of the signs are added as points of the layer `SIGN` ([`add_signs`]).
+//!    places of the signs are added as points of the layer `SIGN` ([`add_signs`]). The clearances, names and
+//!    symbols that a line or area has once, wherever tiles and charts cut it, are points of the layer `LABEL`
+//!    ([`labels`](crate::labels)), and so are the names of seas and lands ([`area_names`]). Both are kept off the
+//!    dangers around, as far as they can be ([`dangers`]).
 //! 3. Where `include` is still not empty, the Natural Earth base features of the zoom's scale
 //!    inside it (not in `info` mode).
 //!
@@ -40,7 +43,7 @@ use std::fmt;
 use std::sync::Arc;
 
 use geo::LinesIter;
-use geo_types::{Geometry, Line, MultiPolygon, Polygon, Rect};
+use geo_types::{Coord, Geometry, Line, MultiPolygon, Point, Polygon, Rect, coord};
 use njord_db::{ChartFeature as DbFeature, ChartInfo, Db};
 use njord_geo::geometry::{
     borders as borders_between, boundary, difference, envelope, intersection, is_empty, is_valid,
@@ -51,11 +54,19 @@ use njord_geo::{
     find_base_map_scale, place_symbols,
 };
 use njord_model::{ChartFeatureInfo, IndexMap, JsonObject, Sprite};
+use njord_symbology::feature::CURRENT_SYMBOL;
+use njord_symbology::layers::label;
 use njord_symbology::layers::limit;
 use njord_symbology::layers::sign::{self, Sign};
+use njord_symbology::layers::soundg;
 use njord_symbology::validity::add_validity;
 use njord_symbology::{ChartFeature, GeometryType, LayerFactory, WaterBelow, float_value};
 use serde_json::Value;
+
+use crate::area_names::{self, InTile};
+use crate::dangers::{self, Kind};
+use crate::fill_patterns;
+use crate::labels;
 
 /// What the encoder reads besides the database: the style rules and the prop filter's input.
 pub struct Symbology {
@@ -183,19 +194,65 @@ async fn assemble(
         ]);
         (VectorTileEncoder::new(), include, BTreeSet::new())
     } else {
-        let charts = chart_inputs(db, t, include_restricted).await?;
+        let mut charts = chart_inputs(db, t, include_restricted).await?;
+        let whole = fill_patterns::cut_areas(db, t, &charts.features).await?;
         let sym = symbology.clone();
-        let mut drawn =
-            tokio::task::spawn_blocking(move || add_charts(&sym, t, charts, false)).await??;
-        if drawn.has_signs {
-            let areas = sign_inputs(db, t, include_restricted).await?;
-            let sym = symbology.clone();
-            drawn = tokio::task::spawn_blocking(move || {
-                add_signs(&sym, t, areas, &mut drawn.encoder)?;
-                Ok::<_, TileError>(drawn)
-            })
-            .await??;
-        }
+        let mut drawn = tokio::task::spawn_blocking(move || {
+            fill_patterns::mark(t, &mut charts.features, &whole);
+            add_charts(&sym, t, charts, false)
+        })
+        .await??;
+        let safety_depth = f64::from(symbology.layers.cx.config.safety_depth);
+        let (areas, labels, named, dangers) = tokio::try_join!(
+            async {
+                if drawn.has_signs {
+                    sign_inputs(db, t, include_restricted).await.map(Some)
+                } else {
+                    Ok(None)
+                }
+            },
+            async {
+                if drawn.has_labels {
+                    let found = labels::find(db, symbology.clone(), t, include_restricted);
+                    found.await.map(Some)
+                } else {
+                    Ok(None)
+                }
+            },
+            area_names::read(db, t, &drawn.names, include_restricted),
+            async {
+                let (reach, deepest) = if drawn.has_labels {
+                    (labels::DANGER_REACH, Some(safety_depth))
+                } else if !drawn.names.names.is_empty() {
+                    (area_names::DANGER_REACH, None)
+                } else {
+                    return Ok(dangers::Dangers::default());
+                };
+                dangers::read(db, t, reach, deepest, include_restricted).await
+            },
+        )?;
+        let sym = symbology.clone();
+        drawn = tokio::task::spawn_blocking(move || {
+            let labels = labels.map_or_else(Vec::new, |found| labels::place(found, &dangers, t));
+            let signs = match areas {
+                Some(areas) => add_signs(&sym, t, areas, &labels, &mut drawn.encoder)?,
+                None => Vec::new(),
+            };
+            let names = match named {
+                Some(named) => {
+                    let symbols = drawn_dangers(&drawn.encoder);
+                    area_names::place(&sym, named, &drawn.names, signs, &dangers, &symbols, t)?
+                }
+                None => Vec::new(),
+            };
+            for (props, at) in labels.into_iter().chain(names) {
+                drawn
+                    .encoder
+                    .add_feature(label::LAYER, &props, &Geometry::Point(at));
+            }
+            Ok::<_, TileError>(drawn)
+        })
+        .await??;
         (drawn.encoder, drawn.include, drawn.producers)
     };
     let base = if is_empty(&Geometry::MultiPolygon(include.clone())) {
@@ -298,7 +355,7 @@ fn sign_window(t: TileXyz) -> Polygon {
 /// A restricted chart that is not drawn must not claim its coverage either, or the tile would
 /// have a hole where the smaller-scale public charts and the base map should show. That is why
 /// [`add_charts`] subtracts a chart's coverage under this same test.
-fn eligible(chart: &ChartInfo, z: u32, include_restricted: bool) -> bool {
+pub(crate) fn eligible(chart: &ChartInfo, z: u32, include_restricted: bool) -> bool {
     chart.zoom >= 0 && chart.zoom as i64 <= z as i64 && (include_restricted || !chart.restricted)
 }
 
@@ -313,6 +370,10 @@ struct Assembled {
     producers: BTreeSet<i32>,
     /// Whether an area with a sign is among the features.
     has_signs: bool,
+    /// Whether a line or area with a label is among the features.
+    has_labels: bool,
+    /// The names of the seas and lands among them.
+    names: InTile,
 }
 
 fn add_charts(
@@ -328,6 +389,8 @@ fn add_charts(
     let mut infos = Vec::new();
     let mut producers = BTreeSet::new();
     let mut has_signs = false;
+    let mut has_labels = false;
+    let mut names = InTile::default();
     let tile = include.clone();
     let tolerance = CUT_TOLERANCE * 360.0 / f64::from(t.z).exp2();
     for chart in &inputs.charts {
@@ -369,6 +432,13 @@ fn add_charts(
                         geom: Some(geojson::Geometry::from(&clipped)),
                     });
                 }
+                if !info && !matches!(clipped, Geometry::Point(_) | Geometry::MultiPoint(_)) {
+                    has_labels |= label::mark(&feature.layer, &mut props);
+                }
+                if !info && let Some(name) = label::mark_named(&feature.layer, &mut props) {
+                    names.names.insert(name);
+                    names.charts.insert(chart.name.clone());
+                }
                 if limit::CLASSES.contains(&feature.layer.as_str())
                     && let Some(limits) = outline_without(&clipped, &cuts, tolerance)
                 {
@@ -381,7 +451,7 @@ fn add_charts(
                 let pixels = to_tile_pixels(&clipped, t.x, t.y, t.z, &TILE_SYSTEM);
                 encoder.add_feature(&feature.layer, &props, &pixels);
                 producers.extend(chart.producer);
-                has_signs |= !sign::of(&feature.layer, &props).is_empty();
+                has_signs |= is_area(&clipped) && !sign::of(&feature.layer, &props).is_empty();
             }
             if let Some(contour) = contour.map(|c| intersection(&c, &include))
                 && !is_empty(&contour)
@@ -412,6 +482,8 @@ fn add_charts(
         infos,
         producers,
         has_signs,
+        has_labels,
+        names,
     })
 }
 
@@ -458,7 +530,15 @@ const SIGN_SPACING: f64 = 256.0;
 /// before. One more, and a sign's place, in whole tile pixels, would be too coarse.
 const SIGN_ZOOMS: u32 = 4;
 
-/// Adds the signs of the areas in the tile ([`sign`]), as points with the props of the area each is in.
+const EXTENT: f64 = TILE_SYSTEM.tile_size() as f64;
+/// Tile pixels per screen pixel, at the zoom of the tile.
+const PER_SCREEN_PIXEL: f64 = EXTENT / 512.0;
+/// Half the size in screen pixels of what is drawn at a point, such as a buoy, for want of its sprite's.
+const MARK: [f64; 2] = [16.0, 16.0];
+
+/// Adds the signs of the areas in the tile ([`sign`]), as points with the props of the area each is in, and
+/// flags the soundings that give way to one ([`make_room`]). All else of the tile has to be in `encoder`, except
+/// its `labels`, the points of [`label::LAYER`] that the names of seas and lands are not among.
 ///
 /// The signs lie within their areas and apart from each other ([`place_symbols`]). For that the areas have to
 /// be whole, so `inputs` holds those of the neighboring tiles too. As in [`add_charts`], a chart draws only
@@ -471,12 +551,15 @@ const SIGN_ZOOMS: u32 = 4;
 /// has no tiles deeper than the zoom of the chart.
 ///
 /// The points are not in `info` mode, because they are no chart objects.
+///
+/// Answers the boxes that the signs shown at the tile's own zoom take up, in tile pixels.
 fn add_signs(
     symbology: &Symbology,
     t: TileXyz,
     mut inputs: ChartInputs,
+    labels: &[(JsonObject, Point)],
     encoder: &mut VectorTileEncoder,
-) -> Result<(), TileError> {
+) -> Result<Vec<Rect>, TileError> {
     let mut include = MultiPolygon(vec![sign_window(t)]);
     // The props of each area that has a sign.
     let mut areas: Vec<JsonObject> = Vec::new();
@@ -488,7 +571,7 @@ fn add_signs(
         let features = inputs.features.swap_remove(&chart.name).unwrap_or_default();
         let mut outlined: BTreeMap<(Sign, String), Vec<&Geometry>> = BTreeMap::new();
         for feature in &features {
-            let Some(geometry) = &feature.geometry else {
+            let Some(geometry) = feature.geometry.as_ref().filter(|g| is_area(g)) else {
                 continue;
             };
             let mut props = symbolized(symbology, feature, WaterBelow::default())?;
@@ -555,14 +638,136 @@ fn add_signs(
             ((sign, indexes), symbol)
         })
         .unzip();
+    let mut boxes = Vec::new();
+    let mut swept = Vec::new();
     for place in place_symbols(&symbols, SIGN_ZOOMS) {
         let (sign, indexes) = &kinds[place.symbol];
         let mut props = areas[indexes[place.area]].clone();
         if sign.mark(&mut props, t.z, place.zooms) {
             encoder.add_feature(sign::LAYER, &props, &Geometry::Point(place.at.into()));
+            let depth = sign::swept_depth(&props);
+            swept.extend(depth.map(|depth| (place.at, depth)));
+            if place.zooms == 0 {
+                boxes.push(sign_box(*sign, place.at, depth.is_some()));
+            }
         }
     }
-    Ok(())
+    let labels: Vec<(Coord, [f64; 2])> = labels
+        .iter()
+        .filter_map(|(props, at)| Some((at.0, label::room(props)?)))
+        .collect();
+    let safety_depth = f64::from(symbology.layers.cx.config.safety_depth);
+    make_room(encoder, &swept, &labels, safety_depth);
+    Ok(boxes)
+}
+
+/// The places in tile pixels of the dangers with a symbol that the tile draws, also of one that is there before its own
+/// zoom.
+fn drawn_dangers(encoder: &VectorTileEncoder) -> Vec<(Coord, Kind)> {
+    let dangers = encoder.features().filter_map(|(layer, _, geometry)| {
+        let kind = Kind::of(layer).filter(|kind| *kind != Kind::Sounding)?;
+        match geometry {
+            Geometry::Point(at) => Some((at.0, kind)),
+            _ => None,
+        }
+    });
+    dangers.collect()
+}
+
+/// The box in tile pixels that `sign` takes up at a place, whichever way it is turned, with the text of a
+/// [swept depth](sign::swept_depth).
+fn sign_box(sign: Sign, at: Coord, is_swept: bool) -> Rect {
+    if is_swept {
+        let [across, up, down] = sign::SWEPT_ROOM.map(|v| v * PER_SCREEN_PIXEL);
+        return Rect::new(
+            at - coord! { x: across, y: up },
+            at + coord! { x: across, y: down },
+        );
+    }
+    let [width, height] = sign.size().map(f64::from);
+    let (width, height) = if sign.is_turned() {
+        (width.hypot(height), width.hypot(height))
+    } else {
+        (width, height)
+    };
+    let half = coord! { x: width, y: height } * (PER_SCREEN_PIXEL / 2.0);
+    Rect::new(at - half, at + half)
+}
+
+/// Flags the swept depths in the tile that are [clear](sign::CLEAR), and the soundings that give way to them
+/// ([`soundg::GIVES_WAY`]). `swept` holds the place and depth of each that is shown at once, `labels` the place of
+/// each clearance, name and symbol of a line or area, and [the room](label::room) it takes there.
+///
+/// The client draws a swept depth only where it meets nothing, and a sounding that gave way to one that is not
+/// drawn would be missing for nothing. So a swept depth is not clear where another symbol is in the way, a
+/// sounding that is no deeper or not below `safety_depth`, or the edge of the tile, beyond which either can be.
+fn make_room(
+    encoder: &mut VectorTileEncoder,
+    swept: &[(Coord, f64)],
+    labels: &[(Coord, [f64; 2])],
+    safety_depth: f64,
+) {
+    let mut clear = BTreeSet::new();
+    let mut giving_way = BTreeSet::new();
+    for (place, depth) in swept {
+        let meets = |at: Coord, half: [f64; 2]| {
+            let away = (at - *place) / PER_SCREEN_PIXEL;
+            sign::meets_swept_depth([away.x, away.y], half)
+        };
+        let edges = [
+            coord! { x: 0.0, y: place.y },
+            coord! { x: EXTENT, y: place.y },
+            coord! { x: place.x, y: 0.0 },
+            coord! { x: place.x, y: EXTENT },
+        ];
+        if edges.into_iter().any(|edge| meets(edge, soundg::ROOM))
+            || labels.iter().any(|(at, room)| meets(*at, *room))
+        {
+            continue;
+        }
+        let mut own = None;
+        let mut deeper = Vec::new();
+        let is_clear = encoder.features().all(|(layer, i, geometry)| {
+            let point = match geometry {
+                Geometry::Point(point) => Some(point.0),
+                _ => None,
+            };
+            match (layer, point) {
+                ("SOUNDG", Some(at)) if meets(at, soundg::ROOM) => {
+                    let sounding = encoder.property(layer, i, "METERS").and_then(Value::as_f64);
+                    deeper.push(i);
+                    sounding.is_some_and(|s| s > *depth && s > safety_depth)
+                }
+                (sign::LAYER, Some(at)) if at == *place => {
+                    own = Some(i);
+                    true
+                }
+                (sign::LAYER, Some(at)) => {
+                    let symbol = encoder.property(layer, i, "SY").and_then(Value::as_str);
+                    let is_late = encoder.property(layer, i, sign::FROM_ZOOM).is_some();
+                    is_late || !meets(at, symbol.map_or([0.0; 2], sign::room))
+                }
+                // These yield to a swept depth.
+                ("SOUNDG" | "SBDARE" | "SEAARE", _) => true,
+                // The description of a light is beside it.
+                ("LIGHTS", Some(at)) => !meets(at, [110.0, 16.0]),
+                // They have a depth too, and one that is no point has it anywhere.
+                ("OBSTRN" | "UWTROC" | "WRECKS", _) => envelope(geometry).is_none_or(|bounds| {
+                    let half = (bounds.max() - bounds.min()) / (2.0 * PER_SCREEN_PIXEL);
+                    let [width, height] = soundg::ROOM;
+                    !meets(bounds.center(), [half.x + width, half.y + height])
+                }),
+                (_, Some(at)) => !meets(at, MARK),
+                _ => true,
+            }
+        });
+        if is_clear {
+            clear.extend(own);
+            giving_way.extend(deeper);
+        }
+    }
+    encoder.flag(sign::LAYER, &clear, sign::CLEAR);
+    encoder.flag("SOUNDG", &giving_way, soundg::GIVES_WAY);
 }
 
 fn render_base_map(
@@ -659,7 +864,7 @@ fn apart(a: &Rect, b: &Rect) -> bool {
 }
 
 /// The feature's props after the symbology's `pre_tile_encode` rules and the prop filter.
-fn symbolized(
+pub(crate) fn symbolized(
     symbology: &Symbology,
     feature: &DbFeature,
     water_below: WaterBelow,
@@ -681,7 +886,8 @@ fn symbolized(
 /// Whether the symbology took a hazard for an isolated danger, the only one to show at a smaller scale than
 /// the chart gives it.
 fn is_marked_isolated(props: &JsonObject) -> bool {
-    props.get("SY").and_then(Value::as_str) == Some(Sprite::ISODGR01.as_str())
+    let symbol = props.get(CURRENT_SYMBOL).or_else(|| props.get("SY"));
+    symbol.and_then(Value::as_str) == Some(Sprite::ISODGR01.as_str())
 }
 
 fn geometry_type(g: &Geometry) -> GeometryType {
@@ -696,6 +902,10 @@ fn geometry_type(g: &Geometry) -> GeometryType {
     }
 }
 
+fn is_area(g: &Geometry) -> bool {
+    matches!(g, Geometry::Polygon(_) | Geometry::MultiPolygon(_))
+}
+
 /// The segments of a line or lines; none of any other geometry.
 fn line_segments(g: &Geometry) -> Vec<Line> {
     match g {
@@ -705,7 +915,7 @@ fn line_segments(g: &Geometry) -> Vec<Line> {
     }
 }
 
-fn multi_polygon(g: &Geometry) -> Option<MultiPolygon> {
+pub(crate) fn multi_polygon(g: &Geometry) -> Option<MultiPolygon> {
     match g {
         Geometry::Polygon(p) => Some(MultiPolygon(vec![p.clone()])),
         Geometry::MultiPolygon(mp) => Some(mp.clone()),
@@ -865,7 +1075,7 @@ mod tests {
         };
         let mut encoder = VectorTileEncoder::new();
         let t = TileXyz { z: 0, x: 0, y: 0 };
-        add_signs(&symbology(), t, inputs, &mut encoder).unwrap();
+        add_signs(&symbology(), t, inputs, &[], &mut encoder).unwrap();
         let view = decode_to_json(&encoder.encode()).unwrap();
         let layers = view["layers"].as_array().unwrap();
         let features = layers.iter().flat_map(|l| {
@@ -905,7 +1115,7 @@ mod tests {
     }
 
     /// Half a lane is too narrow for the arrow in the world tile. It has the arrow of a later zoom, from the
-    /// first that the style draws late.
+    /// first that the style draws late, and names need not go around that one.
     #[test]
     fn a_narrow_lane_has_its_arrow_later() {
         let lane = feature("TSSLPT", rect(0.0, 14.0), json!({"ORIENT": 1}));
@@ -928,12 +1138,32 @@ mod tests {
                 include_restricted: false,
             };
             let mut encoder = VectorTileEncoder::new();
-            add_signs(&symbology(), t, inputs, &mut encoder).unwrap();
+            let boxes = add_signs(&symbology(), t, inputs, &[], &mut encoder).unwrap();
             let view = decode_to_json(&encoder.encode()).unwrap();
-            view["layers"][0]["features"][0]["props"]["_SZ"].clone()
+            let arrow = &view["layers"][0]["features"][0];
+            let from = arrow["props"]["_SZ"].clone();
+            // Only what is shown now is in the way of a name.
+            assert_eq!(boxes.len(), usize::from(from.is_null()));
+            for taken in boxes {
+                let at = |i: usize| arrow["geometry"][0][0][i].as_f64().unwrap();
+                assert!((taken.center().x - at(0)).abs() <= 0.5);
+                assert!((taken.center().y - at(1)).abs() <= 0.5);
+                assert!((400.0..600.0).contains(&taken.width()), "{taken:?}");
+            }
+            from
         };
         assert_eq!(areas(0), 11);
         assert_eq!(areas(1), Value::Null);
+    }
+
+    /// The names of waters keep off the bracket of a swept depth and off the text below it.
+    #[test]
+    fn the_box_of_a_swept_depth_has_its_text() {
+        let sign = Sign::all().find(|s| s.sprite() == Sprite::SWPARE51);
+        let at = coord! { x: 1000.0, y: 1000.0 };
+        let [with, without] = [true, false].map(|is| sign_box(sign.expect("a sign"), at, is));
+        assert!(with.max().y > without.max().y + 10.0 * PER_SCREEN_PIXEL);
+        assert!(with.width() > without.width());
     }
 
     /// Areas with the same restriction share its symbol where they overlap. One with other dates has its
@@ -947,18 +1177,145 @@ mod tests {
             found.into_iter().map(|(sy, _)| sy).collect::<Vec<_>>()
         };
         let forbidden = area("RESARE", 60.0, json!({"RESTRN": [7]}));
-        let cables = area("CBLARE", 50.0, json!({"RESTRN": [7]}));
-        assert_eq!(of(vec![forbidden.clone(), cables.clone()]), ["ENTRES51"]);
+        let dredged = area("DRGARE", 50.0, json!({"RESTRN": [7]}));
+        assert_eq!(of(vec![forbidden.clone(), dredged.clone()]), ["ENTRES51"]);
         let summer = json!({"RESTRN": [7], "PERSTA": "--0401", "PEREND": "--1031"});
         assert_eq!(
             of(vec![forbidden.clone(), area("RESARE", 50.0, summer)]),
             ["ENTRES51", "ENTRES51"]
         );
-        let anchoring = area("PIPARE", 50.0, json!({"RESTRN": [1]}));
+        let anchoring = area("CBLARE", 50.0, json!({"RESTRN": [1]}));
         assert_eq!(
-            of(vec![forbidden, cables, anchoring]),
-            ["ACHRES51", "ENTRES51"]
+            of(vec![forbidden, dredged, anchoring]),
+            ["ACHRES51", "CBLARE51", "ENTRES51"]
         );
+    }
+
+    /// A swept depth is clear, and the deeper soundings by it give way, unless something else is near: a sounding
+    /// that is no deeper or dangerous, a mark, a hazard, another sign, a clearance or the edge of the tile.
+    #[test]
+    fn soundings_give_way_to_a_clear_swept_depth() {
+        let at = |x: f64, y: f64| coord! { x: x * PER_SCREEN_PIXEL, y: y * PER_SCREEN_PIXEL };
+        let place = at(256.0, 256.0);
+        // Whether the swept depth is clear, and the depths that give way.
+        let flagged = |place: Coord, others: &[(&str, Geometry, Value)]| {
+            // The labels are not in the encoder yet.
+            let (labels, others): (Vec<_>, Vec<_>) = others
+                .iter()
+                .partition(|(layer, ..)| *layer == label::LAYER);
+            let labels: Vec<(Coord, [f64; 2])> = labels
+                .iter()
+                .filter_map(|(_, geometry, props)| {
+                    let at = envelope(geometry)?.center();
+                    Some((at, label::room(props.as_object()?)?))
+                })
+                .collect();
+            let mut encoder = VectorTileEncoder::new();
+            let mut add = |layer: &str, geometry: &Geometry, props: Value| {
+                encoder.add_feature(layer, props.as_object().unwrap(), geometry);
+            };
+            for (depth, x, y) in [(13.0, 5.0, -5.0), (20.0, 60.0, 30.0), (14.0, 90.0, 0.0)] {
+                let point = Geometry::Point((place + at(x, y)).into());
+                add("SOUNDG", &point, json!({"METERS": depth}));
+            }
+            add("SBDARE", &Geometry::Point(place.into()), json!({}));
+            for (layer, geometry, props) in others {
+                add(layer, geometry, props.clone());
+            }
+            let sign = json!({"SY": "SWPARE51", "METERS": 12.0});
+            add(sign::LAYER, &Geometry::Point(place.into()), sign);
+            make_room(&mut encoder, &[(place, 12.0)], &labels, 6.0);
+            let view = decode_to_json(&encoder.encode()).unwrap();
+            let mut clear = false;
+            let mut depths = Vec::new();
+            for layer in view["layers"].as_array().unwrap() {
+                for feature in layer["features"].as_array().unwrap() {
+                    clear |= feature["props"][sign::CLEAR] == true;
+                    if feature["props"][soundg::GIVES_WAY] == true {
+                        assert_eq!(layer["name"], "SOUNDG");
+                        depths.push(feature["props"]["METERS"].as_f64().unwrap());
+                    }
+                }
+            }
+            (clear, depths)
+        };
+        let point = |x: f64, y: f64| Geometry::Point((place + at(x, y)).into());
+        let area = |x0: f64, x1: f64| {
+            let bounds = Rect::new(place + at(x0, -5.0), place + at(x1, 5.0));
+            Geometry::Polygon(bounds.to_polygon())
+        };
+        let clear = (true, vec![13.0, 20.0]);
+        assert_eq!(flagged(place, &[]), clear);
+        for (layer, geometry, props) in [
+            ("SOUNDG", point(-90.0, 0.0), json!({"METERS": 2.0})),
+            ("BOYLAT", point(80.0, 0.0), json!({})),
+            ("OBSTRN", area(-200.0, -100.0), json!({})),
+            ("DEPARE", area(-200.0, 200.0), json!({})),
+            ("SIGN", point(0.0, 80.0), json!({"SY": "ACHRES51"})),
+            (
+                "SIGN",
+                point(0.0, 20.0),
+                json!({"SY": "ACHRES51", "_SZ": 15}),
+            ),
+            (
+                "LABEL",
+                point(-150.0, 0.0),
+                json!({"_TV": true, "VERCLR": 9.1}),
+            ),
+            (
+                "LABEL",
+                point(0.0, 20.0),
+                json!({"_TV": true, "VERCLR": 9.1, "_SZ": 15}),
+            ),
+        ] {
+            let others = [(layer, geometry, props)];
+            assert_eq!(flagged(place, &others), clear, "{others:?}");
+        }
+        for (layer, geometry, props) in [
+            ("SOUNDG", point(-50.0, 0.0), json!({"METERS": 12.0})),
+            ("SOUNDG", point(-50.0, 0.0), json!({"METERS": 5.0})),
+            ("BOYLAT", point(50.0, 0.0), json!({})),
+            ("LIGHTS", point(-120.0, 0.0), json!({})),
+            ("WRECKS", point(60.0, 0.0), json!({})),
+            ("OBSTRN", area(-200.0, -60.0), json!({})),
+            ("SIGN", point(0.0, 50.0), json!({"SY": "ACHRES51"})),
+            (
+                "LABEL",
+                point(-90.0, 0.0),
+                json!({"_TV": true, "VERCLR": 9.1}),
+            ),
+        ] {
+            let others = [(layer, geometry, props)];
+            assert_eq!(flagged(place, &others), (false, vec![]), "{others:?}");
+        }
+        assert_eq!(flagged(at(60.0, 256.0), &[]), (false, vec![]));
+    }
+
+    /// Each berth has its sign, also where two border each other, and the part of one on the next chart shares
+    /// it. The points and lines of these classes have none.
+    #[test]
+    fn neighboring_berths_have_a_sign_each() {
+        let berth = |x0, x1, name| feature("ACHBRT", rect(x0, x1), json!({"OBJNAM": name}));
+        let charts = vec![
+            (
+                "WEST",
+                rect(-90.0, 0.0),
+                vec![berth(-60.0, -30.0, "A1"), berth(-30.0, 0.0, "A2")],
+            ),
+            (
+                "EAST",
+                rect(0.0, 90.0),
+                vec![berth(0.0, 10.0, "A2"), berth(10.0, 40.0, "A3")],
+            ),
+        ];
+        assert_eq!(signs(charts).len(), 3);
+        let point = Geometry::Point(point!(x: 10.0, y: 10.0));
+        let line = Geometry::LineString(vec![(0.0, 0.0), (50.0, 0.0)].into());
+        let others = vec![
+            feature("ACHBRT", point, json!({"OBJNAM": "A1"})),
+            feature("RECTRC", line, json!({"ORIENT": 90, "TRAFIC": 4})),
+        ];
+        assert!(signs(vec![("ONE", rect(-90.0, 90.0), others)]).is_empty());
     }
 
     /// Neighbors on one chart are outlined each, so the sign they share is beside the line between them. The

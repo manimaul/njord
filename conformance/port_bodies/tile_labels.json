@@ -1,0 +1,1782 @@
+{
+ "pins": "what decisions D37 and D38 change in the api_03_tiles goldens: the clearances and names of objects are points of the layer LABEL, and an object that has one is marked with the prop _PT",
+ "decisions": [
+  "D37",
+  "D38"
+ ],
+ "source": "testdata/geo/tiles, with y counted upward as these goldens have it, 2026-12-31",
+ "patches": {
+  "tile_14_2616_5742": [
+   {
+    "path": "/decoded/SEAARE/features/0/properties/_PT",
+    "value": true
+   },
+   {
+    "path": "/decoded/SEAARE/features/1/properties/_PT",
+    "value": true
+   },
+   {
+    "path": "/decoded/LABEL",
+    "value": {
+     "extent": 4096,
+     "version": 2,
+     "features": [
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "FIDN": 27766512,
+        "FIDS": 50,
+        "GRUP": 2,
+        "LNAM": "022601A7AEF00032",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Dalco Passage",
+        "PRIM": 3,
+        "RCID": 2942,
+        "RVER": 1,
+        "SCAMIN": 17999,
+        "SORDAT": "20110809",
+        "SORIND": "US,US,graph,Chart 18474",
+        "_CL": "SEAARE",
+        "_RM": 24,
+        "_SZ": 17
+       },
+       "geometry": [
+        1600,
+        2880
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "FIDN": 27766512,
+        "FIDS": 50,
+        "GRUP": 2,
+        "LNAM": "022601A7AEF00032",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Dalco Passage",
+        "PRIM": 3,
+        "RCID": 2942,
+        "RVER": 1,
+        "SCAMIN": 17999,
+        "SORDAT": "20110809",
+        "SORIND": "US,US,graph,Chart 18474",
+        "_CL": "SEAARE",
+        "_RM": 37,
+        "_SZ": 17
+       },
+       "geometry": [
+        2624,
+        2624
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "FIDN": 27766512,
+        "FIDS": 50,
+        "GRUP": 2,
+        "LNAM": "022601A7AEF00032",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Dalco Passage",
+        "PRIM": 3,
+        "RCID": 2942,
+        "RVER": 1,
+        "SCAMIN": 17999,
+        "SORDAT": "20110809",
+        "SORIND": "US,US,graph,Chart 18474",
+        "_CL": "SEAARE",
+        "_RM": 64,
+        "_SZ": 17
+       },
+       "geometry": [
+        960,
+        4032
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "FIDN": 27766512,
+        "FIDS": 50,
+        "GRUP": 2,
+        "LNAM": "022601A7AEF00032",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Dalco Passage",
+        "PRIM": 3,
+        "RCID": 2942,
+        "RVER": 1,
+        "SCAMIN": 17999,
+        "SORDAT": "20110809",
+        "SORIND": "US,US,graph,Chart 18474",
+        "_CL": "SEAARE",
+        "_RM": 72,
+        "_SZ": 16
+       },
+       "geometry": [
+        2880,
+        3392
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "FIDN": 27766512,
+        "FIDS": 50,
+        "GRUP": 2,
+        "LNAM": "022601A7AEF00032",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Dalco Passage",
+        "PRIM": 3,
+        "RCID": 2942,
+        "RVER": 1,
+        "SCAMIN": 17999,
+        "SORDAT": "20110809",
+        "SORIND": "US,US,graph,Chart 18474",
+        "_CL": "SEAARE",
+        "_RM": 8,
+        "_SZ": 16
+       },
+       "geometry": [
+        3008,
+        1728
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128
+       },
+       "geometry": [
+        3392,
+        2880
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 50,
+        "_SZ": 17
+       },
+       "geometry": [
+        960,
+        3904
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 60,
+        "_SZ": 17
+       },
+       "geometry": [
+        2496,
+        3648
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 72,
+        "_SZ": 16
+       },
+       "geometry": [
+        3904,
+        1344
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "tile_14_2619_5741": [
+   {
+    "path": "/decoded/SEAARE/features/0/properties/_PT",
+    "value": true
+   },
+   {
+    "path": "/decoded/LABEL",
+    "value": {
+     "extent": 4096,
+     "version": 2,
+     "features": [
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 15
+       },
+       "geometry": [
+        1984,
+        2112
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 17
+       },
+       "geometry": [
+        1472,
+        576
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 17
+       },
+       "geometry": [
+        2496,
+        576
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 17
+       },
+       "geometry": [
+        448,
+        1600
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 17
+       },
+       "geometry": [
+        448,
+        576
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 56,
+        "_SZ": 17
+       },
+       "geometry": [
+        3520,
+        576
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 72,
+        "_SZ": 17
+       },
+       "geometry": [
+        3520,
+        1600
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 88,
+        "_SZ": 17
+       },
+       "geometry": [
+        3520,
+        2624
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 88,
+        "_SZ": 17
+       },
+       "geometry": [
+        448,
+        2624
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "tile_14_2619_5744": [
+   {
+    "path": "/decoded/SEAARE/features/0/properties/_PT",
+    "value": true
+   },
+   {
+    "path": "/decoded/SEAARE/features/1/properties/_PT",
+    "value": true
+   },
+   {
+    "path": "/decoded/LABEL",
+    "value": {
+     "extent": 4096,
+     "version": 2,
+     "features": [
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 124,
+        "_SZ": 17
+       },
+       "geometry": [
+        3520,
+        1600
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 15
+       },
+       "geometry": [
+        1984,
+        2112
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 17
+       },
+       "geometry": [
+        1472,
+        3648
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 17
+       },
+       "geometry": [
+        2496,
+        3648
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 17
+       },
+       "geometry": [
+        3520,
+        2624
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 17
+       },
+       "geometry": [
+        3520,
+        3648
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 17
+       },
+       "geometry": [
+        448,
+        3648
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 37,
+        "_SZ": 17
+       },
+       "geometry": [
+        1856,
+        960
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 37,
+        "_SZ": 17
+       },
+       "geometry": [
+        832,
+        1984
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 89,
+        "_SZ": 17
+       },
+       "geometry": [
+        3520,
+        576
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "tile_14_2621_5745": [
+   {
+    "path": "/decoded/SEAARE/features/0/properties/_PT",
+    "value": true
+   }
+  ],
+  "tile_15_5233_11485": [
+   {
+    "path": "/decoded/SEAARE/features/0/properties/_PT",
+    "value": true
+   },
+   {
+    "path": "/decoded/SEAARE/features/1/properties/_PT",
+    "value": true
+   },
+   {
+    "path": "/decoded/LABEL",
+    "value": {
+     "extent": 4096,
+     "version": 2,
+     "features": [
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 16
+       },
+       "geometry": [
+        3520,
+        2880
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 37,
+        "_SZ": 18
+       },
+       "geometry": [
+        2624,
+        2752
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 37,
+        "_SZ": 18
+       },
+       "geometry": [
+        3648,
+        1728
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 72,
+        "_SZ": 17
+       },
+       "geometry": [
+        4032,
+        832
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 74,
+        "_SZ": 18
+       },
+       "geometry": [
+        2496,
+        3648
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 8,
+        "_SZ": 18
+       },
+       "geometry": [
+        2880,
+        1984
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "tile_15_5238_11482": [
+   {
+    "path": "/decoded/SEAARE/features/0/properties/_PT",
+    "value": true
+   },
+   {
+    "path": "/decoded/LABEL",
+    "value": {
+     "extent": 4096,
+     "version": 2,
+     "features": [
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 120,
+        "_SZ": 18
+       },
+       "geometry": [
+        448,
+        1600
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 18
+       },
+       "geometry": [
+        1472,
+        576
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 18
+       },
+       "geometry": [
+        2496,
+        576
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 18
+       },
+       "geometry": [
+        3520,
+        576
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 18
+       },
+       "geometry": [
+        448,
+        576
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128
+       },
+       "geometry": [
+        1984,
+        1472
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 40,
+        "_SZ": 18
+       },
+       "geometry": [
+        1472,
+        2240
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 40,
+        "_SZ": 18
+       },
+       "geometry": [
+        3520,
+        2240
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "tile_15_5238_11488": [
+   {
+    "path": "/decoded/SEAARE/features/0/properties/_PT",
+    "value": true
+   },
+   {
+    "path": "/decoded/LABEL",
+    "value": {
+     "extent": 4096,
+     "version": 2,
+     "features": [
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 18
+       },
+       "geometry": [
+        1472,
+        576
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 18
+       },
+       "geometry": [
+        1472,
+        3648
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 18
+       },
+       "geometry": [
+        2496,
+        576
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 18
+       },
+       "geometry": [
+        2496,
+        3648
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 18
+       },
+       "geometry": [
+        3520,
+        2624
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 18
+       },
+       "geometry": [
+        3520,
+        1600
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 18
+       },
+       "geometry": [
+        3520,
+        576
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 18
+       },
+       "geometry": [
+        3520,
+        3648
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 18
+       },
+       "geometry": [
+        448,
+        2624
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 18
+       },
+       "geometry": [
+        448,
+        1600
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 18
+       },
+       "geometry": [
+        448,
+        3648
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128
+       },
+       "geometry": [
+        1984,
+        2112
+       ]
+      },
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 37,
+        "_SZ": 18
+       },
+       "geometry": [
+        448,
+        576
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "tile_16_10467_22970": [
+   {
+    "path": "/decoded/SEAARE/features/0/properties/_PT",
+    "value": true
+   },
+   {
+    "path": "/decoded/SEAARE/features/1/properties/_PT",
+    "value": true
+   },
+   {
+    "path": "/decoded/LABEL",
+    "value": {
+     "extent": 4096,
+     "version": 2,
+     "features": [
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 17
+       },
+       "geometry": [
+        1984,
+        2112
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "tile_16_10476_22965": [
+   {
+    "path": "/decoded/SEAARE/features/0/properties/_PT",
+    "value": true
+   },
+   {
+    "path": "/decoded/LABEL",
+    "value": {
+     "extent": 4096,
+     "version": 2,
+     "features": [
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128,
+        "_SZ": 17
+       },
+       "geometry": [
+        1984,
+        2240
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "tile_16_10476_22976": [
+   {
+    "path": "/decoded/SEAARE/features/0/properties/_PT",
+    "value": true
+   },
+   {
+    "path": "/decoded/LABEL",
+    "value": {
+     "extent": 4096,
+     "version": 2,
+     "features": [
+      {
+       "type": "Point",
+       "properties": {
+        "AGEN": 550,
+        "CATSEA": 5,
+        "FIDN": 846855987,
+        "FIDS": 8527,
+        "GRUP": 2,
+        "LNAM": "02263279FF33214F",
+        "MINZ": 13,
+        "NAME": "US5WA22M.000",
+        "OBJL": 119,
+        "OBJNAM": "Commencement Bay",
+        "PRIM": 3,
+        "RCID": 2946,
+        "RVER": 3,
+        "SCAMIN": 17999,
+        "SORDAT": "20030107",
+        "SORIND": "US,US,graph,Chart 18453",
+        "_CL": "SEAARE",
+        "_RM": 128
+       },
+       "geometry": [
+        1984,
+        2112
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

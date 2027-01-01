@@ -13,6 +13,10 @@
 //!   transformation into tile pixels), implemented over [`geo`].
 //! - [`placement`]: where the symbols of areas go, without crossing the limits or each other
 //!   ([`place_symbols`]).
+//! - [`label`]: where the texts of lines and areas go, one for each whole object ([`label_places`]).
+//! - [`names`]: where the names of seas and lands go, one for each thing or far apart on a large one
+//!   ([`place_names`]).
+//! - [`pattern`]: whether an area is large enough for its fill pattern ([`FillPattern`]).
 //! - [`mvt`]: the Mapbox Vector Tile encoder, [`VectorTileEncoder`], and a decoder into a readable
 //!   JSON view ([`mvt::view`]).
 //!
@@ -44,12 +48,18 @@
 //! ```
 
 pub mod geometry;
+pub mod label;
 pub mod mvt;
+pub mod names;
+pub mod pattern;
 pub mod placement;
 pub mod tile_encoder;
 pub mod tile_system;
 
+pub use label::{Gap, LabelPlace, label_places, places_near, to_world};
 pub use mvt::VectorTileEncoder;
+pub use names::{NAME_REACH, NamePlace, NamedObject, place_names, seen_around};
+pub use pattern::FillPattern;
 pub use placement::{DirectedArea, PLACEMENT_REACH, Placement, SymbolAreas, place_symbols};
 pub use tile_encoder::{UnexpectedObject, filter_props, find_base_map_scale};
 pub use tile_system::{TILE_SYSTEM, TWEAK_ZOOM_TO_SCALE_BY, TileSystem};

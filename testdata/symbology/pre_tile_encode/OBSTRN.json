@@ -10,7 +10,8 @@
     "SY-9",
     "SY-12",
     "D19",
-    "D25"
+    "D25",
+    "D39"
   ],
   "generator": "PreTileEncodeFixtureTest.everyLayerable",
   "source": "150 cases from a recorded-read sweep over the S-57 catalogue values (shipped thresholds 3/6/9 m) plus 40 hand-written boundary cases",
@@ -64,13 +65,13 @@
         "AC": "DEPIT"
       },
       "port": {
-        "decision": "D25",
+        "decision": "D25, D39",
         "expected": {
           "AC": "DEPVS",
           "LS": "DOTT",
           "LC": "CHBLK",
-          "SY": "OBSTRN01",
-          "EA": true
+          "SY": "ISODGR01",
+          "_SY": "OBSTRN01"
         }
       }
     },
@@ -4446,14 +4447,14 @@
         "AC": "DEPIT"
       },
       "port": {
-        "decision": "D25",
+        "decision": "D25, D39",
         "expected": {
           "CATOBS": 6,
           "AP": "FOULAR01P",
           "LS": "DOTT",
           "LC": "CHBLK",
-          "SY": "OBSTRN01",
-          "EA": true
+          "SY": "ISODGR01",
+          "_SY": "OBSTRN01"
         }
       }
     },
@@ -4671,7 +4672,7 @@
         "FATHOMS_FT": 0
       },
       "port": {
-        "decision": "D25",
+        "decision": "D25, D39",
         "expected": {
           "CATOBS": 1,
           "QUASOU": [
@@ -4680,8 +4681,8 @@
           "VALSOU": 2.0,
           "LS": "DOTT",
           "LC": "CHBLK",
-          "SY": "DANGER01",
-          "EA": true,
+          "SY": "ISODGR01",
+          "_SY": "DANGER01",
           "METERS": 2.0,
           "METERS_W": 2,
           "METERS_T": 0,
@@ -5721,14 +5722,14 @@
         "AC": "DEPIT"
       },
       "port": {
-        "decision": "D25",
+        "decision": "D25, D39",
         "expected": {
           "WATLEV": 5,
           "AC": "DEPVS",
           "LS": "DOTT",
           "LC": "CHBLK",
-          "SY": "OBSTRN03",
-          "EA": true
+          "SY": "ISODGR01",
+          "_SY": "OBSTRN03"
         }
       }
     },
@@ -5768,14 +5769,14 @@
         "AC": "DEPIT"
       },
       "port": {
-        "decision": "D25",
+        "decision": "D25, D39",
         "expected": {
           "WATLEV": 1,
           "AC": "CHBRN",
           "LS": "SOLD",
           "LC": "CSTLN",
-          "SY": "OBSTRN11",
-          "EA": true
+          "SY": "ISODGR01",
+          "_SY": "OBSTRN11"
         }
       }
     }

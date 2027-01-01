@@ -5,6 +5,8 @@
 //! Acronym: PRDARE
 //!
 //! Code: 97
+//!
+//! The symbol in the middle of an area is a [`sign`](crate::layers::sign).
 
 use crate::layers::prelude::*;
 
@@ -49,7 +51,6 @@ impl Layerable for Prdare {
                     ..Default::default()
                 },
             ),
-            b.line_layer_with_pattern(LinePatternOpts::default()),
         ]
     }
 }

@@ -3,12 +3,15 @@
 use njord_model::Sprite;
 use serde_json::{Value, json};
 
+use crate::feature::CURRENT_SYMBOL;
 use crate::number::float_json;
 
 /// An icon: a fixed sprite, or the sprite named by a feature prop (`SY`, `SY2`, …).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Symbol {
     Sprite(Sprite),
+    /// [`CURRENT_SYMBOL`], and `SY` for a feature without it, as every one is in an older region archive.
+    Current,
     /// `["get", "SY"]`, or `["get", "SY<n>"]`.
     Property(Option<i32>),
 }
@@ -23,6 +26,7 @@ impl Symbol {
     pub fn property(&self) -> Value {
         match self {
             Symbol::Sprite(s) => json!(s.as_str()),
+            Symbol::Current => json!(["coalesce", ["get", CURRENT_SYMBOL], ["get", "SY"]]),
             Symbol::Property(None) => json!(["get", "SY"]),
             Symbol::Property(Some(n)) => json!(["get", format!("SY{n}")]),
         }

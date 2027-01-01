@@ -138,7 +138,7 @@ impl<'a> LayerBuilder<'a> {
     pub fn label_paint(&self, text: Color, halo: Color) -> Paint {
         Paint {
             text_color: Some(self.color_json(text)),
-            text_halo_color: Some(self.color(halo)),
+            text_halo_color: Some(self.color_json(halo)),
             text_halo_width: Some(2.5),
             ..Default::default()
         }
@@ -417,7 +417,8 @@ impl<'a> LayerBuilder<'a> {
         }
     }
 
-    /// S-52 `TX`/`TE` text, point placed, so a point, line or area each get one upright label.
+    /// S-52 `TX`/`TE` text, point placed and so upright: at a point object, in the roomiest spot of an area
+    /// in each tile, and at the first point of a line in each tile.
     ///
     /// It is unfiltered by geometry type unless `filter` is given.
     pub fn text_layer(&mut self, text_field: Value, o: TextLayerOpts) -> Layer {

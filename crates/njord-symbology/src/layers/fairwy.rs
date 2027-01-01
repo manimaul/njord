@@ -5,6 +5,8 @@
 //! Acronym: FAIRWY
 //!
 //! Code: 51
+//!
+//! The arrow in the middle of an area with a direction is a [`sign`](crate::layers::sign).
 
 use crate::layers::prelude::*;
 use crate::layers::restriction;

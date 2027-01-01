@@ -10,7 +10,8 @@
     "SY-9",
     "SY-12",
     "D19",
-    "D21"
+    "D21",
+    "D39"
   ],
   "generator": "PreTileEncodeFixtureTest.everyLayerable",
   "source": "82 cases from a recorded-read sweep over the S-57 catalogue values (shipped thresholds 3/6/9 m) plus 14 hand-written boundary cases",
@@ -487,11 +488,12 @@
         "SY": "WRECKS04"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "VALSOU": 6.1,
           "EA": true,
-          "SY": "DANGER02",
+          "SY": "WRECKS04",
+          "_SY": "DANGER02",
           "LS": "DASH",
           "LC": "CHBLK",
           "METERS": 6.099999904632568,
@@ -516,11 +518,12 @@
         "SY": "WRECKS04"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "VALSOU": 8.9,
           "EA": true,
-          "SY": "DANGER02",
+          "SY": "WRECKS04",
+          "_SY": "DANGER02",
           "LS": "DASH",
           "LC": "CHBLK",
           "METERS": 8.899999618530273,
@@ -545,11 +548,12 @@
         "SY": "WRECKS04"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "VALSOU": 9.0,
           "EA": true,
-          "SY": "DANGER02",
+          "SY": "WRECKS04",
+          "_SY": "DANGER02",
           "LS": "DASH",
           "LC": "CHBLK",
           "METERS": 9.0,
@@ -574,11 +578,12 @@
         "SY": "WRECKS04"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "VALSOU": 9.1,
           "EA": true,
-          "SY": "DANGER02",
+          "SY": "WRECKS04",
+          "_SY": "DANGER02",
           "LS": "DASH",
           "LC": "CHBLK",
           "METERS": 9.100000381469727,
@@ -603,11 +608,12 @@
         "SY": "WRECKS04"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "VALSOU": 10.0,
           "EA": true,
-          "SY": "DANGER02",
+          "SY": "WRECKS04",
+          "_SY": "DANGER02",
           "LS": "DASH",
           "LC": "CHBLK",
           "METERS": 10.0,
@@ -632,11 +638,12 @@
         "SY": "WRECKS04"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "VALSOU": 15.0,
           "EA": true,
-          "SY": "DANGER02",
+          "SY": "WRECKS04",
+          "_SY": "DANGER02",
           "LS": "DASH",
           "LC": "CHBLK",
           "METERS": 15.0,
@@ -661,11 +668,12 @@
         "SY": "WRECKS04"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "VALSOU": 100.0,
           "EA": true,
-          "SY": "DANGER02",
+          "SY": "WRECKS04",
+          "_SY": "DANGER02",
           "LS": "DASH",
           "LC": "CHBLK",
           "METERS": 100.0,
@@ -1004,12 +1012,13 @@
         "SY": "WRECKS04"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "CATWRK": 1,
           "VALSOU": 10.0,
           "EA": true,
-          "SY": "DANGER02",
+          "SY": "WRECKS04",
+          "_SY": "DANGER02",
           "LS": "DASH",
           "LC": "CHBLK",
           "METERS": 10.0,
@@ -1036,12 +1045,13 @@
         "SY": "WRECKS05"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "CATWRK": 2,
           "VALSOU": 0.0,
           "EA": true,
-          "SY": "DANGER01",
+          "SY": "WRECKS05",
+          "_SY": "DANGER01",
           "LS": "DOTT",
           "LC": "CHBLK",
           "METERS": 0.0,
@@ -1068,12 +1078,13 @@
         "SY": "WRECKS05"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "CATWRK": 2,
           "VALSOU": 3.0,
           "EA": true,
-          "SY": "DANGER01",
+          "SY": "WRECKS05",
+          "_SY": "DANGER01",
           "LS": "DOTT",
           "LC": "CHBLK",
           "METERS": 3.0,
@@ -1100,12 +1111,13 @@
         "SY": "WRECKS05"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "CATWRK": 2,
           "VALSOU": 6.0,
           "EA": true,
-          "SY": "DANGER01",
+          "SY": "WRECKS05",
+          "_SY": "DANGER01",
           "LS": "DOTT",
           "LC": "CHBLK",
           "METERS": 6.0,
@@ -1132,12 +1144,13 @@
         "SY": "WRECKS05"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "CATWRK": 2,
           "VALSOU": 10.0,
           "EA": true,
-          "SY": "DANGER02",
+          "SY": "WRECKS05",
+          "_SY": "DANGER02",
           "LS": "DASH",
           "LC": "CHBLK",
           "METERS": 10.0,
@@ -1364,12 +1377,13 @@
         "SY": "WRECKS04"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "CATWRK": 6,
           "VALSOU": 10.0,
           "EA": true,
-          "SY": "DANGER02",
+          "SY": "WRECKS04",
+          "_SY": "DANGER02",
           "LS": "DASH",
           "LC": "CHBLK",
           "METERS": 10.0,
@@ -2208,12 +2222,13 @@
         "SY": "WRECKS04"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "VALSOU": 10.0,
           "WATLEV": 1,
           "EA": true,
-          "SY": "DANGER02",
+          "SY": "WRECKS04",
+          "_SY": "DANGER02",
           "LS": "DASH",
           "LC": "CHBLK",
           "METERS": 10.0,
@@ -2240,12 +2255,13 @@
         "SY": "WRECKS04"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "VALSOU": 10.0,
           "WATLEV": 2,
           "EA": true,
-          "SY": "DANGER02",
+          "SY": "WRECKS04",
+          "_SY": "DANGER02",
           "LS": "DASH",
           "LC": "CHBLK",
           "METERS": 10.0,
@@ -2272,12 +2288,13 @@
         "SY": "WRECKS04"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "VALSOU": 10.0,
           "WATLEV": 3,
           "EA": true,
-          "SY": "DANGER02",
+          "SY": "WRECKS04",
+          "_SY": "DANGER02",
           "LS": "DASH",
           "LC": "CHBLK",
           "METERS": 10.0,
@@ -2304,12 +2321,13 @@
         "SY": "WRECKS04"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "VALSOU": 10.0,
           "WATLEV": 8,
           "EA": true,
-          "SY": "DANGER02",
+          "SY": "WRECKS04",
+          "_SY": "DANGER02",
           "LS": "DASH",
           "LC": "CHBLK",
           "METERS": 10.0,
@@ -2519,12 +2537,13 @@
         "SY": "WRECKS04"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "CATWRK": 1,
           "VALSOU": 6.1,
           "EA": true,
-          "SY": "DANGER02",
+          "SY": "WRECKS04",
+          "_SY": "DANGER02",
           "LS": "DASH",
           "LC": "CHBLK",
           "METERS": 6.099999904632568,
@@ -2607,12 +2626,13 @@
         "SY": "WRECKS04"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "WATLEV": 3,
           "VALSOU": 8.0,
           "EA": true,
-          "SY": "DANGER02",
+          "SY": "WRECKS04",
+          "_SY": "DANGER02",
           "LS": "DASH",
           "LC": "CHBLK",
           "METERS": 8.0,
@@ -2666,11 +2686,12 @@
         "SY": "WRECKS04"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "VALSOU": 6.01,
           "EA": true,
-          "SY": "DANGER02",
+          "SY": "WRECKS04",
+          "_SY": "DANGER02",
           "LS": "DASH",
           "LC": "CHBLK",
           "METERS": 6.010000228881836,

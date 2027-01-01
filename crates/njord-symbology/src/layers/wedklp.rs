@@ -5,6 +5,8 @@
 //! Acronym: WEDKLP
 //!
 //! Code: 158
+//!
+//! The symbol in the middle of an area is a [`sign`](crate::layers::sign).
 
 use crate::layers::prelude::*;
 
@@ -22,7 +24,6 @@ impl Layerable for Wedklp {
     fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {
         vec![
             b.point_layer_from_symbol(PointSymbolOpts::default()),
-            b.area_layer_with_single_symbol(AreaSingleSymbolOpts::default()),
             b.line_layer_with_color(
                 LINE_COLOR,
                 LineColorOpts {

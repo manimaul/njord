@@ -96,6 +96,9 @@ pub fn standard_layers() -> Vec<Entry> {
         Entry::new("UNSARE", unsare::Unsare),
         Entry::new("OBSTRNAREA", obstrn::ObstrnArea),
         Entry::new("WRECKSAREA", wrecks::WrecksArea),
+        // over the fills of dangers: a marine farm can also be charted as an obstruction
+        Entry::new("MARCULAREA", marcul::MarculArea),
+        Entry::new("SNDWAVAREA", sndwav::SndwavArea),
         Entry::new("DEPCNT", depcnt::Depcnt),
         Entry::new("LOKBSN", lokbsn::Lokbsn),
         Entry::new("TSSLPT", tsslpt::Tsslpt),
@@ -107,6 +110,8 @@ pub fn standard_layers() -> Vec<Entry> {
         Entry::new("TSSCRS", tsscrs::Tsscrs),
         Entry::new("TSSRON", tssron::Tssron),
         Entry::new("DWRTPT", dwrtpt::Dwrtpt),
+        // The texts of the signs, over the fills and below the labels and symbols that go first.
+        Entry::new(sign::SignTexts::KEY, sign::SignTexts),
         Entry::new("DWRTCL", dwrtcl::Dwrtcl),
         Entry::new("MIPARE", mipare::Mipare),
         Entry::new("LOGPON", logpon::Logpon),
@@ -162,6 +167,8 @@ pub fn standard_layers() -> Vec<Entry> {
         Entry::new("PONTON", ponton::Ponton),
         Entry::new("MORFAC", morfac::Morfac),
         Entry::new("BRIDGE", bridge::Bridge),
+        // of bridges and log ponds
+        Entry::new(label::LAYER, label::Symbols),
         Entry::new("CONVYR", convyr::Convyr),
         Entry::new("DAMCON", damcon::Damcon),
         Entry::new("DOCARE", docare::Docare),
@@ -189,6 +196,14 @@ pub fn standard_layers() -> Vec<Entry> {
         // low pri labels
         Entry::new("LNDARELABEL", lndare_label::LndareLabel),
         Entry::new("SEAARE", seaare::Seaare),
+        // names, under all that a mariner steers by; those with much room only over the deep soundings
+        Entry::new("AREA_NAMES", area_name::AreaNames),
+        Entry::new("SOUNDG_DEEP", soundg::SoundgDeep),
+        Entry::new("AREA_NAMES_ROOMY", area_name::RoomyAreaNames),
+        Entry::new(tunnel::TunnelNames::KEY, tunnel::TunnelNames),
+        // the depths areas are swept to, over the few soundings that give way to them
+        Entry::new(soundg::SoundgSwept::KEY, soundg::SoundgSwept),
+        Entry::new(sign::SweptDepths::KEY, sign::SweptDepths),
         // buoys and markers
         Entry::new("Generic", generic::Generic),
         Entry::new("NEWOBJ", newobj::Newobj),
@@ -236,7 +251,12 @@ pub fn standard_layers() -> Vec<Entry> {
     e.push(Entry::new("SOUNDG_SHALLOW", soundg::SoundgShallow));
     // clearance text is S-52 display-base and "important text", so it goes above everything it
     // could collide with - see clearance_label
-    for class in ["BRIDGE", "CBLOHD", "PIPOHD", "CONVYR", "CRANES", "GATCON"] {
+    e.push(Entry::new(
+        "LABEL_LATE_TH",
+        label::LateClearances(label::Label::Horizontal),
+    ));
+    e.push(Entry::new("LABEL_HORIZONTAL", label::HorizontalClearances));
+    for class in clearance_label::CLASSES {
         let label = ClearanceLabel::new(class);
         e.push(Entry::new(label.key(), label));
     }
@@ -257,9 +277,17 @@ pub fn inland_layers() -> Vec<Entry> {
     ]
 }
 
-/// Layers outside S-57: the `PLY` coverage outline.
+/// Layers outside S-57: the `PLY` coverage outline, and the vertical clearances of lines and areas, which are
+/// last to get their room before the symbols of every other layer.
 pub fn extra_layers() -> Vec<Entry> {
-    vec![Entry::new("PLY", ply::Ply)]
+    vec![
+        Entry::new("PLY", ply::Ply),
+        Entry::new(
+            "LABEL_LATE_TV",
+            label::LateClearances(label::Label::Vertical),
+        ),
+        Entry::new("LABEL_CLEARANCE", label::Clearances),
+    ]
 }
 
 /// Every registered layerable in draw order, with the config and colours the rules read.

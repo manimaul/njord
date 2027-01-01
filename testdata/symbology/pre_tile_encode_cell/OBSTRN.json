@@ -3,7 +3,8 @@
   "decisions": [
     "SY-10",
     "D19",
-    "D25"
+    "D25",
+    "D39"
   ],
   "generator": "PreTileEncodeCellFixtureTest.everyFeatureOfTheCell",
   "source": "fixtures/US5WA22M/US5WA22M.000 (edition 40, update 4) read with GDAL 3.13.1",
@@ -335,7 +336,7 @@
         "AC": "DEPMD"
       },
       "port": {
-        "decision": "D25",
+        "decision": "D25, D39",
         "expected": {
           "RCID": 1836,
           "PRIM": 3,
@@ -357,8 +358,8 @@
           "SORIND": "US,US,graph,Chart 18453",
           "LS": "DASH",
           "LC": "CHGRD",
-          "SY": "DANGER02",
-          "EA": true,
+          "SY": "FSHHAV01",
+          "_SY": "DANGER02",
           "METERS": 6.400000095367432,
           "METERS_W": 6,
           "METERS_T": 4,

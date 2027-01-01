@@ -17,7 +17,7 @@
   "data_dependent": true,
   "volatile": false,
   "port": {
-    "decision": "D23, D27, D29, D32, D34",
+    "decision": "D23, D27, D29, D32, D34, D36, D37, D38",
     "body_patch": [
       {
         "path": "/decoded/SAFCON",
@@ -169,6 +169,10 @@
             }
           ]
         }
+      },
+      {
+        "path": "/decoded/SEAARE/features/0/properties/_PT",
+        "value": true
       }
     ]
   },

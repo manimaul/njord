@@ -38,6 +38,8 @@
 pub mod proto;
 pub mod view;
 
+use std::collections::BTreeSet;
+
 use geo::Simplify;
 use geo_types::{Coord, Geometry, LineString, MultiPolygon, Polygon};
 use indexmap::IndexMap;
@@ -147,6 +149,40 @@ impl VectorTileEncoder {
         self.autoincrement += 1;
         let id = self.autoincrement;
         self.add(layer_name, attributes, normalize(valid), id);
+    }
+
+    /// The features added so far, in tile pixels: the layer of each and its index among those of that layer.
+    pub fn features(&self) -> impl Iterator<Item = (&str, usize, &Geometry)> {
+        self.layers.iter().flat_map(|(name, layer)| {
+            let features = layer.features.iter().enumerate();
+            features.map(move |(i, feature)| (name.as_str(), i, &feature.geometry))
+        })
+    }
+
+    /// The property `key` of the feature of `layer_name` with an index, as [`features`](Self::features) gives it.
+    pub fn property(&self, layer_name: &str, index: usize, key: &str) -> Option<&Value> {
+        let layer = self.layers.get(layer_name)?;
+        let key = layer.keys.get(key)?;
+        let tags = &layer.features.get(index)?.tags;
+        let tag = tags.chunks(2).find(|tag| tag[0] == *key)?;
+        layer.values.get_index(tag[1] as usize).map(|(_, (_, v))| v)
+    }
+
+    /// Sets the property `key` of the features of `layer_name` with these indexes to true. They must not have it.
+    pub fn flag(&mut self, layer_name: &str, indexes: &BTreeSet<usize>, key: &str) {
+        let Some(layer) = self
+            .layers
+            .get_mut(layer_name)
+            .filter(|_| !indexes.is_empty())
+        else {
+            return;
+        };
+        let tag = [layer.key(key), layer.value(&Value::Bool(true))];
+        for i in indexes {
+            if let Some(feature) = layer.features.get_mut(*i) {
+                feature.tags.extend(tag);
+            }
+        }
     }
 
     fn add(&mut self, layer_name: &str, attributes: &JsonObject, geometry: Geometry, id: u64) {

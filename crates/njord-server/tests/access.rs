@@ -53,6 +53,9 @@ const TILE_RING: [[f64; 2]; 5] = [
 const INSIDE: [f64; 2] = [-122.4426, 47.2718];
 /// The `LNAM` of the restricted chart's only BOYLAT.
 const RESTRICTED_LNAM: &str = "ZZRESTRICTED0001";
+/// The names of the restricted chart's water area and bridge, which the server places in the layer `LABEL`.
+const RESTRICTED_WATER: &str = "Licensed Strait";
+const RESTRICTED_BRIDGE: &str = "Licensed Bridge";
 /// The `LNAM` of a LIGHTS feature of the fixture cell, which the restricted chart also carries.
 const SHARED_LNAM: &str = "022600019FEA0001";
 
@@ -97,8 +100,8 @@ fn chart(name: &str, ring: &[[f64; 2]], producer: Option<i32>) -> ChartInsert {
     }
 }
 
-/// Installs the restricted chart: a depth area over its whole coverage, a buoy and a light that
-/// shares its `LNAM` with one of the fixture cell's.
+/// Installs the restricted chart: a depth area and a named water area over its whole coverage, a bridge with a
+/// clearance, a buoy and a light that shares its `LNAM` with one of the fixture cell's.
 async fn install_restricted(db: &Db) {
     let props = |v: Value| v.as_object().unwrap().clone();
     let features = [
@@ -106,6 +109,21 @@ async fn install_restricted(db: &Db) {
             "DEPARE",
             props(json!({ "LNAM": "ZZRESTRICTED0000", "DRVAL1": 5.0, "DRVAL2": 10.0 })),
             wkb(polygon(&TILE_RING)),
+        ),
+        (
+            "SEAARE",
+            props(json!({ "LNAM": "ZZRESTRICTED0002", "OBJNAM": RESTRICTED_WATER })),
+            wkb(polygon(&TILE_RING)),
+        ),
+        (
+            "BRIDGE",
+            props(json!({
+                "LNAM": "ZZRESTRICTED0003", "OBJNAM": RESTRICTED_BRIDGE, "VERCLR": 5.2,
+            })),
+            wkb(json!({
+                "type": "LineString",
+                "coordinates": [[-122.446, 47.275], [-122.439, 47.275]],
+            })),
         ),
         (
             "BOYLAT",
@@ -298,6 +316,47 @@ async fn the_admins_tile_holds_the_restricted_chart_and_is_private() {
     .await;
     assert_eq!(cache_control(&info), Some("private"));
     assert!(chart_names(&body_json(info).await).contains(&RESTRICTED.to_owned()));
+}
+
+/// The server reads the clearances and names of whole objects and of those around a tile by itself, so the
+/// restricted chart must be kept out of that too: of its own tile, those beside it and the ones above.
+#[tokio::test]
+async fn a_restricted_charts_names_and_clearances_are_for_the_admin_alone() {
+    let state = state("access_tile_labels", json!({})).await;
+    let sig = valid(&state);
+    let holds = |tile: &[u8], text: &str| tile.windows(text.len()).any(|w| w == text.as_bytes());
+    let label_props = |tile: &[u8]| -> Vec<Value> {
+        let view = njord_geo::mvt::view::decode_to_json(tile).unwrap();
+        let layers = view["layers"].as_array().unwrap().clone();
+        let labels = layers.into_iter().filter(|l| l["name"] == "LABEL");
+        labels
+            .flat_map(|l| l["features"].as_array().unwrap().clone())
+            .map(|f| f["props"].clone())
+            .filter(|p| p["NAME"] == RESTRICTED)
+            .collect()
+    };
+
+    let admin = bytes(get(&state, &format!("{}?signature={sig}", tile_path())).await).await;
+    let labels = label_props(&admin);
+    assert!(
+        labels.iter().any(|p| p["OBJNAM"] == RESTRICTED_WATER),
+        "{labels:?}"
+    );
+    assert!(
+        labels.iter().any(|p| p["_CL"] == "BRIDGE"),
+        "the clearance: {labels:?}"
+    );
+
+    let (z, x, y) = TILE;
+    let beside = (-1..=1).flat_map(|i| (-1..=1).map(move |j| (z, x + i, y + j)));
+    let above = (1..=4).map(|up| (z - up, x >> up, y >> up));
+    for (z, x, y) in beside.chain(above) {
+        let tile = bytes(get(&state, &format!("/v1/tile/{z}/{x}/{y}")).await).await;
+        assert_eq!(label_props(&tile), [] as [Value; 0], "{z}/{x}/{y}");
+        for text in [RESTRICTED_WATER, RESTRICTED_BRIDGE, RESTRICTED] {
+            assert!(!holds(&tile, text), "{text} in {z}/{x}/{y}");
+        }
+    }
 }
 
 #[tokio::test]

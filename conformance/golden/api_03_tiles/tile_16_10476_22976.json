@@ -16,7 +16,51 @@
   "shape_depth": 2,
   "data_dependent": true,
   "volatile": false,
-  "port": null,
+  "port": {
+    "decision": "D37, D38",
+    "body_patch": [
+      {
+        "path": "/decoded/SEAARE/features/0/properties/_PT",
+        "value": true
+      },
+      {
+        "path": "/decoded/LABEL",
+        "value": {
+          "extent": 4096,
+          "version": 2,
+          "features": [
+            {
+              "type": "Point",
+              "properties": {
+                "AGEN": 550,
+                "CATSEA": 5,
+                "FIDN": 846855987,
+                "FIDS": 8527,
+                "GRUP": 2,
+                "LNAM": "02263279FF33214F",
+                "MINZ": 13,
+                "NAME": "US5WA22M.000",
+                "OBJL": 119,
+                "OBJNAM": "Commencement Bay",
+                "PRIM": 3,
+                "RCID": 2946,
+                "RVER": 3,
+                "SCAMIN": 17999,
+                "SORDAT": "20030107",
+                "SORIND": "US,US,graph,Chart 18453",
+                "_CL": "SEAARE",
+                "_RM": 128
+              },
+              "geometry": [
+                1984,
+                2112
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
   "expected": {
     "status": 200,
     "content_type": "application/protobuf",

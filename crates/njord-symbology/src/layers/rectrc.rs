@@ -5,12 +5,23 @@
 //! Acronym: RECTRC
 //!
 //! Code: 109
+//!
+//! A line has arrows and its bearing along it. The arrow and the bearing in the middle of an area are a
+//! [`sign`](crate::layers::sign).
 
 use crate::layers::bearing::{bearing_label, bearing_label_layer};
 use crate::layers::prelude::*;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Rectrc;
+
+/// Keeps a layer off the outlines of areas, along which arrows would point every way.
+fn on_lines(layer: Layer) -> Layer {
+    Layer {
+        filter: Some(filters::eq_type_line_string()),
+        ..layer
+    }
+}
 
 impl Layerable for Rectrc {
     fn pre_tile_encode(&self, feature: &mut ChartFeature, _cx: &Context) {
@@ -37,15 +48,24 @@ impl Layerable for Rectrc {
     fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {
         vec![
             // Map rotation alignment lines the icon's x-axis up with the line.
-            b.line_layer_with_spaced_pattern(
+            on_lines(b.line_layer_with_spaced_pattern(
                 false,
                 SpacedLinePatternOpts {
                     icon_rotate: Some(90.0),
                     spacing: Some(15.0),
                     ..Default::default()
                 },
+            )),
+            on_lines(bearing_label_layer(b)),
+            b.line_layer_with_color(
+                Color::CHGRD,
+                LineColorOpts {
+                    width: 1.0,
+                    style: LineStyle::DashLine,
+                    filter: Some(filters::eq_type_polygon()),
+                    ..Default::default()
+                },
             ),
-            bearing_label_layer(b),
         ]
     }
 }

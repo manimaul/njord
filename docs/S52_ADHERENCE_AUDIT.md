@@ -161,9 +161,11 @@ Paths without a directory are under `crates/njord-symbology/src/layers/`.
   positions of low accuracy are drawn (D29).
 - Low accuracy is thick dashes on a line, not S-52's hollow boxes, and is not marked on soundings (D29). Pipelines have no circles
   between their dashes (D28).
+- The information sign of an area is `CHINFO06` or `CHINFO07`, not `INFARE51` (D34, D36).
+- A clearance that could be read as that of a lower object beside it waits until the user zooms in (D37).
 - The overscale warning is a factor in the web UI, with no pattern on the chart.
 - A traffic lane narrower than its arrow on the screen has none until the user zooms in (D31), and the same goes for a restricted
-  area and its symbol (D32). S-52 draws the symbol over the limits. The signs of cautions and information follow the same rule (D34).
+  area and its symbol (D32). S-52 draws the symbol over the limits. The signs of cautions and information (D34) and of all other areas (D36) follow the same rule.
 - Isolated dangers in shallow water are not offered as an option; horizontal clearance is shown; heights can be in feet; a
   drying rock ledge has no `RCKLDG01` pattern.
 
@@ -236,8 +238,9 @@ when the difference is accepted on purpose; in that case add it to §7. Items ma
 ### Medium
 
 - [ ] **M1** Go through the 41 classes without a rule: add each, or record why not **(decide)**
-- [ ] **M2** Add the missing centered area symbols (13 classes). Done for `TSSCRS` and `TSSRON` (D28)
-- [ ] **M3** Show the swept depth on `SWPARE`
+- [x] **M2** Add the missing centered area symbols (13 classes): `TSSCRS` and `TSSRON` (D28), `LOGPON` (D37), the others as signs (D36). `CHKPNT`
+  has none, since no chart has an area of it
+- [x] **M3** Show the swept depth on `SWPARE`, in the bracket `SWPARE51` (D36). It is left out where another symbol or a lesser sounding is in the way
 - [ ] **M4** Give `SLCONS` its own rule, so submerged structures do not look like land
 - [ ] **M5** Use the upright topmarks on beacons
 - [ ] **M6** Stop filling depth areas with black when a depth is missing
@@ -247,7 +250,7 @@ when the difference is accepted on purpose; in that case add it to §7. Items ma
 - [ ] **M10** Swap the water tower symbols back, and default `SILTNK` to a tank
 - [ ] **M11** Correct the landmark, building, production area and fort symbols
 - [ ] **M12** Treat `SPLARE` as a seaplane landing area
-- [ ] **M13** Fairway names and arrows, route directions, and no `PLRTE` on charted routes
+- [ ] **M13** (Done for the arrows of fairways and the symbols of recommended tracks that are areas, D36.) Fairway names, route directions, and no `PLRTE` on charted routes
 - [ ] **M14** Stop rounding feet up, keep tenths to 31 m, and mark swept and doubtful soundings
 - [ ] **M15** Keep symbols without a direction upright on a rotated chart (38 layers)
 - [ ] **M16** Fix the fishing facility pattern, the lake fill and the default gate symbol

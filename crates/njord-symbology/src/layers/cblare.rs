@@ -5,6 +5,8 @@
 //! Acronym: CBLARE
 //!
 //! Code: 20
+//!
+//! The symbol in the middle of an area is a [`sign`](crate::layers::sign).
 
 use crate::layers::prelude::*;
 use crate::layers::restriction;
@@ -22,21 +24,12 @@ impl Layerable for Cblare {
     }
 
     fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {
-        vec![
-            b.line_layer_with_color(
-                LINE_COLOR,
-                LineColorOpts {
-                    style: LineStyle::CustomDash(3.0, 2.0),
-                    ..Default::default()
-                },
-            ),
-            b.area_layer_with_single_symbol(AreaSingleSymbolOpts {
-                // give room for resare
-                icon_offset: Some(vec![30.0, 30.0]),
-                anchor: Anchor::Center,
-                icon_rotation_alignment: IconRotationAlignment::Map,
+        vec![b.line_layer_with_color(
+            LINE_COLOR,
+            LineColorOpts {
+                style: LineStyle::CustomDash(3.0, 2.0),
                 ..Default::default()
-            }),
-        ]
+            },
+        )]
     }
 }

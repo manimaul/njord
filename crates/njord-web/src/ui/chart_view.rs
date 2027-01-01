@@ -85,21 +85,22 @@ fn Indications() -> impl IntoView {
 
 /// The props a feature is drawn with, which are no S-57 attributes. The first six are shown apart from the
 /// attributes.
-const SKIP_KEYS: [&str; 21] = [
+const SKIP_KEYS: [&str; 34] = [
     "SY", "RS", "AP", "AC", "LC", "LP", "LS", "EA", "FR", "_LB", "_LDH", "_LDT", "_DS", "_DE",
-    "_PS", "_PE", "_WS", "_WE", "_SZ", "_CL", "_CUT",
+    "_PS", "_PE", "_WS", "_WE", "_SZ", "_CL", "_CUT", "_AP", "_CR", "_SW", "_PT", "_TV", "_TH",
+    "_TN", "_TS", "_RM", "_ON", "_OH", "_SD", "_SY",
 ];
 
-/// The tile layers that hold the signs of areas and the limits of those a chart's edge cuts, whatever the class
-/// of each area is.
-const AREA_PARTS: [&str; 2] = ["SIGN", "LIMIT"];
+/// The tile layers that hold the signs of areas, the limits of those a chart's edge cuts and the labels of lines
+/// and areas, their names among them, whatever the class of each object is.
+const AREA_PARTS: [&str; 3] = ["SIGN", "LIMIT", "LABEL"];
 
 fn is_area_part(feature: &MapFeature) -> bool {
     let layer = feature.source_layer.as_deref();
     layer.is_some_and(|l| AREA_PARTS.contains(&l))
 }
 
-/// Leaves out the parts of an area that is itself among the features, or of which another part is.
+/// Leaves out the parts of an object that is itself among the features, or of which another part is.
 fn without_repeats(features: Vec<MapFeature>) -> Vec<MapFeature> {
     let object = |f: &MapFeature| {
         let prop = |key: &str| f.properties.get(key).map(value_str);
@@ -220,7 +221,8 @@ fn feature_body(
             <p><b>"Geometry: "</b>{geometry_type}</p>
             {position}
             <b>"Properties:"</b>
-            {prop("SY").map(|v| view! { <DisplaySymbol key="SY" desc="Symbol" symbol=v/> })}
+            // `_SY` is there when `SY` has the symbol of the released apps instead.
+            {prop("_SY").or_else(|| prop("SY")).map(|v| view! { <DisplaySymbol key="SY" desc="Symbol" symbol=v/> })}
             {prop("RS").map(|v| view! { <DisplaySymbol key="RS" desc="Restriction Symbol" symbol=v/> })}
             {prop("AP").map(|v| view! { <DisplaySymbol key="AP" desc="Area Pattern" symbol=v/> })}
             {prop("AC").map(|v| display_color("AC", "Area Color", &v, mode, colors))}

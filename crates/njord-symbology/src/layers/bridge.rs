@@ -1,6 +1,7 @@
 //! Acronym: BRIDGE (bridge).
 
 use crate::layers::clearance_label::opening_bridge;
+use crate::layers::label::unplaced;
 use crate::layers::prelude::*;
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -40,7 +41,9 @@ impl Layerable for Bridge {
                 icon_rotation_alignment: Some(IconRotationAlignment::Map),
                 ..Default::default()
             }),
-            b.line_layer_with_pattern(LinePatternOpts::default()),
+            // The symbol of a line or area is at a point of its own (`layers::label`), but for a region
+            // archive from before those points.
+            unplaced(b.line_layer_with_pattern(LinePatternOpts::default())),
         ]
     }
 }

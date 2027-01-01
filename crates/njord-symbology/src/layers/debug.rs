@@ -16,7 +16,7 @@ impl Layerable for Debug {
                     text_justify: Some(TextJustify::Center),
                     text_field: Some(json!(["get", "DMSG"])),
                     text_allow_overlap: Some(true),
-                    text_ignore_placement: Some(true),
+                    text_ignore_placement: Some(true.into()),
                     text_size: Some(11.0),
                     symbol_placement: Some(Placement::Point),
                     ..Default::default()

@@ -5,6 +5,8 @@
 //! Acronym: OSPARE
 //!
 //! Code: 88
+//!
+//! The symbol in the middle of an area is a [`sign`](crate::layers::sign).
 
 use crate::layers::prelude::*;
 use crate::layers::restriction;

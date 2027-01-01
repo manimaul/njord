@@ -11,7 +11,7 @@
 //! pattern and the outline of areas, and lines; [`Obstrn`] the symbol;
 //! [`HazardDepth`](crate::layers::hazard::HazardDepth) the depth labels.
 
-use crate::feature::GeometryType;
+use crate::feature::{CURRENT_SYMBOL, GeometryType};
 use crate::isolated_danger::is_isolated_danger;
 use crate::layers::hazard::{self, DASHED, DOTTED, SOLID, outline};
 use crate::layers::prelude::*;
@@ -55,6 +55,11 @@ impl Layerable for Obstrn {
                 ..Default::default()
             }),
             b.area_layer_with_point_symbol(AreaPointSymbolOpts {
+                filter: Some(json!([
+                    filters::ALL,
+                    ["!=", "EA", true],
+                    ["!has", CURRENT_SYMBOL]
+                ])),
                 icon_rotation_alignment: Some(IconRotationAlignment::Map),
                 ..Default::default()
             }),
@@ -68,6 +73,9 @@ impl Layerable for Obstrn {
     /// - An isolated danger ([`is_isolated_danger`]) is ISODGR01 alone, without its depth.
     /// - A known depth (VALSOU) is shown whatever QUASOU says of its quality.
     /// - Otherwise CATOBS and WATLEV decide.
+    ///
+    /// An area that shows its depth or pattern alone keeps a symbol for the released apps, which have no text for
+    /// that depth ([`released_area_symbol`]). It then has [`CURRENT_SYMBOL`], and the layer here leaves it out.
     ///
     /// Depths are compared with the safety depth, which stands for S-52's safety contour too.
     fn pre_tile_encode(&self, feature: &mut ChartFeature, cx: &Context) {
@@ -102,7 +110,11 @@ impl Layerable for Obstrn {
         // Areas and lines show the depth instead. A fish haven of unknown depth has neither depth nor
         // danger symbol, and its own says what it is.
         if symbol != Sprite::FSHHAV01 {
-            feature.exclude_area_point_symbol();
+            let is_area = feature.geometry_type.is_some_and(|g| !g.is_point()) && !is_line;
+            match released_area_symbol(feature, category, water_level).filter(|_| is_area) {
+                Some(released) => feature.symbol_of_released_apps(released),
+                None => feature.exclude_area_point_symbol(),
+            }
         }
         // OBSTRN11 stands for something that is always above water.
         if let Some(meters) = depth.filter(|_| symbol != Sprite::OBSTRN11) {
@@ -141,6 +153,46 @@ fn point_symbol(
         (None, Some(Watlev::COVERS_AND_UNCOVERS | Watlev::AWASH)) => Sprite::OBSTRN03,
         (None, _) if category == Some(Catobs::FISH_HAVEN) => Sprite::FSHHAV01,
         (None, _) => Sprite::OBSTRN01,
+    }
+}
+
+/// The symbol the released apps draw in an area that is no isolated danger: that of a fish haven, and ISODGR01 when
+/// the depth of a snag, wellhead, diffuser or crib, or how the water covers another obstruction, is not known for
+/// certain. `None` when they draw the area alone.
+fn released_area_symbol(
+    feature: &ChartFeature,
+    category: Option<Catobs>,
+    water_level: Option<Watlev>,
+) -> Option<Sprite> {
+    let is_depth_certain = || {
+        matches!(
+            Quasou::of(&feature.props).first(),
+            Some(
+                Quasou::DEPTH_KNOWN
+                    | Quasou::NO_BOTTOM_FOUND_AT_VALUE_SHOWN
+                    | Quasou::LEAST_DEPTH_KNOWN
+                    | Quasou::LEAST_DEPTH_UNKNOWN_SAFE_CLEARANCE_AT_VALUE_SHOWN
+                    | Quasou::MAINTAINED_DEPTH
+            )
+        )
+    };
+    match (category, water_level) {
+        (Some(Catobs::FISH_HAVEN), _) => Some(Sprite::FSHHAV01),
+        (Some(Catobs::SNAG_STUMP | Catobs::WELLHEAD | Catobs::DIFFUSER | Catobs::CRIB), _)
+            if !is_depth_certain() =>
+        {
+            Some(Sprite::ISODGR01)
+        }
+        (
+            _,
+            None
+            | Some(
+                Watlev::PARTLY_SUBMERGED_AT_HIGH_WATER
+                | Watlev::AWASH
+                | Watlev::SUBJECT_TO_INUNDATION_OR_FLOODING,
+            ),
+        ) => Some(Sprite::ISODGR01),
+        _ => None,
     }
 }
 

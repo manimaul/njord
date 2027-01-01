@@ -3,6 +3,9 @@
 _Date: 2026-12-31 · Code: `master` at `0fb2c1d3` · Scope: every icon and text label that the generated style draws on areas and
 lines (`crates/njord-symbology/src/layers/`, `layer_factory.rs`), and whether the tile encoder has to place it._
 
+**Status (2026-12-31):** every item is addressed, by decisions D35 to D38 in [`TEST_COVERAGE_AUDIT.md`](TEST_COVERAGE_AUDIT.md) §3. §8 lists each with
+what was done. The findings below describe the code as it was audited.
+
 ## 1. Conclusion
 
 A client places the symbol of an area in each tile's piece of it, so one area can show several copies, over its own limits.
@@ -184,3 +187,43 @@ was rendered and no style was run, so faults follow from the code and the data, 
 - "Edge" allows 0.000001 degrees, and includes areas that merely end there.
 - The low accuracy mark on hazard areas (`low_accuracy.rs:92`) could not be counted: no feature checked here has `QUAPOS`, probably because these charts were
   ingested before njord read it (inferred). It is a hazard's mark, so §4.5 applies.
+
+## 8. Checklist
+
+A box is checked when the change is made and pinned by a test, or when leaving it is a decision.
+
+### High
+
+- [x] `CBLARE`: a sign, below the restriction sign (D36)
+- [x] `ACHARE`: a sign, with its name (D36). The anchor comes before a sign that only restricts anchoring, and after one that prohibits it
+- [x] Clearances of `BRIDGE`, `CBLOHD`, `PIPOHD`, `GATCON`, `CONVYR`: label points (D37), and `CRANES` with them. A higher clearance waits for a
+  closer zoom where it could be read as that of a lower object
+
+### Medium
+
+- [x] `RECTRC` areas: a sign turned by `ORIENT`, with the bearing, or `RECDEF51` without one (D36)
+- [x] `WEDKLP`: a sign (D36)
+- [x] `PILBOP`: a sign, with its name (D36)
+- [x] `BRIDGE01` of an opening bridge: once, at the bridge's label point (D37)
+- [x] `SEAARE`, `LNDRGN`, `LNDARE` names: one for each thing, repeated only on a large one (D38, [`AREA_LABEL_DECLUTTER.md`](AREA_LABEL_DECLUTTER.md))
+- [x] `BRIDGE` and `OFSPLF` names: label points (D37)
+- [x] The nine classes of §4.3 (D36): `DMPGRD`, `PIPARE` and `CTSARE` with `CHINFO07`, `OSPARE` with `CTYARE51`, `SWPARE` with its depth, `ACHBRT` with
+  its number, `FAIRWY` with a direction and `ISTZNE`. `SUBTLN` as well. `LOGPON` has `FLTHAZ02` at a label point (D37). `CHKPNT` stays without: no
+  area of it is on the NOAA charts
+
+### Low
+
+- [x] `PRDARE`: a sign, for the five categories that S-52 gives one (D36)
+- [x] `MARCUL`, `SNDWAV`, `AIRARE`: a fill pattern, or the single symbol in a small area (D35)
+- [x] `SBDARE`: nothing, as recommended. The letters yield to every other label
+- [x] `OBSTRN`, `WRECKS`: nothing, on purpose. A danger may be drawn twice but never hidden
+- [x] `FSHGRD`, `LNDMRK`, `TIDEWY`: nothing, too few. `TUNNEL` names are label points and `CRANES` clearances too (D37)
+- [x] `BERTHS` and `TUNNEL` label a point once (D35)
+
+### What a client sees
+
+- The style of released apps does not read the placed points, so it draws the same as without them.
+- Accepted on 2026-12-31: at the mouth of the Harlem River (`13,-73.921,40.876`) the lowest clearance, "clr cl 5ft", covers the depth of an 11 ft
+  obstruction from zoom 12 until zoom 14. It may not wait (D37), and beside its bridge it could be read as that of the Henry Hudson Bridge.
+- With the new style and an old region archive, `CBLARE`, `ACHARE`, `WEDKLP`, `PILBOP`, `PRDARE` and `RECTRC` areas have no symbol until the archive is
+  downloaded again. Clearances, names, farms and sand waves are drawn as before.

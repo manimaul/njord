@@ -5,7 +5,11 @@
 //! Acronym: AIRARE
 //!
 //! Code: 2
+//!
+//! An area is filled with a pattern (S-52 `AIRARE02`) if it is [large enough](crate::layers::area_pattern), and
+//! has the symbol in its middle if not.
 
+use crate::layers::area_pattern;
 use crate::layers::prelude::*;
 
 const AREA_COLOR: Color = Color::LANDA;
@@ -26,10 +30,17 @@ impl Layerable for Airare {
         vec![
             b.point_layer_from_symbol(PointSymbolOpts::default()),
             b.area_layer_with_fill_color(AREA_COLOR, None),
-            b.area_layer_with_point_symbol(AreaPointSymbolOpts {
-                symbol: Some(SYMBOL),
-                ..Default::default()
-            }),
+            Layer {
+                filter: Some(area_pattern::filled()),
+                ..b.area_layer_with_fill_pattern(Some(Sprite::AIRARE02P))
+            },
+            Layer {
+                filter: Some(area_pattern::with_symbol()),
+                ..b.area_layer_with_point_symbol(AreaPointSymbolOpts {
+                    symbol: Some(SYMBOL),
+                    ..Default::default()
+                })
+            },
             b.line_layer_with_color(
                 LINE_COLOR,
                 LineColorOpts {

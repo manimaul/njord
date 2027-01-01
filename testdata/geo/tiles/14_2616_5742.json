@@ -13,7 +13,9 @@
     "D27",
     "D28",
     "D29",
-    "D32"
+    "D32",
+    "D36",
+    "D38"
   ],
   "generator": "GoldenTilesTest.golden tiles",
   "source": "fixtures/US5WA22M (edition 40 update 4), fixtures/synthetic/US4ZZ01M+US5ZZ02M, libgdal ne_110_extract coastline at 110m; GDAL 3.13.1; shallow/safety/deep = 3.0/6.0/9.0",
@@ -21828,6 +21830,294 @@
             ]
           },
           {
+            "name": "LABEL",
+            "extent": 4096,
+            "features": [
+              {
+                "type": "POINT",
+                "props": {
+                  "AGEN": 550,
+                  "FIDN": 27766512,
+                  "FIDS": 50,
+                  "GRUP": 2,
+                  "LNAM": "022601A7AEF00032",
+                  "MINZ": 13,
+                  "NAME": "US5WA22M.000",
+                  "OBJL": 119,
+                  "OBJNAM": "Dalco Passage",
+                  "PRIM": 3,
+                  "RCID": 2942,
+                  "RVER": 1,
+                  "SCAMIN": 17999,
+                  "SORDAT": "20110809",
+                  "SORIND": "US,US,graph,Chart 18474",
+                  "_CL": "SEAARE",
+                  "_RM": 24,
+                  "_SZ": 17
+                },
+                "geometry": [
+                  [
+                    [
+                      1600,
+                      1216
+                    ]
+                  ]
+                ]
+              },
+              {
+                "type": "POINT",
+                "props": {
+                  "AGEN": 550,
+                  "FIDN": 27766512,
+                  "FIDS": 50,
+                  "GRUP": 2,
+                  "LNAM": "022601A7AEF00032",
+                  "MINZ": 13,
+                  "NAME": "US5WA22M.000",
+                  "OBJL": 119,
+                  "OBJNAM": "Dalco Passage",
+                  "PRIM": 3,
+                  "RCID": 2942,
+                  "RVER": 1,
+                  "SCAMIN": 17999,
+                  "SORDAT": "20110809",
+                  "SORIND": "US,US,graph,Chart 18474",
+                  "_CL": "SEAARE",
+                  "_RM": 37,
+                  "_SZ": 17
+                },
+                "geometry": [
+                  [
+                    [
+                      2624,
+                      1472
+                    ]
+                  ]
+                ]
+              },
+              {
+                "type": "POINT",
+                "props": {
+                  "AGEN": 550,
+                  "FIDN": 27766512,
+                  "FIDS": 50,
+                  "GRUP": 2,
+                  "LNAM": "022601A7AEF00032",
+                  "MINZ": 13,
+                  "NAME": "US5WA22M.000",
+                  "OBJL": 119,
+                  "OBJNAM": "Dalco Passage",
+                  "PRIM": 3,
+                  "RCID": 2942,
+                  "RVER": 1,
+                  "SCAMIN": 17999,
+                  "SORDAT": "20110809",
+                  "SORIND": "US,US,graph,Chart 18474",
+                  "_CL": "SEAARE",
+                  "_RM": 64,
+                  "_SZ": 17
+                },
+                "geometry": [
+                  [
+                    [
+                      960,
+                      64
+                    ]
+                  ]
+                ]
+              },
+              {
+                "type": "POINT",
+                "props": {
+                  "AGEN": 550,
+                  "FIDN": 27766512,
+                  "FIDS": 50,
+                  "GRUP": 2,
+                  "LNAM": "022601A7AEF00032",
+                  "MINZ": 13,
+                  "NAME": "US5WA22M.000",
+                  "OBJL": 119,
+                  "OBJNAM": "Dalco Passage",
+                  "PRIM": 3,
+                  "RCID": 2942,
+                  "RVER": 1,
+                  "SCAMIN": 17999,
+                  "SORDAT": "20110809",
+                  "SORIND": "US,US,graph,Chart 18474",
+                  "_CL": "SEAARE",
+                  "_RM": 72,
+                  "_SZ": 16
+                },
+                "geometry": [
+                  [
+                    [
+                      2880,
+                      704
+                    ]
+                  ]
+                ]
+              },
+              {
+                "type": "POINT",
+                "props": {
+                  "AGEN": 550,
+                  "FIDN": 27766512,
+                  "FIDS": 50,
+                  "GRUP": 2,
+                  "LNAM": "022601A7AEF00032",
+                  "MINZ": 13,
+                  "NAME": "US5WA22M.000",
+                  "OBJL": 119,
+                  "OBJNAM": "Dalco Passage",
+                  "PRIM": 3,
+                  "RCID": 2942,
+                  "RVER": 1,
+                  "SCAMIN": 17999,
+                  "SORDAT": "20110809",
+                  "SORIND": "US,US,graph,Chart 18474",
+                  "_CL": "SEAARE",
+                  "_RM": 8,
+                  "_SZ": 16
+                },
+                "geometry": [
+                  [
+                    [
+                      3008,
+                      2368
+                    ]
+                  ]
+                ]
+              },
+              {
+                "type": "POINT",
+                "props": {
+                  "AGEN": 550,
+                  "CATSEA": 5,
+                  "FIDN": 846855987,
+                  "FIDS": 8527,
+                  "GRUP": 2,
+                  "LNAM": "02263279FF33214F",
+                  "MINZ": 13,
+                  "NAME": "US5WA22M.000",
+                  "OBJL": 119,
+                  "OBJNAM": "Commencement Bay",
+                  "PRIM": 3,
+                  "RCID": 2946,
+                  "RVER": 3,
+                  "SCAMIN": 17999,
+                  "SORDAT": "20030107",
+                  "SORIND": "US,US,graph,Chart 18453",
+                  "_CL": "SEAARE",
+                  "_RM": 128
+                },
+                "geometry": [
+                  [
+                    [
+                      3392,
+                      1216
+                    ]
+                  ]
+                ]
+              },
+              {
+                "type": "POINT",
+                "props": {
+                  "AGEN": 550,
+                  "CATSEA": 5,
+                  "FIDN": 846855987,
+                  "FIDS": 8527,
+                  "GRUP": 2,
+                  "LNAM": "02263279FF33214F",
+                  "MINZ": 13,
+                  "NAME": "US5WA22M.000",
+                  "OBJL": 119,
+                  "OBJNAM": "Commencement Bay",
+                  "PRIM": 3,
+                  "RCID": 2946,
+                  "RVER": 3,
+                  "SCAMIN": 17999,
+                  "SORDAT": "20030107",
+                  "SORIND": "US,US,graph,Chart 18453",
+                  "_CL": "SEAARE",
+                  "_RM": 50,
+                  "_SZ": 17
+                },
+                "geometry": [
+                  [
+                    [
+                      960,
+                      192
+                    ]
+                  ]
+                ]
+              },
+              {
+                "type": "POINT",
+                "props": {
+                  "AGEN": 550,
+                  "CATSEA": 5,
+                  "FIDN": 846855987,
+                  "FIDS": 8527,
+                  "GRUP": 2,
+                  "LNAM": "02263279FF33214F",
+                  "MINZ": 13,
+                  "NAME": "US5WA22M.000",
+                  "OBJL": 119,
+                  "OBJNAM": "Commencement Bay",
+                  "PRIM": 3,
+                  "RCID": 2946,
+                  "RVER": 3,
+                  "SCAMIN": 17999,
+                  "SORDAT": "20030107",
+                  "SORIND": "US,US,graph,Chart 18453",
+                  "_CL": "SEAARE",
+                  "_RM": 60,
+                  "_SZ": 17
+                },
+                "geometry": [
+                  [
+                    [
+                      2496,
+                      448
+                    ]
+                  ]
+                ]
+              },
+              {
+                "type": "POINT",
+                "props": {
+                  "AGEN": 550,
+                  "CATSEA": 5,
+                  "FIDN": 846855987,
+                  "FIDS": 8527,
+                  "GRUP": 2,
+                  "LNAM": "02263279FF33214F",
+                  "MINZ": 13,
+                  "NAME": "US5WA22M.000",
+                  "OBJL": 119,
+                  "OBJNAM": "Commencement Bay",
+                  "PRIM": 3,
+                  "RCID": 2946,
+                  "RVER": 3,
+                  "SCAMIN": 17999,
+                  "SORDAT": "20030107",
+                  "SORIND": "US,US,graph,Chart 18453",
+                  "_CL": "SEAARE",
+                  "_RM": 72,
+                  "_SZ": 16
+                },
+                "geometry": [
+                  [
+                    [
+                      3904,
+                      2752
+                    ]
+                  ]
+                ]
+              }
+            ]
+          },
+          {
             "name": "LAKARE",
             "extent": 4096,
             "features": [
@@ -35162,7 +35452,8 @@
                   "RVER": 1,
                   "SCAMIN": 17999,
                   "SORDAT": "20110809",
-                  "SORIND": "US,US,graph,Chart 18474"
+                  "SORIND": "US,US,graph,Chart 18474",
+                  "_PT": true
                 },
                 "geometry": [
                   [
@@ -37787,7 +38078,8 @@
                   "RVER": 3,
                   "SCAMIN": 17999,
                   "SORDAT": "20030107",
-                  "SORIND": "US,US,graph,Chart 18453"
+                  "SORIND": "US,US,graph,Chart 18453",
+                  "_PT": true
                 },
                 "geometry": [
                   [
@@ -40830,6 +41122,37 @@
                     [
                       576,
                       56
+                    ]
+                  ]
+                ]
+              },
+              {
+                "type": "POINT",
+                "props": {
+                  "AGEN": 550,
+                  "FIDN": 892809091,
+                  "FIDS": 1,
+                  "GRUP": 2,
+                  "LC": "CHMGD",
+                  "LNAM": "022635372F830001",
+                  "MINZ": 13,
+                  "NAME": "US5WA22M.000",
+                  "OBJL": 20,
+                  "PRIM": 3,
+                  "RCID": 2986,
+                  "RESTRN": "[\"2\",\"6\",\"24\"]",
+                  "RVER": 1,
+                  "SCAMIN": 29999,
+                  "SORDAT": "20030107",
+                  "SORIND": "US,US,graph,Chart 18453",
+                  "SY": "CBLARE51",
+                  "_SZ": 15
+                },
+                "geometry": [
+                  [
+                    [
+                      647,
+                      337
                     ]
                   ]
                 ]

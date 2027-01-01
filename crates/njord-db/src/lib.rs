@@ -6,6 +6,8 @@
 //!   ([`Db::find_chart_features_4326`]).
 //! - [`features`]: the feature routes and the chart install ingest uses ([`Db::install_chart`],
 //!   [`ChartInstall`]).
+//! - [`whole_features`]: features that are read whole, for a rule that looks beyond its tile
+//!   ([`Db::find_whole_features`], [`Db::find_named_features`], [`Db::find_dangers`]).
 //! - [`base_features`]: the Natural Earth base map.
 //! - [`change_events`]: the change history the change reports read ([`NewChangeEvent`]).
 //! - [`geojson`]: the GeoJSON routes.
@@ -36,6 +38,7 @@ pub mod geometry;
 pub mod migrations;
 pub mod regions;
 pub mod retry;
+pub mod whole_features;
 
 use std::sync::Arc;
 
@@ -52,6 +55,7 @@ pub use features::{ChartInstall, InstalledChart};
 pub use migrations::{AdvisoryLock, CURRENT_VERSION, MigrationLock, VERSION_KEY};
 pub use regions::{RegionChart, RegionFeature};
 pub use retry::RetryPolicy;
+pub use whole_features::{Danger, WholeFeature, WholeFeatureQuery};
 
 /// Re-exported so dependants use the same sqlx (and pool type) as this crate.
 pub use sqlx;

@@ -2,7 +2,6 @@
 import argparse
 import json
 
-import math
 import os
 import os.path
 import sys
@@ -48,6 +47,7 @@ patterns = {"VEGATN04P": standard_pattern,
             "FSHHAV02P": standard_pattern,
             "FSHFAC04P": standard_pattern,
             "FSHFAC03P": standard_pattern,
+            "AIRARE02P": standard_pattern,
             }
 
 
@@ -119,13 +119,12 @@ def save_sprite_sheet(retna: bool, theme: str):
     # The name breaks ties, so that a rebuild gives the same sheet.
     frames = sorted(frames, key=lambda x: (x.cell.size[1], x.name))
 
-    if len(frames) > max_frames_row:
-        spritesheet_width = tile_width * max_frames_row
-        required_rows = math.ceil(len(frames) / max_frames_row)
-        spritesheet_height = tile_height * required_rows
-    else:
-        spritesheet_width = tile_width * len(frames)
-        spritesheet_height = tile_height
+    # Frames are sorted by height, so a row is as high as its last frame. One high sprite then
+    # does not make every row high, and the sheet costs a client less memory.
+    row_heights = [frames[min(i + max_frames_row, len(frames)) - 1].cell.size[1]
+                   for i in range(0, len(frames), max_frames_row)]
+    spritesheet_width = tile_width * min(len(frames), max_frames_row)
+    spritesheet_height = sum(row_heights)
 
     spritesheet = Image.new("RGBA", (int(spritesheet_width), int(spritesheet_height)))
 
@@ -136,14 +135,14 @@ def save_sprite_sheet(retna: bool, theme: str):
         column = int(i % max_frames_row)
         if column == 0:
             row += 1
-        top = tile_height * row
+        top = sum(row_heights[:row])
         left = tile_width * column
-        bottom = top + tile_height
+        bottom = top + row_heights[row]
         right = left + tile_width
 
         box = (left, top, right, bottom)
         box = [int(i) for i in box]
-        cut_frame = each.cell.crop((0, 0, tile_width, tile_height))
+        cut_frame = each.cell.crop((0, 0, tile_width, row_heights[row]))
         width, height = each.cell.size
 
         spritesheet.paste(cut_frame, box)

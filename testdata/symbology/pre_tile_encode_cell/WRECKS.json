@@ -2,7 +2,8 @@
   "pins": "preTileEncode over every WRECKS feature of US5WA22M: props exactly as GDAL maps them in, symbology props out",
   "decisions": [
     "SY-10",
-    "D21"
+    "D21",
+    "D39"
   ],
   "generator": "PreTileEncodeCellFixtureTest.everyFeatureOfTheCell",
   "source": "fixtures/US5WA22M/US5WA22M.000 (edition 40, update 4) read with GDAL 3.13.1",
@@ -201,7 +202,7 @@
         "SY": "WRECKS05"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "RCID": 1971,
           "PRIM": 1,
@@ -222,7 +223,8 @@
           "SORDAT": "20030107",
           "SORIND": "US,US,graph,Chart 18453",
           "EA": true,
-          "SY": "DANGER02",
+          "SY": "WRECKS05",
+          "_SY": "DANGER02",
           "LS": "DASH",
           "LC": "CHBLK",
           "METERS": 12.399999618530273,
@@ -281,7 +283,7 @@
         "SY": "WRECKS05"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "RCID": 1972,
           "PRIM": 1,
@@ -302,7 +304,8 @@
           "SORDAT": "20000823",
           "SORIND": "US,US,graph,BP-181343",
           "EA": true,
-          "SY": "DANGER02",
+          "SY": "WRECKS05",
+          "_SY": "DANGER02",
           "LS": "DASH",
           "LC": "CHBLK",
           "METERS": 14.0,
@@ -430,7 +433,7 @@
         "SY": "WRECKS05"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "RCID": 1974,
           "PRIM": 1,
@@ -451,7 +454,8 @@
           "SORDAT": "20100422",
           "SORIND": "US,US,reprt,L-515/10",
           "EA": true,
-          "SY": "DANGER02",
+          "SY": "WRECKS05",
+          "_SY": "DANGER02",
           "LS": "DASH",
           "LC": "CHBLK",
           "METERS": 16.399999618530273,
@@ -639,7 +643,7 @@
         "SY": "WRECKS05"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "RCID": 1977,
           "PRIM": 1,
@@ -660,7 +664,8 @@
           "SORDAT": "20030107",
           "SORIND": "US,US,graph,Chart 18453",
           "EA": true,
-          "SY": "DANGER02",
+          "SY": "WRECKS05",
+          "_SY": "DANGER02",
           "LS": "DASH",
           "LC": "CHBLK",
           "METERS": 14.600000381469727,
@@ -719,7 +724,7 @@
         "SY": "WRECKS05"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "RCID": 1978,
           "PRIM": 1,
@@ -740,7 +745,8 @@
           "SORDAT": "20030107",
           "SORIND": "US,US,graph,Chart 18453",
           "EA": true,
-          "SY": "DANGER01",
+          "SY": "WRECKS05",
+          "_SY": "DANGER01",
           "LS": "DOTT",
           "LC": "CHBLK",
           "METERS": 6.0,
@@ -859,7 +865,7 @@
         "SY": "WRECKS05"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "RCID": 1980,
           "PRIM": 1,
@@ -880,7 +886,8 @@
           "SORDAT": "20090403",
           "SORIND": "US,US,graph,H-11642",
           "EA": true,
-          "SY": "DANGER02",
+          "SY": "WRECKS05",
+          "_SY": "DANGER02",
           "LS": "DASH",
           "LC": "CHBLK",
           "METERS": 17.299999237060547,
@@ -1077,7 +1084,7 @@
         "SY": "WRECKS05"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "RCID": 1983,
           "PRIM": 1,
@@ -1098,7 +1105,8 @@
           "SORDAT": "20090403",
           "SORIND": "US,US,graph,H-11642",
           "EA": true,
-          "SY": "DANGER02",
+          "SY": "WRECKS05",
+          "_SY": "DANGER02",
           "LS": "DASH",
           "LC": "CHBLK",
           "METERS": 16.100000381469727,
@@ -1157,7 +1165,7 @@
         "SY": "WRECKS05"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "RCID": 1984,
           "PRIM": 1,
@@ -1178,7 +1186,8 @@
           "SORDAT": "20090403",
           "SORIND": "US,US,graph,H-11642",
           "EA": true,
-          "SY": "DANGER02",
+          "SY": "WRECKS05",
+          "_SY": "DANGER02",
           "LS": "DASH",
           "LC": "CHBLK",
           "METERS": 16.100000381469727,
@@ -1308,7 +1317,7 @@
         "SY": "WRECKS05"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "RCID": 1986,
           "PRIM": 1,
@@ -1330,7 +1339,8 @@
           "SORDAT": "20090403",
           "SORIND": "US,US,graph,H-11642",
           "EA": true,
-          "SY": "DANGER02",
+          "SY": "WRECKS05",
+          "_SY": "DANGER02",
           "LS": "DASH",
           "LC": "CHBLK",
           "METERS": 13.100000381469727,
@@ -1389,7 +1399,7 @@
         "SY": "WRECKS05"
       },
       "port": {
-        "decision": "D21",
+        "decision": "D21, D39",
         "expected": {
           "RCID": 1987,
           "PRIM": 1,
@@ -1410,7 +1420,8 @@
           "SORDAT": "20030107",
           "SORIND": "US,US,graph,Chart 18453",
           "EA": true,
-          "SY": "DANGER02",
+          "SY": "WRECKS05",
+          "_SY": "DANGER02",
           "LS": "DASH",
           "LC": "CHBLK",
           "METERS": 13.100000381469727,

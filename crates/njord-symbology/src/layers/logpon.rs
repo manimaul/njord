@@ -5,6 +5,9 @@
 //! Acronym: LOGPON
 //!
 //! Code: 80
+//!
+//! The symbol of an area is drawn at the point the tile encoder places for it
+//! ([`label`](mod@crate::layers::label)): S-52 has `FLTHAZ02` in its middle.
 
 use crate::layers::prelude::*;
 

@@ -5,6 +5,8 @@
 //! Acronym: ACHBRT
 //!
 //! Code: 3
+//!
+//! The symbol in the middle of an area and its name are a [`sign`](crate::layers::sign).
 
 use crate::layers::prelude::*;
 

@@ -7,10 +7,10 @@
 //! places on the server instead, one per tile and stretch of area, in a way that neighboring tiles agree on
 //! without asking each other.
 
-use std::collections::HashMap;
+use std::borrow::Cow;
 
 use geo::algorithm::bool_ops::unary_union;
-use geo::{BooleanOps, BoundingRect, Intersects};
+use geo::{BooleanOps, BoundingRect, Contains, Intersects};
 use geo_types::{Coord, Line, MultiPolygon, Point, Polygon, Rect, coord};
 
 use crate::TILE_SYSTEM;
@@ -53,7 +53,8 @@ pub struct SymbolAreas {
     /// The size of the symbol in screen pixels, at most 90 from corner to corner. It is centered on its place.
     pub width: f64,
     pub height: f64,
-    /// The least distance in screen pixels between two of these symbols in neighboring tiles, at most 512.
+    /// The least distance in screen pixels between two of these symbols in neighboring tiles, at most 512. It
+    /// counts only in areas that touch.
     pub spacing: f64,
     pub areas: Vec<DirectedArea>,
     /// Lines within the areas that these symbols must not cross either, in tile pixels as the areas are: where
@@ -79,11 +80,13 @@ pub struct Placement {
 /// Areas of one symbol that touch or overlap count as one, unless their bearings differ. Each stretch of
 /// them in the tile has at most one symbol, which lies wholly within them and may cross the tile's edge. It
 /// goes around the symbols of higher precedence. A stretch it does not fit in has none, and neither has one
-/// whose symbol would cover one of higher precedence in the next tile, or come close to its own kind there.
+/// whose symbol would come close to that of the same areas in the next tile. Areas that do not touch have a
+/// symbol each, however near they are.
 ///
 /// Where a client has no deeper tile it stretches this one, and the areas grow while the symbols do not. So a
-/// stretch without a symbol gets one that fits up to `deeper` zooms later, with that number of zooms. It must
-/// not be shown before.
+/// stretch without a symbol gets one that fits up to `deeper` zooms later, with that number of zooms, unless
+/// its areas have one close by in the next tile. It must not be shown before. One that would cover a symbol of
+/// higher precedence in the next tile comes later in the same way, or is in another place.
 ///
 /// For neighboring tiles to agree, their symbols have to be in the same order.
 pub fn place_symbols(symbols: &[SymbolAreas], deeper: u32) -> Vec<Placement> {
@@ -91,39 +94,87 @@ pub fn place_symbols(symbols: &[SymbolAreas], deeper: u32) -> Vec<Placement> {
     for (symbol, s) in symbols.iter().enumerate() {
         let mut groups = by_bearing(&s.areas);
         groups.sort_by(|a, b| a.bearing.total_cmp(&b.bearing));
-        lanes.extend(groups.into_iter().map(|group| Lane {
-            symbol,
-            areas: &s.areas,
-            borders: &s.borders,
-            shape: unary_union(group.members.iter().flat_map(|i| &s.areas[*i].area.0)),
-            half: coord! {
-                x: s.width / 2.0 * PER_SCREEN_PIXEL + MARGIN,
-                y: s.height / 2.0 * PER_SCREEN_PIXEL + MARGIN,
-            },
-            spacing: s.spacing * PER_SCREEN_PIXEL,
+        lanes.extend(groups.into_iter().filter_map(|group| {
+            let shape = unary_union(group.members.iter().flat_map(|i| &s.areas[*i].area.0));
+            Some(Lane {
+                symbol,
+                areas: &s.areas,
+                borders: &s.borders,
+                bounds: shape.bounding_rect()?,
+                shape,
+                half: coord! {
+                    x: s.width / 2.0 * PER_SCREEN_PIXEL + MARGIN,
+                    y: s.height / 2.0 * PER_SCREEN_PIXEL + MARGIN,
+                },
+                spacing: s.spacing * PER_SCREEN_PIXEL,
+            })
         }));
     }
-    let mut rivals: HashMap<(i32, i32), Vec<Candidate>> = HashMap::new();
+    // A symbol goes around those of higher precedence alone, so what comes after the last one here is in
+    // nobody's way.
+    let here = Rect::new((0.0, 0.0), (TILE, TILE));
+    let last = lanes.iter().rposition(|lane| lane.bounds.intersects(&here));
+    lanes.truncate(last.map_or(0, |last| last + 1));
+    let found = candidates(&lanes, (0, 0), deeper);
+    let radius = |lane: &Lane| lane.half.x.hypot(lane.half.y);
+    let widest = lanes.iter().map(radius).fold(0.0, f64::max);
+    // What the next tiles have that can displace one of these. To find it takes long, so only as far down the
+    // order as the last that is close enough to be covered, or has its own kind there.
+    let rivals: Vec<Candidate> = neighbors()
+        .flat_map(|(column, row)| {
+            let start = coord! { x: f64::from(column) * TILE, y: f64::from(row) * TILE };
+            let tile = Rect::new(start, start + coord! { x: TILE, y: TILE });
+            let last = found
+                .iter()
+                .filter(|c| {
+                    let lane = &lanes[c.lane];
+                    let away = distance_to_tile(c.at, (column, row));
+                    away < radius(lane) + widest
+                        || (away < lane.spacing && lane.bounds.intersects(&tile))
+                })
+                .map(|c| c.lane + 1)
+                .max();
+            candidates(&lanes[..last.unwrap_or(0)], (column, row), deeper)
+        })
+        .collect();
+    let found_but = |i: usize| {
+        let others = found.iter().enumerate();
+        others.filter(move |(j, _)| *j != i).map(|(_, c)| c)
+    };
     let mut placements = Vec::new();
-    for found in candidates(&lanes, (0, 0), deeper) {
-        let reach = lanes[found.lane].spacing.max(2.0 * REACH);
-        let beaten = neighbors()
-            .filter(|tile| distance_to_tile(found.at, *tile) < reach)
-            .any(|tile| {
-                rivals
-                    .entry(tile)
-                    .or_insert_with(|| candidates(&lanes, tile, deeper))
-                    .iter()
-                    .any(|rival| rival.displaces(&found, lanes[found.lane].spacing))
-            });
-        if !beaten {
-            placements.push(Placement {
-                at: found.at,
-                symbol: lanes[found.lane].symbol,
-                area: found.area,
-                zooms: found.zooms,
-            });
+    for (i, found) in found.iter().enumerate() {
+        let lane = &lanes[found.lane];
+        let spacing = lane.spacing;
+        // Those that stay where this one does not, of the same areas and of others.
+        let (kin, others): (Vec<&Candidate>, Vec<_>) = rivals
+            .iter()
+            .filter(|rival| rival.displaces(found, spacing))
+            .partition(|rival| rival.lane == found.lane);
+        if !kin.is_empty() {
+            // The other of the same areas stands in for this one.
+            continue;
         }
+        // Another symbol does not, so this one comes when there is room for both.
+        let zooms = (found.zooms..=deeper).find(|&zooms| {
+            let later = Candidate { zooms, ..*found };
+            !others.iter().any(|rival| rival.displaces(&later, spacing))
+        });
+        let kept = match zooms {
+            Some(zooms) => Some(Candidate { zooms, ..*found }),
+            // Both are on the same point, as where two areas are one. Those that stood back for this one have
+            // nothing else either.
+            None => {
+                let around = neighbors().flat_map(|tile| candidates(&lanes, tile, deeper));
+                let others: Vec<_> = found_but(i).copied().chain(around).collect();
+                other_place(lane, found, &others, deeper)
+            }
+        };
+        placements.extend(kept.map(|place| Placement {
+            at: place.at,
+            symbol: lane.symbol,
+            area: place.area,
+            zooms: place.zooms,
+        }));
     }
     placements
 }
@@ -136,6 +187,7 @@ struct Lane<'a> {
     borders: &'a [Line],
     /// The areas of this bearing as one shape.
     shape: MultiPolygon,
+    bounds: Rect,
     /// Half the size of the symbol with its margin, in tile pixels.
     half: Coord,
     /// In tile pixels.
@@ -143,6 +195,27 @@ struct Lane<'a> {
 }
 
 impl Lane<'_> {
+    /// The stretches of this lane in the tile whose top left is `origin`, each with the index of the part of
+    /// the shape it is of. What lies around the tile counts only as far as it goes on in it.
+    fn stretches(&self, origin: Coord) -> Vec<(usize, Cow<'_, Polygon>)> {
+        let tile = Rect::new(origin, origin + coord! { x: TILE, y: TILE });
+        let bounds = around_tile(origin);
+        let reaches = |p: &Polygon| p.bounding_rect().filter(|b| b.intersects(&tile));
+        let mut stretches = Vec::new();
+        for (index, part) in self.shape.iter().enumerate() {
+            match reaches(part) {
+                Some(all) if bounds.contains(&all) => stretches.push((index, Cow::Borrowed(part))),
+                Some(_) => {
+                    let within = part.intersection(&bounds.to_polygon());
+                    let within = within.into_iter().filter(|p| reaches(p).is_some());
+                    stretches.extend(within.map(|p| (index, Cow::Owned(p))));
+                }
+                None => {}
+            }
+        }
+        stretches
+    }
+
     /// The symbol of this lane, whose index is `index`, at a place, or `None` when that is in none of its
     /// areas.
     fn candidate(&self, index: usize, at: Coord, score: f64) -> Option<Candidate> {
@@ -151,6 +224,7 @@ impl Lane<'_> {
         Some(Candidate {
             at,
             lane: index,
+            part: 0,
             area,
             zooms: 0,
             score,
@@ -158,6 +232,12 @@ impl Lane<'_> {
             half: self.half,
         })
     }
+}
+
+/// The tile whose top left is `origin`, with [`REACH`] all around.
+fn around_tile(origin: Coord) -> Rect {
+    let reach = coord! { x: REACH, y: REACH };
+    Rect::new(origin - reach, origin + coord! { x: TILE, y: TILE } + reach)
 }
 
 /// The eight tiles around the one that is drawn, by column and row from it.
@@ -219,6 +299,8 @@ struct Candidate {
     at: Coord,
     /// The index of the [`Lane`], which is also its precedence.
     lane: usize,
+    /// The index of the part of the lane's shape it is in: areas that touch.
+    part: usize,
     area: usize,
     /// As in [`Placement`].
     zooms: u32,
@@ -231,7 +313,11 @@ impl Candidate {
     /// Whether this one, of a neighboring tile, stays and `other` does not.
     fn displaces(&self, other: &Candidate, spacing: f64) -> bool {
         if self.lane == other.lane {
-            distance(self.at, other.at) < spacing * self.shrink(other) && self.beats(other)
+            // In two areas that do not touch they cannot meet, and neither stands in for the other. Of a part
+            // whose pieces meet only far away, another tile may see two parts. It then keeps both symbols.
+            self.part == other.part
+                && distance(self.at, other.at) < spacing * self.shrink(other)
+                && self.beats(other)
         } else {
             self.lane < other.lane && self.meets(other)
         }
@@ -285,24 +371,28 @@ impl Candidate {
 /// It depends only on the lanes within [`REACH`] of that tile, so every tile that asks finds the same.
 fn candidates(lanes: &[Lane], (column, row): (i32, i32), deeper: u32) -> Vec<Candidate> {
     let origin = coord! { x: f64::from(column) * TILE, y: f64::from(row) * TILE };
-    let bounds = Rect::new(
-        coord! { x: origin.x - REACH, y: origin.y - REACH },
-        coord! { x: origin.x + TILE + REACH, y: origin.y + TILE + REACH },
-    );
+    let bounds = around_tile(origin);
     let mut found: Vec<Candidate> = Vec::new();
     for (i, lane) in lanes.iter().enumerate() {
-        if !lane
-            .shape
-            .bounding_rect()
-            .is_some_and(|b| b.intersects(&bounds))
-        {
+        if !lane.bounds.intersects(&bounds) {
             continue;
         }
-        for stretch in &lane.shape.intersection(&bounds.to_polygon()) {
+        for (part, stretch) in &lane.stretches(origin) {
             let outline = Outline::new(stretch, origin, lane.borders);
-            let place = best_place(lane, i, &outline, &found)
-                .or_else(|| later_place(lane, i, &outline, &found, deeper));
-            found.extend(place);
+            // One further away meets nothing in the stretch, and takes no room there.
+            let near = coord! { x: 2.0 * REACH, y: 2.0 * REACH };
+            let around = Rect::new(outline.bounds.min() - near, outline.bounds.max() + near);
+            let taken: Vec<Candidate> = found
+                .iter()
+                .filter(|t| around.intersects(&t.at))
+                .copied()
+                .collect();
+            let place = best_place(lane, i, &outline, &taken)
+                .or_else(|| later_place(lane, i, &outline, &taken, deeper));
+            found.extend(place.map(|place| Candidate {
+                part: *part,
+                ..place
+            }));
         }
     }
     found
@@ -317,21 +407,27 @@ fn best_place(
 ) -> Option<Candidate> {
     let origin = outline.origin;
     let middle = coord! { x: origin.x + TILE / 2.0, y: origin.y + TILE / 2.0 };
-    let score = |at: Coord, clearance: f64| clearance - PULL * distance(at, middle);
+    let score = |at: Coord, clearance: f64| even(clearance - PULL * distance(at, middle));
     let least = lane.half.x.min(lane.half.y);
-    let steps = (TILE / GRID) as usize;
+    let (min, max) = (outline.bounds.min(), outline.bounds.max());
+    if (max.x - min.x).min(max.y - min.y) < 2.0 * least {
+        return None;
+    }
+    let steps = |from: f64, to: f64, origin: f64| {
+        let step = |v: f64| ((v - origin) / GRID).clamp(0.0, TILE / GRID) as usize;
+        step(from)..(step(to) + 1).min((TILE / GRID) as usize)
+    };
     let mut tried: Vec<(f64, Coord)> = Vec::new();
-    for row in 0..steps {
+    for row in steps(min.y, max.y, origin.y) {
         let y = origin.y + (row as f64 + 0.5) * GRID;
-        let crossings = outline.crossings(y);
-        for column in 0..steps {
+        let crossings: Vec<f64> = outline.crossings(y).collect();
+        for column in steps(min.x, max.x, origin.x) {
             let at = coord! { x: origin.x + (column as f64 + 0.5) * GRID, y: y };
             if crossings.iter().filter(|x| **x > at.x).count() % 2 == 0 {
                 continue;
             }
-            let clearance = outline.clearance(at);
             // Nowhere within a step of a place this close to the edge is wide enough.
-            if clearance > least - GRID {
+            if let Some(clearance) = outline.clearance_over(at, least - GRID) {
                 tried.push((score(at, clearance), at));
             }
         }
@@ -377,10 +473,15 @@ fn later_place(
     if deeper == 0 {
         return None;
     }
+    // At the deepest zoom the symbol has to fit too.
+    let (min, max) = (outline.bounds.min(), outline.bounds.max());
+    let least = lane.half.x.min(lane.half.y) * 0.5_f64.powi(deeper as i32);
+    if (max.x - min.x).min(max.y - min.y) < 2.0 * least {
+        return None;
+    }
     // The room for a symbol around a place: up to the limits, and to halfway to the next symbol. Negative
     // outside of the area.
-    let room = |at: Coord| {
-        let clearance = outline.clearance(at);
+    let room = |at: Coord, clearance: f64| {
         if outline.contains(at) {
             taken
                 .iter()
@@ -400,17 +501,26 @@ fn later_place(
             let at = outline.origin + coord! { x: x * REACH + half, y: y * REACH + half };
             (at, half)
         })
+        .filter(|(at, half)| {
+            let reach = coord! { x: *half, y: *half };
+            Rect::new(*at - reach, *at + reach).intersects(&outline.bounds)
+        })
         .collect();
     // No symbol is as small as this at the deepest zoom.
     let (mut best, mut place) = (2.0, None);
     while !squares.is_empty() {
         let mut open: Vec<(Coord, f64, f64)> = Vec::new();
         for (at, half) in squares {
-            let room = room(at);
+            let reach = half * std::f64::consts::SQRT_2;
+            // Too close to an edge for any place in the square to be better.
+            let Some(clearance) = outline.clearance_over(at, best + 1.0 - reach) else {
+                continue;
+            };
+            let room = even(room(at, clearance));
             if room > best {
                 (best, place) = (room, Some(at));
             }
-            open.push((at, half, room + half * std::f64::consts::SQRT_2));
+            open.push((at, half, room + reach));
         }
         squares = open
             .into_iter()
@@ -427,11 +537,44 @@ fn later_place(
         .find(|p| outline.holds(p) && !taken.iter().any(|t| t.meets(p)))
 }
 
+/// Another place in this tile for the symbol `lost`, clear of all `others` here and in the neighboring tiles,
+/// for when one of those has a symbol of higher precedence at the same point.
+///
+/// No other tile knows of the move, so the symbol is wholly in this one, where another that moves cannot meet
+/// it.
+fn other_place(
+    lane: &Lane,
+    lost: &Candidate,
+    others: &[Candidate],
+    deeper: u32,
+) -> Option<Candidate> {
+    let origin = coord! { x: 0.0, y: 0.0 };
+    let tile = Rect::new(origin, coord! { x: TILE, y: TILE }).to_polygon();
+    let stretches = lane.stretches(origin);
+    let (part, stretch) = stretches
+        .iter()
+        .find(|(_, stretch)| stretch.intersects(&Point(lost.at)))?;
+    let mut borders = lane.borders.to_vec();
+    borders.extend(tile.exterior().lines());
+    let outline = Outline::new(stretch, origin, &borders);
+    // Those of the same areas stood back, so their places are free.
+    let others: Vec<_> = others
+        .iter()
+        .filter(|other| (other.lane, other.part) != (lost.lane, *part))
+        .copied()
+        .collect();
+    later_place(lane, lost.lane, &outline, &others, deeper).map(|place| Candidate {
+        part: *part,
+        ..place
+    })
+}
+
 type Edge = (Coord, Coord);
 
 /// The edges of a stretch of area in and around a tile, by where they are: an area can have thousands.
 struct Outline {
     origin: Coord,
+    bounds: Rect,
     edges: Vec<Edge>,
     /// The edges, and the borders, that may be in each square of [`REACH`] a side, by row, from [`REACH`] beyond the tile's
     /// top left.
@@ -446,6 +589,9 @@ impl Outline {
     fn new(stretch: &Polygon, origin: Coord, borders: &[Line]) -> Outline {
         let mut outline = Outline {
             origin,
+            bounds: stretch
+                .bounding_rect()
+                .unwrap_or_else(|| Rect::new(origin, origin)),
             edges: std::iter::once(stretch.exterior())
                 .chain(stretch.interiors())
                 .flat_map(|ring| ring.lines().map(|l| (l.start, l.end)))
@@ -482,32 +628,43 @@ impl Outline {
 
     /// Where the horizontal line at `y` crosses the edges. A place on it is inside when an odd number of
     /// them lie to its right.
-    fn crossings(&self, y: f64) -> Vec<f64> {
+    fn crossings(&self, y: f64) -> impl Iterator<Item = f64> {
         self.edges
             .iter()
-            .filter(|(a, b)| (a.y > y) != (b.y > y))
-            .map(|(a, b)| (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x)
-            .collect()
+            .filter(move |(a, b)| (a.y > y) != (b.y > y))
+            .map(move |(a, b)| (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x)
     }
 
     fn contains(&self, at: Coord) -> bool {
-        self.crossings(at.y).iter().filter(|x| **x > at.x).count() % 2 == 1
+        self.crossings(at.y).filter(|x| *x > at.x).count() % 2 == 1
     }
 
     /// The distance from `at` to the nearest edge, at most [`REACH`].
     fn clearance(&self, at: Coord) -> f64 {
-        self.near(at)
-            .map(|&(a, b)| {
-                let along = b - a;
-                let length = along.x * along.x + along.y * along.y;
-                let t = if length > 0.0 {
-                    (((at.x - a.x) * along.x + (at.y - a.y) * along.y) / length).clamp(0.0, 1.0)
-                } else {
-                    0.0
-                };
-                distance(at, a + along * t)
-            })
-            .fold(REACH, f64::min)
+        self.clearance_over(at, f64::NEG_INFINITY).unwrap_or(0.0)
+    }
+
+    /// The same, or `None` when it is no more than `least`, which is found out sooner.
+    fn clearance_over(&self, at: Coord, least: f64) -> Option<f64> {
+        let enough = if least > 0.0 { least * least } else { -1.0 };
+        // Squared, because there are many edges and a root takes long.
+        let mut nearest = REACH * REACH;
+        for &(a, b) in self.near(at) {
+            let along = b - a;
+            let length = along.x * along.x + along.y * along.y;
+            let from = at - a;
+            let t = if length > 0.0 {
+                ((from.x * along.x + from.y * along.y) / length).clamp(0.0, 1.0)
+            } else {
+                0.0
+            };
+            let to = from - along * t;
+            nearest = nearest.min(to.x * to.x + to.y * to.y);
+            if nearest <= enough {
+                return None;
+            }
+        }
+        Some(nearest.sqrt())
     }
 
     /// Whether the symbol, at the zoom that first shows it, meets none of the edges, and so is inside as its
@@ -539,6 +696,12 @@ impl Outline {
     }
 }
 
+/// Makes places that are equally good so to the last bit, which can differ with the tile that looks. The first
+/// of them is then the same for all.
+fn even(score: f64) -> f64 {
+    (score * 64.0).round() / 64.0
+}
+
 fn distance(a: Coord, b: Coord) -> f64 {
     (a.x - b.x).hypot(a.y - b.y)
 }
@@ -546,7 +709,7 @@ fn distance(a: Coord, b: Coord) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use geo::{Contains, MapCoords};
+    use geo::MapCoords;
     use geo_types::{LineString, polygon};
 
     const ARROW: (f64, f64) = (24.0, 52.0);
@@ -872,5 +1035,64 @@ mod tests {
         let found = place_symbols(&two, 4);
         assert_eq!(found.iter().map(|p| p.zooms).collect::<Vec<_>>(), [2, 2]);
         assert!(distance(found[0].at, found[1].at) * 4.0 >= 44.0 * PER_SCREEN_PIXEL);
+    }
+
+    /// A small area next to a tile edge, whose symbol one of higher precedence in the next tile would cover, has
+    /// its symbol from the zoom at which there is room for both.
+    #[test]
+    fn a_symbol_displaced_from_the_next_tile_comes_later() {
+        let symbols = [
+            sign(56.0, 52.0, &[[440.0, 200.0, 510.0, 260.0]]),
+            sign(40.0, 40.0, &[[490.0, 200.0, 536.0, 250.0]]),
+        ];
+        let mut found = place_around(&symbols);
+        found.sort_by_key(|p| p.symbol);
+        let zooms: Vec<_> = found.iter().map(|p| (p.symbol, p.zooms)).collect();
+        assert_eq!(zooms, [(0, 0), (1, 1)]);
+        assert!(found[0].at.x < TILE && found[1].at.x >= TILE);
+        let shape = |p: &Placement| {
+            let s = &symbols[p.symbol];
+            covered(p, (s.width, s.height), 0.0, 1)
+        };
+        assert!(!shape(&found[0]).intersects(&shape(&found[1])));
+    }
+
+    /// Areas that do not touch have a symbol each, however near they are, also in different tiles.
+    #[test]
+    fn separate_areas_do_not_share_a_symbol() {
+        let [west, east] = [[440.0, 200.0, 500.0, 260.0], [520.0, 200.0, 580.0, 260.0]];
+        let at_once = |boxes: &[[f64; 4]]| {
+            let found = place_around(&[sign(40.0, 40.0, boxes)]);
+            found.iter().filter(|p| p.zooms == 0).count()
+        };
+        assert_eq!(at_once(&[west, east]), 2);
+        assert_eq!(at_once(&[west, east, [490.0, 200.0, 530.0, 260.0]]), 1);
+    }
+
+    /// Two symbols of one area, wherever it is cut by the tile edges: each is there from some zoom, although
+    /// both have their best place at the same point, which two tiles can take for one each.
+    #[test]
+    fn no_symbol_is_lost_to_the_next_tile() {
+        for x in (480..=520).step_by(4).map(f64::from) {
+            for y in (480..=520).step_by(4).map(f64::from) {
+                let area = [x - 24.0, y - 24.0, x + 24.0, y + 24.0];
+                let symbols = [sign(55.0, 51.0, &[area]), sign(18.0, 45.0, &[area])];
+                let found = place_around(&symbols);
+                let what = format!("{x} {y} {found:?}");
+                for symbol in 0..2 {
+                    assert!(found.iter().any(|p| p.symbol == symbol), "{what}");
+                }
+                for (i, a) in found.iter().enumerate() {
+                    for b in &found[..i] {
+                        let shape = |p: &Placement| {
+                            let s = &symbols[p.symbol];
+                            covered(p, (s.width, s.height), 0.0, a.zooms.max(b.zooms))
+                        };
+                        let same = a.symbol == b.symbol;
+                        assert!(same || !shape(a).intersects(&shape(b)), "{what}");
+                    }
+                }
+            }
+        }
     }
 }

@@ -29,14 +29,18 @@ impl Layerable for Berths {
                     ..Default::default()
                 },
             ),
-            b.area_layer_with_text(
-                &label,
-                AreaTextOpts {
-                    text_color: Color::CHBLK,
-                    halo_color: Color::CHWHT,
-                    ..Default::default()
-                },
-            ),
+            // Not on points, which have the label below.
+            Layer {
+                filter: Some(filters::eq_type_polygon()),
+                ..b.area_layer_with_text(
+                    &label,
+                    AreaTextOpts {
+                        text_color: Color::CHBLK,
+                        halo_color: Color::CHWHT,
+                        ..Default::default()
+                    },
+                )
+            },
             b.point_layer_with_label(
                 &label,
                 PointLabelOpts {

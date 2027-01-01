@@ -695,13 +695,13 @@ impl Controller {
                 text_justify: Some(TextJustify::Center),
                 text_offset: Some(json!([0.0, offset])),
                 text_allow_overlap: Some(true),
-                text_ignore_placement: Some(true),
+                text_ignore_placement: Some(true.into()),
                 symbol_placement: Some(Placement::Point),
                 ..Layout::default()
             }),
             paint: Some(Paint {
                 text_color: Some(json!(self.region_color())),
-                text_halo_color: Some(self.region_label_halo_color().to_owned()),
+                text_halo_color: Some(json!(self.region_label_halo_color())),
                 text_halo_width: Some(1.5),
                 ..Paint::default()
             }),

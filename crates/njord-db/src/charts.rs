@@ -445,6 +445,49 @@ impl Db {
         Ok(result)
     }
 
+    /// The whole geometries of the objects of `chart_names` in `layers` with one of the `lnams`
+    /// (`props.LNAM`), by chart name, layer and LNAM.
+    ///
+    /// It is for a rule about the whole of an object that a tile has a part of, because the other queries
+    /// clip what they read. The three lists are not paired: the result may hold an object that was not
+    /// meant, and lacks one that is not in the database. Of rows with the same key the last by id is
+    /// returned. An empty `lnams` is an empty map without a query.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Connection`](crate::Error::Connection) when no connection could be acquired,
+    /// [`Error::Sql`](crate::Error::Sql) when the statement fails,
+    /// and [`Error::Geometry`](crate::Error::Geometry) when a row does not decode.
+    pub async fn find_whole_geometries(
+        &self,
+        chart_names: &[String],
+        layers: &[&str],
+        lnams: &[String],
+    ) -> Result<HashMap<(String, String, String), Geometry>> {
+        if lnams.is_empty() {
+            return Ok(HashMap::new());
+        }
+        let mut conn = self.conn().await?;
+        let rows = sqlx::query(
+            "SELECT chart_name, layer, props->>'LNAM', st_asbinary(geom)
+             FROM features
+             WHERE props->>'LNAM' = ANY($3) AND chart_name = ANY($1) AND layer = ANY($2)
+             ORDER BY id;",
+        )
+        .bind(chart_names)
+        .bind(layers)
+        .bind(lnams)
+        .fetch_all(&mut *conn)
+        .await?;
+        rows.iter()
+            .map(|row| {
+                let key = (row.try_get(0)?, row.try_get(1)?, row.try_get(2)?);
+                let wkb: Vec<u8> = row.try_get(3)?;
+                Ok((key, from_wkb(&wkb)?))
+            })
+            .collect()
+    }
+
     /// One page of the chart catalog (`GET /v1/chart_catalog`).
     ///
     /// The page holds at most [`PAGE_SIZE`] names `>= next_page_name` (from the start when

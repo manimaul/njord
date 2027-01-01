@@ -5,7 +5,11 @@
 //! Acronym: LNDRGN
 //!
 //! Code: 73
+//!
+//! The names are drawn here only for a region archive from before the tile encoder placed them
+//! ([`area_name`](crate::layers::area_name)).
 
+use crate::layers::label;
 use crate::layers::prelude::*;
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -30,14 +34,14 @@ impl Layerable for Lndrgn {
                 ..Default::default()
             }),
             b.area_layer_with_fill_pattern(None),
-            b.area_layer_with_text(
+            label::unplaced(b.area_layer_with_text(
                 &Label::Property("OBJNAM".into()),
                 AreaTextOpts {
                     text_color: Color::CHBLK,
                     halo_color: Color::CHWHT,
                     ..Default::default()
                 },
-            ),
+            )),
         ]
     }
 }

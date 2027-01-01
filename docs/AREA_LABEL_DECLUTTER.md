@@ -1,7 +1,10 @@
 # Decluttering Area Labels
 
-_Date: 2026-12-31 · Code: branch `s52_and_declutter` at `9e99927f` · Scope: every text that the style draws on areas and lines, and why the same name
+_Date: 2026-12-31 · Code: before decision D38, at `9e99927f` · Scope: every text that the style draws on areas and lines, and why the same name
 shows several times. Continues §4.2 of [`SYMBOL_PLACEMENT_AUDIT.md`](SYMBOL_PLACEMENT_AUDIT.md)._
+
+_Built 2026-12-31: `njord-geo/src/names.rs` (the places), `njord-server/src/area_names.rs` (reading), `njord-symbology/src/layers/area_name.rs`
+(names and style layers), `Db::find_named_features`. §3 describes what is built; §4 has the prototype's numbers and those of the built rule._
 
 ## 1. Conclusion
 
@@ -13,9 +16,11 @@ shows several times. Continues §4.2 of [`SYMBOL_PLACEMENT_AUDIT.md`](SYMBOL_PLA
 - **So one point per name is not enough.** Placed where the labels are now, it removes the repeats, but the names of large sea areas
   then show in 14% of the cases instead of 54%. The rule in §3 has three parts that belong together: one place per name, names that go
   around each other, and roomy names above the deep soundings.
-- **Expected result, from a prototype:** 1.02 copies per name on a screen, about as many labels as now, but more different names.
-- **The price:** of a very large island or sea, a screen can show no name. On a phone that is so in more than half of the cases (§5).
-  Some small names that show now are hidden too (§4).
+- **Result:** 1.02 copies per name on a desktop screen (1.76 before) and 1.00 on a phone (1.43). Screens with a repeated name go from 87% to 12%, on a
+  phone from 52% to 0%.
+- **The price:** of a very large island or sea, a screen can show no name. Of the names with at least 60,000 px² on a random screen, 58% show on a
+  desktop (69% before) and 30% on a phone (63% before). How often a name repeats is one constant (§5).
+- **Soundings:** no medium or shallow sounding is hidden by a name. The deep ones lose 5% (§4).
 
 ## 2. Findings by priority
 
@@ -39,50 +44,62 @@ If `BUAARE` gets one (S-52 text group 26), it belongs to the land family.
 ## 3. The rule
 
 For `SEAARE`, `LNDARE` and `LNDRGN`, in the tile encoder. Distances are screen pixels at the tile's own zoom: a tile is 512 px, or 4,096
-units. "Room" is the distance from a place to the nearest limit of the visible area.
+units. "Room" is the distance from a place to the nearest limit of the visible thing, at most 128 px. `REPEAT` is the constant in `names.rs`, 1,024 px.
 
-1. **The same name.** The key is the family (sea: `SEAARE`; land: `LNDARE` and `LNDRGN`), `validity::key`, and `OBJNAM` in lower case with
-   letters and digits only. The chart, its scale and the `LNAM` do not count. No fuzzy matching: "North Pender" and "South Pender Island" are
-   two letters apart.
-2. **What is seen.** Take the areas and points with that name in the tile grown by **1,280 px** (2.5 tiles) on each side, from the charts
-   drawn at this zoom. Cut them as `add_signs` does, larger scales first. Only names that are in the tile itself are needed. Lines have no name today and get none.
-3. **One thing.** Pieces less than **256 px** apart are one thing. This joins the pieces on two charts, on charts of different scale, of two
-   classes, and a point with its area. Things farther apart are different places and each has its name.
-4. **A thing up to 1,024 px wide and high has one label,** at its roomiest place (the pole of inaccessibility of the joined
-   areas, not cut by the tile). For points only, it is the point. The tile that holds the place holds the label.
-5. **A larger thing repeats its name.** Each tile proposes one place: the one with the most room, where 128 px or more count as equal,
-   and among equals the nearest to the tile's middle. Tiles are ranked by room in steps of 16 px, then by position (column and row both even first, then
-   both odd, then the rest), then by coordinates.
-   - Round 1: a place stays if it beats those of all eight tiles around it.
-   - Round 2: among the tiles that have no winner in or next to them, and at least 32 px of room, the same again.
+Everything is decided on squares of the whole map, not on shapes cut by a tile: a square of 16 px is in an area or not, whichever tile asks. That is what makes
+tiles that are cut separately agree, and it costs less than joining the shapes.
 
-   Whether a tile wins depends on the two rings of tiles around it, which step 2 covers.
-6. **Go around the other names.** After that, the tile moves its own labels apart, those with the least room choosing first. A label moves to the best
-   place in this tile whose estimated box is free, but not to one with less than half its room. It stays when there is none. Moving changes no decision, so
-   neighbors need not know.
-   The signs of the tile (`SIGN`) should count as taken: they also go to the roomiest place, and then hide the name. This part is not in the prototype.
-7. **The tile.** The label is a point in a new tile layer, for example `NAMES`, with the props of the object it is in, its class, and
-   its room (`_RM`, 0 to 128). The areas and points in the class's own layer get a marker prop such as `_NP`.
-8. **The style.** The three class label layers keep their look but draw only what has no `_NP`. For `NAMES`:
-   - The text is centered on the place, without the offset of `SEAARE`. `text-variable-anchor` is center, top, bottom, left, right with a radial offset of 0.6.
+1. **The same name.** The key is the family (sea: `SEAARE`; land: `LNDARE` and `LNDRGN`), `validity::key`, and `OBJNAM` without ASCII spaces and
+   punctuation, in lower case. Letters outside ASCII stay as they are, so that SQL and Rust compare alike. The chart, its scale and the `LNAM` do not
+   count. No fuzzy matching: "North Pender" and "South Pender Island" are two letters apart.
+2. **What is seen.** Take the areas and points with that name in the tile grown by **1,664 px** on each side (three squares of step 5 and the room around a
+   place), from the charts drawn at this zoom that the viewer may see. A square belongs to the largest-scale chart that covers its middle. Charts that no square
+   belongs to are not read. Only names that are in the tile itself are needed; a tile without names reads nothing. Lines get no name.
+3. **One thing.** Pieces less than **256 px** apart are one thing. It is decided on squares of 64 px, so some pieces up to about 380 px apart are joined too. This joins
+   the pieces on two charts, on charts of different scale, of two classes, and a point with its area. Things farther apart are different places and each has
+   its name.
+4. **A thing up to `REPEAT` wide and high has one label,** at its roomiest place, not cut by the tile. For points only, it is the point. The tile that holds the
+   place holds the label.
+5. **A larger thing repeats its name.** Each square of half of `REPEAT`, so 512 px, proposes one place: the one with the most room, and among equals the
+   nearest to the middle of the square. The squares are ranked by room in steps of 16 px, then by position (column and row both even first, then both odd, then
+   the rest), then by coordinates.
+   - Round 1: a place stays if it beats those of all eight squares around it, unless a better one of round 1 is closer than 0.78 × `REPEAT` (799 px).
+   - Round 2: among the squares that have no winner in or next to them, and at least 32 px of room, the same again, and not closer than that to a winner of
+     round 1. Two places of round 2 can be closer: at least 512 px, 695 px in the tests.
+
+   Whether a square wins depends on the **three** rings of squares around it, not two: on its neighbors, on the winners next to those, and on what these beat.
+6. **Go around the other names, the signs and the dangers.** After that, the tile moves its own labels apart and off the signs (`SIGN`) it shows at its own zoom, those with the
+   least room choosing first. A swept depth counts with the text below its bracket. A label moves to the best place in this tile whose estimated box is free, but
+   not to one with less than half its room. It stays when there is none. Moving changes no decision, so neighbors need not know.
+   The same goes for obstructions, wrecks, rocks, piles and dolphins, those around the tile included. A name that would still hide one keeps only the sides
+   where it hides none (`_SD`, one or two sides). If there is none, it waits for a later zoom at which there is, and else is left out.
+7. **The tile.** The label is a point in the tile layer `LABEL`, which the clearances and the names of bridges use too, with the props of the object it is in, its
+   class (`_CL`), its room (`_RM`, 0 to 128), and the sides left to it by step 6 (`_SD`). The areas and points in the class's own layer get the marker `_PT`.
+8. **The style.** The three class label layers keep their look but draw only what has no `_PT`. For the points:
+   - The text is centered on the place, without the offset of `SEAARE`. `text-variable-anchor` is center, top, bottom, left, right with an offset of 0.6. A point
+     has its name beside it.
    - `symbol-sort-key` is minus the room, so that of two names that collide the smaller one goes.
-   - Names with 16 px of room or more go directly above `SOUNDG_*_deep` and `SOUNDG_*_medium`, which move below them. Smaller names stay below those
-     soundings. Both stay below buoys, lights, dangers and shallow soundings.
+   - Names with **48 px** of room or more (`AREA_NAMES_ROOMY`) go above the **deep** soundings only (`SOUNDG_DEEP`, a layer of its own). All others (`AREA_NAMES`)
+     stay below every sounding. All names stay below medium and shallow soundings, swept depths, buoys, lights, dangers and clearances, and above the texts of signs.
+   - The symbols of dangers do not push a name away in the style. Placed before the names, they would come before the deep soundings too and hide 562 of 4,748. So
+     step 6 does it, for a map with north up. On a turned map a name can lie over a danger's symbol, never over its depth.
+9. **Late names for stretched tiles.** Region archives end at the chart's zoom and are stretched, two or three levels in practice. So a tile also has the names that
+   the next three zooms would have, each with the zoom from which it is shown (`_SZ`, as the signs have). For each of those zooms the squares of step 5 are halved, and a place stays
+   if it is then 799 px from all that are shown before. Small things get more names in this way too, because they are large on a stretched map. One late place per
+   tile, as first planned, is too few after two or three levels. A late name is left out when step 6 moved it too close to an earlier one. It takes no
+   room before its zoom: `text-ignore-placement` is a step by zoom, as its opacity is. MapLibre Native keeps the first value on a stretched tile, so there other texts
+   can lie under a late name (read in its source, not tried).
 
-**On the existing code.** The working tree for the audit's §4.2 already has a tile layer `LABEL` (`njord-geo/src/label.rs`, `njord-server/src/labels.rs`).
+**On the existing code.**
 
-- _Use as it is:_ the layer `LABEL` for `NAMES`, `_PT` for `_NP`, `_TN` and `_CL`, `visible` for the cut of step 2, and `groups` with a `Gap` of 0 m and 256 px for step 3.
-  Only `_RM` is new.
-- _Do not add the three classes to `label::CLASSES`._ That reads each object whole and follows all that share its name. "Salish Sea" at zoom 14 is 338 areas of 162 charts
-  with 306,000 vertices, for each tile it touches. They need a query of their own with the fixed window of step 2, clipped to it, and with points, which
-  `find_whole_features` leaves out.
-- _Do not use `label_places`._ Its spacing starts at the middle of the whole object, which the window does not show. Its middle is also the center of the outline, or
-  a place half way across from the edge nearest to that, and not the roomiest place. Steps 4 and 5 replace it.
-- _`TUNNEL`_ does fit `label::CLASSES`, as a `Label::Name`. Its text is the prop `_name` (`NOBJNM` before `OBJNAM`), so that is what to share and draw. Its own area and
-  line texts then need `unplaced`.
+- The layer `LABEL` and the props `_PT`, `_CL` and `_SZ` are shared with the clearances. Only `_RM` and `_SD` are new.
+- The three classes are not in `label::CLASSES`. That reads each object whole and follows all that share its name. "Salish Sea" at zoom 14 is 338 areas of 162 charts
+  with 306,000 vertices, for each tile it touches. `Db::find_named_features` reads the window of step 2 instead, with the names in the tile, and points too.
+- `visible`, `groups` and `label_places` are not used: the squares do their work. Clipping in SQL brought no gain and is not done.
+- `TUNNEL` is in `label::CLASSES`, as a `Label::Name`. Its text is the prop `_name` (`NOBJNM` before `OBJNAM`). Its own area and line texts are `unplaced`.
 
-**Never lose the only copy.** Every thing up to 1,024 px has a label by itself, and of a larger one the best place always wins round 1. A client can still
-hide it by collision, as now, and then there is no second copy to show instead.
+**Never lose the only copy.** Every thing up to 1,024 px has a label by itself, and of a larger one the best place always wins round 1. Left out are only slivers of a
+few square pixels at the edge of a larger-scale chart. A client can still hide a label by collision, as now, and then there is no second copy to show instead.
 
 **When zooming,** a small thing keeps its place, because that does not depend on the tile. Its place moves only when a chart of another scale takes over. The
 labels of a large thing move at each whole zoom.
@@ -90,12 +107,41 @@ labels of a large thing move at each whole zoom.
 **A larger-scale chart over part of an area** changes nothing: both charts' pieces are one thing. Remainders of a covered area are rare (under 10% of the
 area left in 4 or 5 of about 1,000 things per zoom), so they need no rule.
 
-**Region archives** end at the chart's zoom and are stretched. For them, the places of step 5 that lost, with 32 px of room or more, should be
-in the tile too, shown from one zoom later like `_SZ` in `sign.rs`. They are then as dense as today's labels. Not in the prototype.
+## 4. Numbers
 
-## 4. Expected numbers
+**The built rule**, against the server before it, with the MapLibre copy of the web UI: the places of §6 (13 screens) and 60 random screens (Puget Sound, New York,
+Louisiana and others, zooms 10 to 15), each at desktop (1280 × 800) and phone size (412 × 800).
 
-480 random screens (Puget Sound and San Juans; zooms 9 to 16), drawn with the MapLibre copy of the web UI. The table compares the 360 of zooms 10
+| | Random, desktop | Random, phone | §6, desktop | §6, phone |
+|---|---|---|---|---|
+| Labels per screen | 9.7 → 7.4 | 4.0 → 2.5 | 9.1 → 11.5 | 4.5 → 4.5 |
+| Copies per name | 1.76 → 1.02 | 1.43 → 1.00 | 1.64 → 1.01 | 1.35 → 1.00 |
+| Screens with a repeated name | 87% → 12% | 52% → 0% | 85% → 15% | 69% → 0% |
+| Names with 50 × 50 px or more that show | 45% → 43% | 44% → 25% | 35% → 46% | 33% → 27% |
+| Names with 60,000 px² or more that show | 69% → 58% | 63% → 30% | 46% → 67% | 41% → 32% |
+| Deep soundings lost, net | 5% | 5% | 4% | 4% |
+
+- **Worst loss of deep soundings** on one screen: 23% (7 of 31, zoom 10); in §6 14% (orcas13).
+- **Medium and shallow soundings:** a name hides none. Six are missing on 60 desktop screens because clearances have moved, and 19 others show instead.
+- **Agreement of tiles:** 15 blocks of 20 × 20 or 24 × 24 tiles at zooms 10 to 15. No name is doubled at a tile edge or chart border and none is off its area. The copies of a
+  large name are 913 to 1,024 px apart in the median, at least 695 px, and at most 7% are under 800 px.
+- **Stretched tiles:** zoom 12 tiles drawn at zooms 13, 14 and 15 show nearly the names of the real tiles, no name twice on 18 screens.
+
+**Names and dangers.** Symbols that lie under a name within 5 px, on 192 desktop screens around objects of every class: before this rule, with steps 1 to 5
+alone, and as built.
+
+| | Before | Steps 1 to 5 | Built |
+|---|---:|---:|---:|
+| Rocks | 41 | 151 | 4 |
+| Obstructions | 23 | 53 | 1 |
+| Wrecks | 5 | 8 | 0 |
+| Piles | 84 | 96 | 1 |
+| Dolphins | 28 | 28 | 0 |
+| Different names shown | 1,183 | 1,358 | 1,251 |
+
+On a phone 479 names show there, against 537 before. The first table of this section is from before step 6 minded the dangers and was not measured again.
+
+**The prototype,** drawn in Python on 480 random screens (Puget Sound and San Juans; zooms 9 to 16), with the MapLibre copy of the web UI. The table compares the 360 of zooms 10
 to 15 with the same screens drawn with the prototype. "Shown" is the share of names with at least 50 × 50 px on the screen that have a label there.
 
 | Zoom | Sea: copies per name | Sea: names shown | Land: copies per name | Land: names shown | Labels per screen |
@@ -144,20 +190,17 @@ A point and an area with the same name in one chart are rare: 31 of some 13,900 
 (§8.5.1). The name of `SEAARE`, `LNDRGN` and `LNDARE` is centered (Appendix B). Text is drawn above everything else (§9.1), so no sounding hides
 a name. Geographic names are "Other text", which a mariner may turn off (§14.4). Step 5 departs from "in each displayed part", because a tile server does not know the display.
 
-**The choice that is open: how often a large name repeats.** The table gives, for names with at least 60,000 px² on the screen, before collisions,
-zooms 11 to 14:
+**How often a large name repeats** was a choice: 1,024 px, accepted on 2026-12-31. It is the constant `REPEAT` in `njord-geo/src/names.rs`; 512, 768 and 1,024 are possible, and nothing else
+changes with it. Measured after collisions, on the 60 random screens of §4:
 
-| Option | Has a place, 1280 × 800 | Repeated there | Has a place, 412 × 800 |
-|---|---:|---:|---:|
-| Every tile, as now ¹ | 98% | 89% | 89% |
-| At least 512 px apart | 75% | 22% | 56% |
-| **Step 5** | **70%** | **6%** | **42%** |
-| Step 5 without round 2 ¹ | 55% | 3% | 32% |
+| `REPEAT` | Copies apart, at least | Large names shown, desktop | Large names shown, phone | Screens with a repeat, desktop | The same, phone | Deep soundings lost, desktop / phone |
+|---|---:|---:|---:|---:|---:|---:|
+| Before | none | 69% | 63% | 87% | 52% | – |
+| 512 | 399 px | 82% | 68% | 77% | 32% | 9% / 8% |
+| 768 | 599 px | 68% | 38% | 43% | 2% | 7% / 7% |
+| **1,024** | **799 px** | **58%** | **30%** | **12%** | **0%** | **5% / 5%** |
 
-¹ Zooms 10 to 13.
-
-After collisions, large land names show on 46% of the phone screens (88% now) and large sea names on 41% (34% now). If that is too few, 512 px is the
-alternative. It needs only the 3 × 3 tiles that signs read.
+"Large" is 60,000 px² or more on the screen. "At least" holds where the rule sees both places; two that only fill a gap can be as close as half of `REPEAT`.
 
 **Simpler options, and why not:**
 
@@ -167,31 +210,31 @@ alternative. It needs only the 3 × 3 tiles that signs read.
 - _The sign rule as it is_: "only where it fits" drops the names of most small islands.
 - _One point, drawn where the labels are now_: loses the sea names (§1).
 
-**Compatibility.** Released apps ignore `NAMES` and draw the class layers as before, repeats included. A new style with an old archive finds no `_NP` and also draws as
+**Compatibility.** Released apps ignore `LABEL` and draw the class layers as they did, repeats included. A new style with an old archive finds no `_PT` and also draws as
 before.
 
-**Cost.** The added query is the main part. For the 5 × 5 tiles it took 28 to 70 ms on a busy machine, where whole tiles took 140 to 280 ms, so
-about a fifth to a quarter. It costs only 1.1 to 1.4 times as much as 3 × 3 tiles. To keep it low: use `geom && box` instead of `st_intersects`
-(15 to 30% faster), and run it beside the sign query or join the two. The time of the geometry was not measured in Rust.
+**Cost.** Only tiles with names pay. Reading takes 6 to 9 ms in the median, beside the reading for signs and clearances, so a tile waits only for the longest of the
+three. Placing takes 0.9 to 1.5 ms. Charts that others hide are not read, which saved the most. The dangers of step 6 are read beside the
+rest and add 0.3 ms to the median tile.
 
 ## 6. Test places
 
 `name,zoom,lon,lat`, for a 1280 × 800 screen. "Labels / names" are those of the three classes that are shown.
 
-| Place | Case | Now | Expected |
+| Place | Case | Before | Expected |
 |---|---|---|---|
-| `blakely12,12.03,-122.80,48.56` | The first report; also Lopez and Cypress Island | 11 / 5, Blakeley 3× | 15 / 14, one each; Rosario Strait 2× |
+| `blakely12,12.03,-122.80,48.56` | The first report; also Lopez and Cypress Island | 11 / 5, Blakeley 3× | One each |
 | `blakely13,13,-122.80,48.56` | An island that just fits | Blakeley 4× | 1× |
 | `blakely14,14,-122.80,48.56` | Larger than the screen | Blakely 7×, Blakeley 2× | 2× and 1× or none |
 | `madison13,13.4,-122.515,47.73` | The second report; three seas on top of each other | No Port Madison | Port Madison, Puget Sound, Salish Sea, 1× each |
-| `madison14,14.17,-122.52,47.733` | The hard case: a bay of 1,900 px | 1 label | Port Madison 3×, all near the edge of the screen |
+| `madison14,14.17,-122.52,47.733` | The hard case: a bay of 1,900 px | 1 label | Port Madison 1×, or none on the screen |
 | `spelling14,14,-122.775,48.56` | Chart edge with two spellings | Blakely 4×, Blakeley 2× | 3 / 3 |
 | `whidbey12,12,-122.60,48.20` | Long islands and a channel | Whidbey 4×, Camano 3× | 10 / 10 |
 | `orcas13,13,-122.90,48.64` | A concave island | Orcas 6× | 8 / 8 |
 | `sanjuan11,11,-123.00,48.55` | Crowded; soundings must stay | 29 / 26 | 68 / 67 |
 | `mcarthur11,11,-122.88,48.375` | "Mc Arthur" and "McArthur Bank" side by side | 1× | 1×; the zoom 11 test is that it stays one name |
 | `bluff13,13,-122.66,48.246` | A point beside an area of the same name | No Blowers Bluff; Whidbey 4× | Blowers Bluff 1×; 7 / 7 |
-| `mudbay12,12,-122.841,48.454` | Mud Bay; its namesakes 8,000 px away keep theirs (`-122.897,48.751`) | Mud Bay 1×, Lopez 5× | Mud Bay 1×, if step 6 avoids signs. In the prototype a sign and dangers hide it |
+| `mudbay12,12,-122.841,48.454` | Mud Bay; its namesakes 8,000 px away keep theirs (`-122.897,48.751`) | Mud Bay 1×, Lopez 5× | Mud Bay not shown: shallow soundings fill the bay and win. It shows from zoom 13 |
 | `tunnel15,15,-95.0146,29.7072` | A small area across a tile edge | Baytown Tunnel 2× | 1× |
 | `tunnel16,16,-95.0146,29.7072` | The same, in more tiles | Baytown Tunnel 3× | 1× |
 | `elliott14,14,-122.37,47.60` | Anchorages inside a bay inside two seas | 3 / 2 | 7 / 5 |
@@ -204,7 +247,6 @@ separate things bring them closer (4 to 6 of thousands in the prototype).
 - **Measured:** the counts of §2 and §4 are of labels that MapLibre placed, read from its placement and joined with the decoded tiles, not only of what is in
   the tiles. The screens are at whole zooms and 1 px per pixel. The data are the 337 charts of the QA database. The clearances and the other classes of §2 come
   from 231 screens around 77 objects and from the screens above.
-- **Prototype:** steps 1 to 6 in Python, over whole regions at once, with the points drawn over the server's tiles. It has no validity key, marker or late
-  labels, and tile agreement follows from the rule but was not tested on separately cut tiles.
-- **Inferred:** how the rule fits the existing code (read, not tried), the cost on an idle machine, the behavior of the native apps, and the effect on region archives.
-- The rule makes more small names visible at zooms 10 and 11. Whether that is too many is a matter of taste. The 16 px of step 8 is the setting for it.
+- **Prototype** (second table of §4): steps 1 to 6 in Python, over whole regions at once. It has names with 16 px of room above the deep and medium soundings, which
+  the built rule has not, so it shows more names and hides more soundings.
+- **Not tested:** the native apps, and a chart with restricted access in the running server (a unit test covers it).

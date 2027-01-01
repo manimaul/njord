@@ -76,7 +76,7 @@ not from the Rust server), and so do the patches that are one per golden
 `style_soundings.json`, `style_hazards_and_contours.json`, `tile_ply_outline.json`,
 `tile_isolated_danger.json`, `tile_rock_symbols.json`, `tile_safety_contour.json`,
 `tile_mark_symbols.json`, and `style_s52_high.json`, `tile_s52_high.json` and `sprite_sheets.json` for
-D25 to D34, `tile_signs.json` for D32 and D34, and `tile_limits.json` for D33).
+D25 to D39, `tile_signs.json` for D32, D34 and D36, `tile_limits.json` for D33, and `tile_labels.json` for D37 and D38).
 
 Three `port` decisions are not Kotlin defects. D18 draws the depths in bands, one label each
 (`docs/SOUNDING_DECLUTTER.md`). D17 takes the names of buoys, light floats, beacons,

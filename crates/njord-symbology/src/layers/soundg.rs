@@ -42,7 +42,24 @@ const SUBSCRIPT_SCALE: f64 = 0.75;
 /// both digits on one line reads as 54.
 const SUBSCRIPT_DIGITS: [&str; 10] = ["₀", "₁", "₂", "₃", "₄", "₅", "₆", "₇", "₈", "₉"];
 
-/// The soundings deeper than the safety depth. [`SoundgShallow`] draws the others.
+/// The prop of a sounding that gives way to the depth its area is swept to. [`SoundgSwept`] draws it.
+///
+/// The sweep found nothing above that depth, so a deeper sounding adds nothing there, while one in or over the
+/// bracket of the swept depth would be read as it. The server sets the prop where the two would overlap and the
+/// swept depth is [clear](crate::layers::sign::CLEAR) otherwise, so that no sounding is missing without one.
+pub const GIVES_WAY: &str = "_SW";
+
+/// Half the width and height in screen pixels that a sounding keeps to itself, with the padding of the deepest,
+/// which is the widest, and three digits.
+pub const ROOM: [f64; 2] = [30.0, 25.0];
+
+/// Selects the soundings that are points and do not [give way](GIVES_WAY).
+fn staying() -> Value {
+    json!([filters::ALL, filters::eq_type_point(), ["!has", GIVES_WAY]])
+}
+
+/// The soundings between the safety depth and the deep depth. [`SoundgShallow`] draws those above, [`SoundgDeep`]
+/// those below, and [`SoundgSwept`] those that give way to a swept depth.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Soundg;
 
@@ -53,12 +70,52 @@ impl Layerable for Soundg {
         }
     }
 
-    /// MapLibre places the last layer's labels first, so medium depths win over deep ones.
     fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {
-        vec![
-            text_layer(b, DepthBand::Deep, filters::eq_type_point(), Some(16.0)),
-            text_layer(b, DepthBand::Medium, filters::eq_type_point(), Some(8.0)),
-        ]
+        vec![text_layer(b, DepthBand::Medium, staying(), Some(8.0))]
+    }
+}
+
+/// The deepest soundings, registered apart from [`Soundg`] and before the names of areas with much room
+/// ([`area_name`](crate::layers::area_name)): MapLibre places the last layer's labels first, so these names and
+/// every other depth win over them.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct SoundgDeep;
+
+impl Layerable for SoundgDeep {
+    fn source_layer(&self) -> Option<&str> {
+        Some("SOUNDG")
+    }
+
+    fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {
+        vec![text_layer(b, DepthBand::Deep, staying(), Some(16.0))]
+    }
+}
+
+/// The soundings deeper than the safety depth that give way to a swept depth, registered below its sign so that
+/// it is placed first. One at or below the safety depth never does.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct SoundgSwept;
+
+impl SoundgSwept {
+    /// The key it is registered under.
+    pub const KEY: &'static str = "SOUNDG_SWEPT";
+}
+
+impl Layerable for SoundgSwept {
+    fn source_layer(&self) -> Option<&str> {
+        Some("SOUNDG")
+    }
+
+    fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {
+        let points = json!([filters::ALL, filters::eq_type_point(), ["has", GIVES_WAY]]);
+        [DepthBand::Deep, DepthBand::Medium]
+            .into_iter()
+            .map(|band| Layer {
+                id: format!("{}_{}", Self::KEY, band.id()),
+                // Less than the others: these are few, and one that is clear of the sign should show.
+                ..text_layer(b, band, points.clone(), Some(8.0))
+            })
+            .collect()
     }
 }
 
@@ -155,13 +212,11 @@ pub fn text_layer(
         Depth::Feet => ("feet", "FEET", None),
     };
     let text = match fraction.filter(|_| band != DepthBand::Deep) {
-        Some(fraction) => json!([
-            "format",
-            abs_text(whole),
-            {},
-            subscript_text(fraction),
-            {"font-scale": SUBSCRIPT_SCALE},
-        ]),
+        Some(_) => {
+            let mut text = vec![json!("format")];
+            text.extend(depth_sections(b.depth));
+            Value::Array(text)
+        }
         None => abs_text(whole),
     };
     let layout = Layout {
@@ -170,7 +225,7 @@ pub fn text_layer(
         text_justify: Some(TextJustify::Center),
         text_field: Some(text),
         text_allow_overlap: Some(false),
-        text_ignore_placement: Some(false),
+        text_ignore_placement: Some(json!(false)),
         text_size: Some(TEXT_SIZE),
         text_padding: padding,
         symbol_placement: Some(Placement::Point),
@@ -209,6 +264,23 @@ pub fn line_text_layer(b: &LayerBuilder, band: DepthBand) -> Layer {
         }),
         ..layer
     }
+}
+
+/// A depth in a unit, as the sections of a `format` expression: the whole number, and the lowered digit after
+/// it, which feet do not have. The feature has the props of
+/// [`add_sounding_conversions`](crate::soundings::add_sounding_conversions).
+pub fn depth_sections(depth: Depth) -> Vec<Value> {
+    let (whole, fraction) = match depth {
+        Depth::Fathoms => ("FATHOMS", Some("FATHOMS_FT")),
+        Depth::Meters => ("METERS_W", Some("METERS_T")),
+        Depth::Feet => ("FEET", None),
+    };
+    let mut sections = vec![abs_text(whole), json!({})];
+    if let Some(fraction) = fraction {
+        sections.push(subscript_text(fraction));
+        sections.push(json!({"font-scale": SUBSCRIPT_SCALE}));
+    }
+    sections
 }
 
 /// The magnitude of a depth part - drying heights are stored negative and drawn without a sign.

@@ -50,9 +50,11 @@ impl Layerable for Wrecks {
     /// - An isolated danger ([`is_isolated_danger`]) is ISODGR01 alone, without its depth.
     /// - Any other wreck of known depth (VALSOU) shows it, a point in DANGER01 when it is no deeper
     ///   than the safety depth and in DANGER02 when it is.
+    ///   The released apps, which would draw that circle empty, keep the symbol for its category.
     /// - Without a depth, WATLEV and CATWRK decide (`symbol_without_depth`), and an area is filled.
     fn pre_tile_encode(&self, feature: &mut ChartFeature, cx: &Context) {
-        if Catwrk::of(&feature.props) == Some(Catwrk::DISTRIBUTED_REMAINS_OF_WRECK) {
+        let category = Catwrk::of(&feature.props);
+        if category == Some(Catwrk::DISTRIBUTED_REMAINS_OF_WRECK) {
             feature.point_symbol(Sprite::FOULGND1);
             feature.exclude_area_point_symbol();
             outline(feature, DASHED, Color::CHBLK);
@@ -81,14 +83,12 @@ impl Layerable for Wrecks {
                     (Sprite::DANGER02, DASHED)
                 };
                 feature.point_symbol(symbol);
+                feature.symbol_of_released_apps(released_symbol(category, symbol));
                 outline(feature, style, Color::CHBLK);
                 add_sounding_conversions(&mut feature.props, meters as f64);
             }
             None => {
-                feature.point_symbol(symbol_without_depth(
-                    Catwrk::of(&feature.props),
-                    water_level,
-                ));
+                feature.point_symbol(symbol_without_depth(category, water_level));
                 let style = match water_level {
                     Some(Watlev::PARTLY_SUBMERGED_AT_HIGH_WATER | Watlev::ALWAYS_DRY) => SOLID,
                     Some(Watlev::COVERS_AND_UNCOVERS) => DASHED,
@@ -102,6 +102,7 @@ impl Layerable for Wrecks {
     fn layers(&self, b: &mut LayerBuilder) -> Vec<Layer> {
         vec![
             b.point_layer_from_symbol(PointSymbolOpts {
+                symbol: Symbol::Current,
                 anchor: Anchor::Center,
                 icon_rotation_alignment: Some(IconRotationAlignment::Map),
                 ..Default::default()
@@ -111,6 +112,20 @@ impl Layerable for Wrecks {
                 ..Default::default()
             }),
         ]
+    }
+}
+
+/// The symbol in the released apps of a wreck of known depth, for which `symbol` is the current one. A wreck of no
+/// special category and no deeper than the safety depth has always been DANGER01 there.
+fn released_symbol(category: Option<Catwrk>, symbol: Sprite) -> Sprite {
+    match category {
+        Some(Catwrk::DANGEROUS_WRECK) => Sprite::WRECKS05,
+        Some(
+            Catwrk::WRECK_SHOWING_MAST_MASTS
+            | Catwrk::WRECK_SHOWING_ANY_PORTION_OF_HULL_OR_SUPERSTRUCTURE,
+        ) => Sprite::WRECKS01,
+        _ if symbol == Sprite::DANGER02 => Sprite::WRECKS04,
+        _ => symbol,
     }
 }
 

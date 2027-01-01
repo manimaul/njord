@@ -5,6 +5,8 @@
 //! Acronym: PILBOP
 //!
 //! Code: 91
+//!
+//! The symbol in the middle of an area and its name are a [`sign`](crate::layers::sign).
 
 use crate::layers::prelude::*;
 
@@ -29,7 +31,6 @@ impl Layerable for Pilbop {
                     ..Default::default()
                 },
             ),
-            b.area_layer_with_single_symbol(AreaSingleSymbolOpts::default()),
         ]
     }
 }

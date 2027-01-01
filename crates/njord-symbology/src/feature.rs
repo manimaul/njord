@@ -3,6 +3,10 @@
 use njord_model::{Color, JsonObject, Sprite};
 use serde_json::Value;
 
+/// The prop with the symbol of a wreck, rock or obstruction for which `SY` has another, that of the released
+/// MX Mariner apps: their bundled style cannot write a depth into the symbol for a danger of known depth.
+pub const CURRENT_SYMBOL: &str = "_SY";
+
 /// The geometry primitive of a feature, as the fixtures name it (`geometry_type`).
 ///
 /// Only a rule that draws lines and areas differently reads it, such as
@@ -102,6 +106,17 @@ impl ChartFeature {
     /// Sets the point symbol, `SY`.
     pub fn point_symbol(&mut self, symbol: Sprite) {
         self.set("SY", symbol.as_str());
+    }
+
+    /// Gives the feature another symbol for the released MX Mariner apps, whose bundled style reads `SY` alone.
+    ///
+    /// The one it has, which [`Symbol::Current`](crate::Symbol::Current) draws, goes to [`CURRENT_SYMBOL`]. That
+    /// prop is left out when the two are the same.
+    pub fn symbol_of_released_apps(&mut self, symbol: Sprite) {
+        let current = self.props.insert("SY".into(), symbol.as_str().into());
+        if let Some(current) = current.filter(|s| s != symbol.as_str()) {
+            self.set(CURRENT_SYMBOL, current);
+        }
     }
 
     /// Sets the numbered point symbol `SY<num>`, for a feature with more than one.

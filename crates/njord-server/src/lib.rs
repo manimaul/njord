@@ -49,13 +49,17 @@
 //! may run the workers on a data volume: on start they free a lock that a stopped process left
 //! held ([`ingest::recover`]).
 
+mod area_names;
 pub mod chart_access;
 pub mod config;
 pub mod cors;
+mod dangers;
+pub mod fill_patterns;
 pub mod forwarded;
 pub mod gd_png;
 pub mod handlers;
 pub mod ingest;
+mod labels;
 pub mod lock;
 pub mod openapi;
 pub mod region_token;

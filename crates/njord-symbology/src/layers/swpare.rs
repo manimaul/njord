@@ -5,6 +5,8 @@
 //! Acronym: SWPARE
 //!
 //! Code: 141
+//!
+//! The symbol in the middle of an area and the depth it is swept to are a [`sign`](crate::layers::sign).
 
 use crate::layers::prelude::*;
 

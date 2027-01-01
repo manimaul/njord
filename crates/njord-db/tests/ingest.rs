@@ -12,6 +12,7 @@
 mod common;
 
 use common::{CELLS, INNER, OUTER, WA, ingest_cell, migrated_db, ogr_wkt, tile_clip};
+use njord_db::geometry::from_wkb;
 use njord_db::{ChartFeature, Db};
 use njord_testdata::{Failures, cases, first_difference, port_expected, testdata};
 use serde_json::{Map, Value, json};
@@ -186,6 +187,56 @@ async fn feature_queries() {
         }
     }
     failures.assert_none(cases.len());
+}
+
+/// The tile holds a part of a depth area, and the lookup returns all of it, from its own chart and layer only.
+#[tokio::test]
+async fn whole_geometries_by_lnam() {
+    let db = seeded().await;
+    let wa = [WA.to_owned()];
+    assert!(
+        db.find_whole_geometries(&wa, &["DEPARE"], &[])
+            .await
+            .unwrap()
+            .is_empty()
+    );
+    let tile = tile_clip(14, 2619, 5744);
+    let read = db
+        .find_layers_features_4326(&tile, &wa, &["DEPARE"], 14)
+        .await
+        .unwrap();
+    let mut lnams: Vec<String> = read[WA]
+        .iter()
+        .map(|f| f.props["LNAM"].as_str().unwrap().to_owned())
+        .collect();
+    lnams.sort();
+    lnams.dedup();
+    assert!(!lnams.is_empty());
+    let mut asked = lnams.clone();
+    asked.push("no such object".to_owned());
+    let whole = db
+        .find_whole_geometries(&wa, &["DEPARE"], &asked)
+        .await
+        .unwrap();
+    assert_eq!(whole.len(), lnams.len());
+    for lnam in &lnams {
+        let stored: Vec<u8> = sqlx::query_scalar(
+            "SELECT st_asbinary(geom) FROM features
+             WHERE chart_name = $1 AND layer = 'DEPARE' AND props->>'LNAM' = $2
+             ORDER BY id DESC LIMIT 1;",
+        )
+        .bind(WA)
+        .bind(lnam)
+        .fetch_one(db.pool())
+        .await
+        .unwrap();
+        let key = (WA.to_owned(), "DEPARE".to_owned(), lnam.clone());
+        assert_eq!(whole[&key], from_wkb(&stored).unwrap(), "{lnam}");
+    }
+    for (charts, layer) in [(&wa[..], "BOYLAT"), (&["other".to_owned()][..], "DEPARE")] {
+        let none = db.find_whole_geometries(charts, &[layer], &lnams).await;
+        assert!(none.unwrap().is_empty(), "{layer}");
+    }
 }
 
 #[tokio::test]

@@ -5,6 +5,8 @@
 //! Acronym: ACHARE
 //!
 //! Code: 4
+//!
+//! The symbol in the middle of an area and its name are a [`sign`](crate::layers::sign).
 
 use crate::layers::prelude::*;
 use crate::layers::restriction;
@@ -32,8 +34,6 @@ impl Layerable for Achare {
                     ..Default::default()
                 },
             ),
-            b.line_layer_with_pattern(LinePatternOpts::default()),
-            b.line_layer_with_label(&Label::Property("OBJNAM".into()), LineLabelOpts::default()),
         ]
     }
 }

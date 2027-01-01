@@ -285,5 +285,13 @@ string_enum! {
         TSSCRS51 = "TSSCRS51",
         TSSJCT02P = "TSSJCT02P",
         DWRTPT51 = "DWRTPT51",
+        AIRARE02P = "AIRARE02P",
+        FAIRWY51 = "FAIRWY51",
+        FAIRWY52 = "FAIRWY52",
+        ITZARE51 = "ITZARE51",
+        RFNERY01 = "RFNERY01",
+        SWPARE51 = "SWPARE51",
+        TNKFRM01 = "TNKFRM01",
+        WNDFRM51 = "WNDFRM51",
     }
 }

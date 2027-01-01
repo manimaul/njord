@@ -49,8 +49,10 @@ MARK_SYMBOLS = json.loads((Path(__file__).parent / "port_bodies" / "tile_mark_sy
 S52_HIGH = json.loads((Path(__file__).parent / "port_bodies" / "tile_s52_high.json").read_text())["patches"]
 # D33 (docs/TEST_COVERAGE_AUDIT.md): an area is not outlined along the edge of its chart, layer LIMIT.
 LIMITS = json.loads((Path(__file__).parent / "port_bodies" / "tile_limits.json").read_text())["patches"]
-# D32 and D34 (docs/TEST_COVERAGE_AUDIT.md): the port places the signs of areas, layer SIGN.
+# D32, D34 and D36 (docs/TEST_COVERAGE_AUDIT.md): the port places the signs of areas, layer SIGN.
 SIGNS = json.loads((Path(__file__).parent / "port_bodies" / "tile_signs.json").read_text())["patches"]
+# D37 and D38 (docs/TEST_COVERAGE_AUDIT.md): the port places clearances and the names of areas, layer LABEL.
+LABELS = json.loads((Path(__file__).parent / "port_bodies" / "tile_labels.json").read_text())["patches"]
 DECISIONS = (
     ("D16", PLY_OUTLINE),
     ("D19", ISOLATED_DANGER),
@@ -58,8 +60,9 @@ DECISIONS = (
     ("D23", SAFETY_CONTOUR),
     ("D24", MARK_SYMBOLS),
     *S52_HIGH.items(),
-    ("D32, D34", SIGNS),
+    ("D32, D34, D36", SIGNS),
     ("D33", LIMITS),
+    ("D37, D38", LABELS),
 )
 
 

@@ -10,10 +10,12 @@
 
 use std::collections::BTreeSet;
 
-use njord_model::{Colors, CustomTheme, Depth, Theme, ThemeMode};
+use njord_model::{Colors, CustomTheme, Depth, JsonObject, Theme, ThemeMode};
+use njord_symbology::feature::CURRENT_SYMBOL;
 use njord_symbology::layers::attributehelpers::*;
 use njord_symbology::layers::light_description::{self, LightDescription};
 use njord_symbology::layers::sbdare;
+use njord_symbology::layers::soundg::GIVES_WAY;
 use njord_symbology::validity::{self, Day};
 use njord_symbology::{
     ChartFeature, ColorLibrary, Colour, Context, GeometryType, LayerFactory, Layerable,
@@ -370,9 +372,16 @@ fn diff(expected: &Value, actual: &Value) -> Result<(), String> {
     }
 }
 
-/// Whether a legacy `["all", …]` filter of comparisons on METERS passes for a point of that depth.
-fn passes(filter: &Value, meters: f64) -> bool {
+/// Whether a legacy `["all", …]` filter of comparisons on METERS passes for a point of that depth, which is flagged
+/// as giving way to a swept depth or not.
+fn passes(filter: &Value, meters: f64, gives_way: bool) -> bool {
     filter.as_array().unwrap()[1..].iter().all(|f| {
+        if f[0] == "all" {
+            return passes(f, meters, gives_way);
+        }
+        if f[1] == GIVES_WAY {
+            return gives_way == (f[0] == "has");
+        }
         if f[1] == "$type" {
             // What the band is drawn on, not a depth.
             return f == &json!(["==", "$type", "Point"])
@@ -405,23 +414,35 @@ fn each_depth_is_in_one_band() {
         let factory = LayerFactory::new(config, colors());
         for depth in [Depth::Meters, Depth::Feet, Depth::Fathoms] {
             let layers = factory.layers(depth, &Theme::Mode(ThemeMode::Day));
-            // Obstructions have a second set of layers, for lines.
-            for (class, per_band) in [("SOUNDG", 1), ("OBSTRN", 2), ("UWTROC", 1), ("WRECKS", 1)] {
+            // Obstructions have a second set of layers, for lines, and the soundings that give way to a swept
+            // depth, which are never shallow, have layers of their own.
+            for (class, per_band, more) in [
+                ("SOUNDG", 1, 2),
+                ("OBSTRN", 2, 0),
+                ("UWTROC", 1, 0),
+                ("WRECKS", 1, 0),
+            ] {
                 let labels: Vec<_> = layers
                     .iter()
                     .filter(|l| l.source_layer.as_deref() == Some(class))
                     .filter(|l| l.layout.as_ref().is_some_and(|l| l.text_field.is_some()))
                     .collect();
-                assert_eq!(labels.len(), 3 * per_band, "{class}");
+                assert_eq!(labels.len(), 3 * per_band + more, "{class}");
                 for tenths in -50..1000 {
                     let meters = f64::from(tenths) / 10.0;
                     let ids: Vec<_> = labels
                         .iter()
-                        .filter(|l| passes(l.filter.as_ref().unwrap(), meters))
+                        .filter(|l| passes(l.filter.as_ref().unwrap(), meters, false))
                         .map(|l| l.id.as_str())
                         .collect();
                     assert_eq!(ids.len(), per_band, "{class} {meters} m: {ids:?}");
                     let shallow = meters <= f64::from(safety_depth) + 1e-6;
+                    let giving_way = labels
+                        .iter()
+                        .filter(|l| passes(l.filter.as_ref().unwrap(), meters, true));
+                    if class == "SOUNDG" && !shallow {
+                        assert_eq!(giving_way.count(), 1, "{meters} m");
+                    }
                     for id in ids {
                         assert_eq!(id.contains("_shallow"), shallow, "{id} {meters} m");
                     }
@@ -586,7 +607,7 @@ fn isolated_dangers() {
         let mut f = feature(layer, &json!({"props": props, "geometry_type": "POINT"}));
         f.water_below.shallowest_depths = water.to_vec();
         factory.pre_tile_encode(&mut f);
-        let actual = f.props["SY"].as_str().unwrap();
+        let actual = current_symbol(&f.props);
         failures.check(
             format!("{layer} {props} over {water:?}"),
             if actual == *expected {
@@ -608,6 +629,190 @@ fn isolated_dangers() {
     assert_eq!(f.props["SY"], danger);
 }
 
+/// The symbol that the current style draws for a wreck, rock or obstruction.
+fn current_symbol(props: &JsonObject) -> &str {
+    let symbol = props.get(CURRENT_SYMBOL).unwrap_or(&props["SY"]);
+    symbol.as_str().unwrap()
+}
+
+/// Whether the current style leaves the symbol of an obstruction out when that is an area or a line.
+fn is_symbol_hidden(props: &JsonObject) -> bool {
+    props.contains_key("EA") || props.contains_key(CURRENT_SYMBOL)
+}
+
+/// The released apps read `SY` alone and write no depth into the symbol of a wreck or rock, nor into an area. For
+/// a danger that the current style shows by its depth or pattern, `SY` is therefore the symbol of what it is, and
+/// `_SY` the current one. The safety depth is 6 m.
+#[test]
+fn released_apps_keep_their_symbols() {
+    let factory = factory();
+    let (point, area, line) = ("POINT", "POLYGON", "LINESTRING");
+    // Class, props, geometry; SY, _SY and whether an area without a symbol there has EA.
+    let cases = [
+        (
+            "WRECKS",
+            json!({"CATWRK": 2, "VALSOU": 3.0}),
+            point,
+            "WRECKS05",
+            Some("DANGER01"),
+            true,
+        ),
+        (
+            "WRECKS",
+            json!({"CATWRK": 2, "VALSOU": 7.0}),
+            point,
+            "WRECKS05",
+            Some("DANGER02"),
+            true,
+        ),
+        (
+            "WRECKS",
+            json!({"CATWRK": 5, "VALSOU": 7.0}),
+            point,
+            "WRECKS01",
+            Some("DANGER02"),
+            true,
+        ),
+        (
+            "WRECKS",
+            json!({"VALSOU": 7.0}),
+            point,
+            "WRECKS04",
+            Some("DANGER02"),
+            true,
+        ),
+        (
+            "WRECKS",
+            json!({"VALSOU": 3.0}),
+            point,
+            "DANGER01",
+            None,
+            true,
+        ),
+        (
+            "WRECKS",
+            json!({"CATWRK": 2}),
+            point,
+            "WRECKS05",
+            None,
+            true,
+        ),
+        (
+            "UWTROC",
+            json!({"WATLEV": 3, "VALSOU": 3.0}),
+            point,
+            "UWTROC03",
+            Some("DANGER01"),
+            false,
+        ),
+        (
+            "UWTROC",
+            json!({"WATLEV": 4, "VALSOU": 7.0}),
+            point,
+            "UWTROC04",
+            Some("DANGER02"),
+            false,
+        ),
+        (
+            "UWTROC",
+            json!({"WATLEV": 4, "VALSOU": 0.5}),
+            point,
+            "UWTROC04",
+            None,
+            false,
+        ),
+        (
+            "UWTROC",
+            json!({"WATLEV": 3}),
+            point,
+            "UWTROC03",
+            None,
+            false,
+        ),
+        (
+            "OBSTRN",
+            json!({"CATOBS": 5, "VALSOU": 9.1}),
+            area,
+            "FSHHAV01",
+            Some("DANGER02"),
+            false,
+        ),
+        (
+            "OBSTRN",
+            json!({"CATOBS": 5}),
+            area,
+            "FSHHAV01",
+            None,
+            false,
+        ),
+        (
+            "OBSTRN",
+            json!({"CATOBS": 6}),
+            area,
+            "ISODGR01",
+            Some("OBSTRN01"),
+            false,
+        ),
+        (
+            "OBSTRN",
+            json!({"CATOBS": 1, "WATLEV": 4}),
+            area,
+            "ISODGR01",
+            Some("OBSTRN03"),
+            false,
+        ),
+        (
+            "OBSTRN",
+            json!({"CATOBS": 1, "WATLEV": 3, "VALSOU": 7.0, "QUASOU": ["6"]}),
+            area,
+            "DANGER02",
+            None,
+            true,
+        ),
+        (
+            "OBSTRN",
+            json!({"WATLEV": 3, "VALSOU": 7.0}),
+            area,
+            "DANGER02",
+            None,
+            true,
+        ),
+        // A point shows its depth in the apps too, and they draw no symbol on a line.
+        (
+            "OBSTRN",
+            json!({"CATOBS": 5, "VALSOU": 9.1}),
+            point,
+            "DANGER02",
+            None,
+            true,
+        ),
+        (
+            "OBSTRN",
+            json!({"CATOBS": 5, "VALSOU": 9.1}),
+            line,
+            "DANGER02",
+            None,
+            true,
+        ),
+    ];
+    let mut failures = Failures::default();
+    for (class, props, geometry, released, current, excluded) in &cases {
+        let mut f = feature(class, &json!({"props": props, "geometry_type": geometry}));
+        factory.pre_tile_encode(&mut f);
+        let actual = json!([
+            f.props["SY"],
+            f.props.get(CURRENT_SYMBOL),
+            f.props.contains_key("EA")
+        ]);
+        let expected = json!([released, current, excluded]);
+        failures.check(
+            format!("{class} {props} {geometry}"),
+            diff(&expected, &actual),
+        );
+    }
+    failures.assert_none(cases.len());
+}
+
 /// An isolated danger is drawn as the symbol alone: no depth label beside it, an area's symbol is
 /// not suppressed. In other water the area shows its depth, however doubtful, in place of a symbol.
 #[test]
@@ -626,8 +831,8 @@ fn an_isolated_danger_stands_alone() {
     assert_eq!(danger["SY"], "ISODGR01");
     assert!(!danger.contains_key("METERS") && !danger.contains_key("EA"));
     let shown = encode(0.0);
-    assert_eq!(shown["SY"], "DANGER01");
-    assert!(shown.contains_key("METERS") && shown["EA"] == true);
+    assert_eq!(current_symbol(&shown), "DANGER01");
+    assert!(shown.contains_key("METERS") && is_symbol_hidden(&shown));
 }
 
 /// What an obstruction draws as a line and as an area, over water that makes none of them an isolated
@@ -722,8 +927,8 @@ fn obstruction_lines_and_areas() {
         let text = |key: &str| f.props.get(key).and_then(Value::as_str);
         let depth = f.props.get("METERS").and_then(Value::as_f64);
         let actual = (
-            text("SY").unwrap_or_default(),
-            f.props.get("EA") == Some(&Value::Bool(true)),
+            current_symbol(&f.props),
+            is_symbol_hidden(&f.props),
             text("AC"),
             text("AP"),
             text("LS").unwrap_or_default(),
@@ -949,7 +1154,7 @@ fn wrecks_by_depth_then_category() {
         let mut f = feature("WRECKS", &json!({"props": props}));
         factory.pre_tile_encode(&mut f);
         let actual = json!([
-            f.props["SY"],
+            current_symbol(&f.props),
             f.props.get("AC"),
             f.props["LS"],
             f.props["LC"],

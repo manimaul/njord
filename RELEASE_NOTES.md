@@ -20,7 +20,7 @@
     cautions share a sign only when they say the same.
   - An area that goes on in the next chart is no longer outlined along the edge between the charts, where
     two charts drew one solid line. Its real limits are the new tile layer `LIMIT`. Clients with the old
-    style draw the new tiles as before.
+    style ignore it.
   - The arrows of currents and calling-in points stay right on a chart that is not north up.
   - Lights: an obscured or faint sector is dashed, white-red and white-green lights are red and green, and
     floodlights, strip lights and directional lights have their own symbols.
@@ -36,10 +36,27 @@
     again, as below. A client that bundles the style must fetch the style and the sprite sheets together.
     A client with the new style and an old region archive has no symbols in traffic lanes, the other
     routes, precautionary areas and areas with a "!" or "i" until it downloads the region again. A client
-    with the old ones still draws the new tiles, without the restriction symbols, and with strip lights,
-    floodlights and spotlights turned by 135° and a directional light's flare not turned.
+    with the old ones still draws the new tiles. There, wrecks and rocks of known depth and the areas of
+    fish havens and foul ground keep a symbol, because the old style cannot write their depth (decision D39).
+    It does show the new symbols of rocks, which were swapped, of isolated dangers, and of some buoys, beacons
+    and lights, and draws a fish haven charted as a point as a danger circle. It has no restriction symbols, and
+    strip lights, floodlights and spotlights are turned by 135° and a directional light's flare is not turned.
   - **The low accuracy marks need each chart ingested again**, because the quality of a position is read
     from the chart file. Everything else works with the charts already stored.
+- **The server places the symbols and texts of areas and bridges** (`docs/SYMBOL_PLACEMENT_AUDIT.md`, decisions D35 to D38 in
+  `docs/TEST_COVERAGE_AUDIT.md`). A client drew them again in every tile and on every chart, over limits and each other.
+  - Anchorages, berths, cable areas, pilot boarding places, kelp, swept areas, dumping grounds, pipeline areas and others have one
+    symbol each, within their limits, with their name, number or swept depth.
+  - A clearance is written on its bridge or cable, once, and not at the end of it. **Where a higher clearance could be taken for that of a
+    lower bridge beside it, it appears only on zooming in.** The lowest is always there first.
+  - The name of a sea or an island is written once, at its roomiest place, and repeated only on a large one. A name no longer hides a shallow
+    or medium sounding, nor, with north up, a rock, wreck, obstruction or pile.
+  - Marine farms, sand waves and airports are filled with their pattern.
+  - Clearances and names are the new tile layer `LABEL`.
+  - **Tiles, style and sprites change**, so the deploy steps below hold here too. The style is about twice as large (14 KB compressed). With the new
+    style and an old region archive, anchorages, cable areas, kelp, pilot boarding places, production areas and recommended tracks have no
+    symbol until the region is downloaded again. The style of released apps draws the same as without these
+    labels, repeats included.
 - **The five critical findings of the S-52 audit are fixed** (`docs/S52_ADHERENCE_AUDIT.md`).
   - Wrecks: a wreck of known depth shows it, in the danger symbol for its depth. One deeper than
     `safetyDepth` used to look non-dangerous. A wreck of unknown depth and category is now drawn as

@@ -17,10 +17,10 @@
   "data_dependent": false,
   "volatile": false,
   "port": {
-    "decision": "D28",
+    "decision": "D28, D35, D36",
     "body": {
-      "size": 416980,
-      "sha256": "5462ba205ef64dc3080b2dcc22650cdd4d68b4a450e58dfd621066929fddd1aa"
+      "size": 396464,
+      "sha256": "4d7338ff88eda32fc4a4490d58b6437b9c60d469eb0c9d249d8461ad20040291"
     }
   },
   "expected": {

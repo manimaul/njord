@@ -94,7 +94,7 @@ macro_rules! style_properties {
 style_properties! {
     pub struct Paint {
         text_color: Value = "text-color",
-        text_halo_color: String = "text-halo-color",
+        text_halo_color: Value = "text-halo-color",
         text_halo_width: f32 = "text-halo-width",
         background_color: String = "background-color",
         background_opacity: i32 = "background-opacity",
@@ -108,6 +108,7 @@ style_properties! {
         /// A sprite name or an expression.
         line_pattern: Value = "line-pattern",
         icon_opacity: Value = "icon-opacity",
+        text_opacity: Value = "text-opacity",
         circle_opacity: f32 = "circle-opacity",
         circle_color: Value = "circle-color",
         circle_stroke_color: Value = "circle-stroke-color",
@@ -127,6 +128,7 @@ style_properties! {
         icon_allow_overlap: bool = "icon-allow-overlap",
         icon_ignore_placement: bool = "icon-ignore-placement",
         icon_keep_upright: bool = "icon-keep-upright",
+        icon_padding: f32 = "icon-padding",
         icon_rotate: Value = "icon-rotate",
         icon_size: f32 = "icon-size",
         symbol_spacing: f32 = "symbol-spacing",
@@ -136,6 +138,9 @@ style_properties! {
         /// The anchors to try in order, in place of `text-anchor`, until the label collides with
         /// nothing. `text-offset` is mirrored to each anchor's side.
         text_variable_anchor: Vec<Anchor> = "text-variable-anchor",
+        /// The places to try in order: a flat list of an anchor and the `[x, y]` offset in ems it has
+        /// there, or an expression for one. It takes the place of all other anchors and offsets.
+        text_variable_anchor_offset: Value = "text-variable-anchor-offset",
         text_justify: TextJustify = "text-justify",
         text_field: Value = "text-field",
         text_offset: Value = "text-offset",
@@ -145,7 +150,8 @@ style_properties! {
         /// Positive values are right and down, negative values left and up.
         icon_offset: Value = "icon-offset",
         text_allow_overlap: bool = "text-allow-overlap",
-        text_ignore_placement: bool = "text-ignore-placement",
+        /// `true`, or an expression by the zoom of the map.
+        text_ignore_placement: Value = "text-ignore-placement",
         text_max_width_ems: f32 = "text-max-width",
         text_size: f32 = "text-size",
         text_padding: f32 = "text-padding",
